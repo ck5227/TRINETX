@@ -1,0 +1,213 @@
+<!--meta title=分層與敏感度分析|desc=在 TriNetX 執行分層分析、更改追蹤年限，以及設計完整個案分析、lag period、競爭風險、IPTW 與 E-value 等敏感度分析。-->
+<p class="eyebrow">第 09 章</p>
+<h1>分層與敏感度分析</h1>
+<p class="lede">
+主分析跑完只是一半。真正決定一篇 TriNetX 論文能上到什麼等級的期刊，
+是接下來這一組分層與敏感度分析——它們回答的是審稿人心裡那句：
+「這個結果會不會只是某個設計選擇造成的假象？」
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="followup">改變追蹤年限</h2>
+<p>
+已經做好追蹤 1 年的分析，想再看 5 年的結果，不需要從頭重建。
+</p>
+<ol class="steps">
+  <li><strong>複製既有的分析</strong>
+    在分析清單中複製那一份設定。</li>
+  <li><strong>立刻改名字</strong>
+    例如 <code>H-vs-E_5yr</code>。不改名的話你很快會分不清哪份是幾年。</li>
+  <li><strong>只修改追蹤時間</strong>
+    其他設定（index event、共變項、PSM 參數、outcome）全部保持不變。</li>
+  <li><strong>重新執行</strong>
+    因為世代與共變項沒有變動，可以直接跑到 Outcome 階段執行。</li>
+</ol>
+<div class="note">
+  <span class="t">為什麼追蹤期本身就是一個敏感度分析</span>
+  不同追蹤長度會回答不同的問題。若 1 年顯著、5 年不顯著，可能代表效應是短期的，
+  也可能代表長期追蹤的失去追蹤太嚴重。<strong>兩個都要報告</strong>，
+  並在討論裡解釋差異，比只挑顯著的那個報告誠實得多，也更禁得起審查。
+</div>
+
+<h2 id="strata">分層分析</h2>
+<p>
+分層分析回答「這個效應在誰身上比較強」，是探討<strong>效應修飾（effect modification）</strong>的方式。
+常見的分層變項有性別、年齡層、種族、疾病嚴重度、以及不同的藥物品項。
+</p>
+
+<h3>操作流程</h3>
+<ol class="steps">
+  <li><strong>回到 Query，建立分層後的子世代</strong>
+    把最終世代（例如 H 與 E）各自複製一份，加上分層條件（例如限定女性），
+    分別命名為 <code>H_Female</code>、<code>E_Female</code>、<code>H_Male</code>、<code>E_Male</code>。
+    <br><span class="small">匯入既有 Query 時，要選對它所在的資料夾。</span></li>
+  <li><strong>複製主分析，改名</strong>
+    例如 <code>H-vs-E_Female</code>。</li>
+  <li><strong>把原本的世代換掉</strong>
+    刪除原本的 H 與 E，改放 <code>H_Female</code> 與 <code>E_Female</code>。</li>
+  <li><strong>重新設定 index event</strong>
+    <strong>這一步最容易漏。</strong>因為 Cohort 換過了，index event 的設定會被清掉，必須重新點選。
+    其他設定（共變項、PSM、outcome）若沒有變動則會保留。</li>
+  <li><strong>直接執行</strong>
+    確認 index event 已設定後，可以直接到 Outcome 階段按 Run。</li>
+</ol>
+
+<div class="note danger">
+  <span class="t">分層之後要重新配對</span>
+  分層不是把主分析的配對結果切開來看，而是<strong>在每一層裡重新做一次傾向分數配對</strong>。
+  平台的流程本來就是這樣走的（換了 Cohort 就會重跑 PSM），
+  但你要記得在論文的方法段落寫清楚——這是審稿人會確認的細節。
+  <br><br>
+  另外，分層會讓每一層的樣本數變小、事件數變少。
+  某一層出現極寬的信賴區間或無法計算（NC）是常態，照實報告即可。
+</div>
+
+<h3>常見的分層維度</h3>
+<div class="tw">
+<table>
+<thead><tr><th style="width:26%">分層變項</th><th>為什麼值得分</th></tr></thead>
+<tbody>
+<tr><td>性別</td><td>藥物代謝、疾病盛行率、就醫行為都有性別差異，是最常見的第一層分層。</td></tr>
+<tr><td>種族／族裔</td><td>跨國網絡的族群異質性大。注意 Unknown 的比例，並在結果中一併說明。</td></tr>
+<tr><td>疾病嚴重度</td><td>例如 BMI &lt; 40 與 &ge; 40 分開看，檢驗效應是否隨嚴重度變化。</td></tr>
+<tr><td>個別藥物</td><td>把「GLP-1 RA」這個類別拆成 semaglutide、tirzepatide 分別分析，
+  檢驗是類效應（class effect）還是特定藥物的效應。</td></tr>
+<tr><td>年齡層</td><td>兒童／成人／老年的效應可能完全不同。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="sensitivity">四種一定要準備的敏感度分析</h2>
+<p>
+以下四種，是 TriNetX 論文最常被要求補做的。
+建議在投稿<strong>之前</strong>就先做好，直接放進補充資料——這會大幅減少審稿來回的次數。
+</p>
+
+<h3>1. 完整個案分析（Complete Case Analysis）</h3>
+<p>
+針對缺值問題。TriNetX 在配對時是把缺值當成一個指標狀態處理，
+審稿人常會質疑這是否造成偏差。作法是<strong>只保留關鍵連續變項有值的病人</strong>，再重新配對與分析。
+</p>
+<div class="card">
+  <p class="small" style="margin:0"><strong>範例寫法：</strong>
+  「This complete case analysis (CCA) was restricted to patients with complete baseline records
+  for critical continuous variables (Body Mass Index and estimated glomerular filtration rate)
+  prior to propensity score matching, aiming to mitigate potential biases introduced by
+  missing data indicators.」</p>
+</div>
+<p>
+若 CCA 的結果與主分析方向一致（例如主分析 HR 0.859、CCA HR 0.813），
+就可以在討論裡說明結果對缺值處理方式是穩健的。
+</p>
+
+<h3>2. Lag period（起算空窗期）</h3>
+<p>
+針對反向因果。設定 index date 後一段期間內發生的事件不計入，例如 30 天。
+研究長潛伏期結果（癌症、失智症）時幾乎是必備。
+</p>
+<div class="note">
+  <span class="t">操作上要注意的一件事</span>
+  加了 lag period 之後，<strong>在空窗期內就發生結果事件的病人會被排除</strong>，
+  兩組的人數都會下降。這些被排除的人數必須在論文中報告，例如：
+  「A total of 42 patients in the lithium cohort and 50 patients in the valproate cohort
+  were excluded because they experienced the outcome prior to the designated follow-up time window.」
+</div>
+
+<h3>3. 競爭風險（Competing risk）</h3>
+<p>
+針對「病人在發生結果事件之前就先死了」的問題。
+研究失智症、癌症這類老年人結果時，死亡是很強的競爭事件——
+如果一組的死亡率比較高，它的「失智症發生率」就會被人為壓低。
+</p>
+<p>
+最直接的檢查方式是<strong>把全因死亡也當成一個 outcome 跑一次</strong>。
+若兩組的死亡率有顯著差異，就必須在討論裡處理競爭風險的影響。
+</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:44%">Characteristic</th><th style="width:28%">Lithium</th><th>Valproate</th></tr></thead>
+<tbody>
+<tr><td>Patients in cohort (N)</td><td>35,291</td><td>35,269</td></tr>
+<tr><td>Patients deceased (Events)</td><td>858</td><td>1,066</td></tr>
+<tr><td>Survival probability at 5 years</td><td>96.02%</td><td>95.13%</td></tr>
+<tr><td>Log-rank test p value</td><td colspan="2">&lt; 0.0001</td></tr>
+<tr><td>Hazard Ratio (95% CI)</td><td>0.788 (0.720 – 0.862)</td><td>Reference (1.00)</td></tr>
+<tr><td>Cox PH assumption p value</td><td colspan="2">0.0545　<span class="tag b">假設成立</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+這個例子裡，鋰鹽組的死亡率<strong>比較低</strong>。這對主結果是有利的方向——
+如果鋰鹽組活得比較久卻仍然比較少失智，那主分析的效應就不太可能是競爭風險造成的假象。
+反過來若暴露組死亡率較高，主結果就必須大幅保守解讀。
+</p>
+
+<h3>4. IPTW（逆機率加權）</h3>
+<p>
+針對「配對本身是否影響結論」。PSM 估計的是<strong>治療者的平均效應（ATT）</strong>，
+而 IPTW 估計的是<strong>全體族群的平均效應（ATE）</strong>，而且不會丟掉配不上的人。
+兩種方法結果一致，是很有說服力的穩健性證據。
+</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:30%">方法</th><th style="width:22%">估計目標</th><th>樣本</th></tr></thead>
+<tbody>
+<tr><td><strong>PSM</strong>（傾向分數配對）</td><td>ATT</td><td>只保留配對成功的病人，會損失樣本</td></tr>
+<tr><td><strong>IPTW</strong>（逆機率加權）</td><td>ATE</td><td>保留全體，以權重調整；極端權重需檢查</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="evalue">E-value：量化未測量混淆的脆弱度</h2>
+<p>
+觀察性研究永遠會被問一句：「會不會是某個你沒測到的變項造成的？」
+E-value 把這個問題量化——它回答的是：
+<strong>一個未測量的混淆因子，需要跟暴露和結果都關聯到多強，才足以把你觀察到的效應完全解釋掉。</strong>
+</p>
+<p>
+E-value 愈大，結果愈穩健。它可以從 HR 直接計算，不需要平台支援，
+用線上計算器或 R 的 <code>EValue</code> 套件都可以。習慣上會同時報告
+<strong>點估計的 E-value</strong> 與<strong>信賴區間界限的 E-value</strong>。
+</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:30%">Cancer</th><th colspan="2">PSM</th><th colspan="2">IPTW</th></tr>
+<tr><th></th><th>E-value (point)</th><th>E-value (CI bound)</th><th>E-value (point)</th><th>E-value (CI bound)</th></tr></thead>
+<tbody>
+<tr><td>Breast cancer</td><td>1.65</td><td>1.00</td><td>1.41</td><td>1.00</td></tr>
+<tr><td>Colorectal cancer</td><td>3.32</td><td>2.04</td><td>4.04</td><td>2.70</td></tr>
+<tr><td>Endometrial cancer</td><td>4.00</td><td>2.45</td><td>4.38</td><td>2.78</td></tr>
+<tr><td>Pancreatic cancer</td><td>5.16</td><td>2.48</td><td>5.36</td><td>2.63</td></tr>
+<tr><td>Multiple myeloma</td><td>7.21</td><td>3.90</td><td>6.01</td><td>3.16</td></tr>
+<tr><td>Liver cancer</td><td>17.49</td><td>7.71</td><td>14.14</td><td>5.28</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+判讀：Breast cancer 的 CI bound E-value = 1.00，代表信賴區間已經跨過無效值，
+只要極微弱的混淆就能解釋掉——這個結果不穩健。
+反之 Liver cancer 的 E-value 高達 17.49，要有一個關聯強度達 17 倍的未測量混淆因子才能推翻，
+在臨床上幾乎不可能存在，因此這個結果相當穩健。
+</p>
+
+<h2 id="plan">敏感度分析的規劃順序</h2>
+<p>不要等到審稿意見回來才做。建議在主分析跑完的當天就把清單列出來：</p>
+<ul class="check">
+  <li>主分析：PSM + 主要追蹤期</li>
+  <li>不同追蹤期（例如 1 年與 5 年都跑）</li>
+  <li>加 lag period（長潛伏期結果必做）</li>
+  <li>完整個案分析（連續型共變項缺值率高時必做）</li>
+  <li>全因死亡當 outcome（檢查競爭風險）</li>
+  <li>IPTW（檢查配對方法的影響）</li>
+  <li>分層：性別、族群、疾病嚴重度、個別藥物</li>
+  <li>E-value（用主分析的 HR 計算，點估計與 CI 界限都算）</li>
+  <li>每一項都下載結果並依日期命名存檔</li>
+</ul>
+
+<div class="note ok">
+  <span class="t">一個很實際的效益</span>
+  上面這份清單跑完，大約會產生 10–20 張補充資料表與圖。
+  這些內容正好就是高影響力期刊補充資料的標準內容——
+  <a href="10-protocol.html">第 10 章</a>會示範怎麼把它們整理成投稿要的格式。
+</div>

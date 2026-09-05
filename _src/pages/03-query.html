@@ -1,0 +1,233 @@
+<!--meta title=Query Builder 條件建立|desc=TriNetX Query Builder 的兩種查碼方式、AND/OR 預設陷阱、ICD-10 階層碼原則，以及 ATC 一藥多碼的處理方式。-->
+<p class="eyebrow">第 03 章</p>
+<h1>Query Builder 條件建立</h1>
+<p class="lede">
+Query Builder 是整個平台的核心，也是最容易做錯而不自知的地方。
+這一章講三件事：怎麼找到你要的碼、找到之後條件之間的邏輯關係怎麼設定、
+以及診斷碼與藥物碼各自有哪些一定會踩到的坑。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="group">先理解 Group 這個概念</h2>
+<p>
+在 Query Builder 裡，條件不是平鋪的一長串，而是被組織成一個一個的 <strong>Group</strong>。
+一個 Group 可以視為<strong>一組邏輯上綁在一起的條件</strong>，例如「肥胖診斷」是一個 Group、
+「生活型態介入」是另一個 Group。
+</p>
+<p>
+Group 之所以重要，是因為後面所有的進階操作——設定兩個條件之間的時間關係、
+限制某條件要出現幾次、排除某群人——<strong>都是以 Group 為單位在引用的</strong>。
+Group 切得好，後面的條件篩選就順；Group 切得亂，你會發現想設定的時間關係做不出來。
+</p>
+
+<div class="note">
+  <span class="t">切 Group 的原則</span>
+  <strong>凡是需要獨立設定時間關係、次數或作為 index event 的概念，就給它自己一個 Group。</strong>
+  例如研究「用藥後發生某結果」，「用藥」必須是獨立的 Group，因為 index date 要定在它身上。
+  一開始多切幾個 Group 沒有壞處，合併很容易，事後拆開很痛苦。
+</div>
+
+<h2 id="find">兩種找碼的方式</h2>
+<p>兩種方式各有適用情境，實務上會交替使用。</p>
+
+<div class="grid c2">
+  <div class="tile">
+    <div class="k">方法一</div>
+    <h3>從分類階層點選</h3>
+    <p>依照 Diagnoses → 章節 → 區段 → 細碼逐層展開勾選。
+    適合你只知道疾病大類、想看看這個大類底下有哪些碼可以選的時候，
+    也適合確認某個上層碼到底包含了什麼。</p>
+  </div>
+  <div class="tile">
+    <div class="k">方法二</div>
+    <h3>直接輸入搜尋</h3>
+    <p>在搜尋框直接鍵入編碼（<code>E11</code>）或名稱（<code>Diabetes</code>、<code>Tacrolimus</code>）。
+    速度快很多，是熟練後的主要方式。缺點是看不到階層脈絡，
+    容易漏掉同義的其他碼。</p>
+  </div>
+</div>
+
+<p>
+建議的作法是：<strong>先用搜尋找到主要的碼，再切到階層檢視確認上下層關係</strong>，
+確保沒有漏掉同一概念的其他編碼系統或同義碼。
+</p>
+
+<h2 id="andor">最常見的錯誤：AND / OR 沒有改</h2>
+<div class="note danger">
+  <span class="t">預設值是 AND</span>
+  當你在一個 Group 裡選入多個編碼時，TriNetX 的<strong>預設關係是 AND</strong>。
+  也就是說，你選了 <code>Z68.3</code>、<code>Z68.4</code>、<code>E66</code> 三個肥胖相關碼，
+  預設得到的是「三個碼<strong>全部都有</strong>的病人」，而不是你想要的「任一個碼有就算」。
+</div>
+<p>
+絕大多數的情況下，同一個概念底下的多個編碼應該是 <strong>OR</strong> 的關係。
+選完編碼後，務必逐一把運算子從 AND 改成 OR，再按 Count。
+</p>
+<p>
+判斷原則很簡單：
+</p>
+<ul>
+  <li><strong>同一個 Group 內、代表同一個臨床概念的多個碼 → OR。</strong>
+    「肥胖」可以由 <code>E66</code> 或 <code>Z68.3</code> 或 <code>Z68.4</code> 任一個定義。</li>
+  <li><strong>不同臨床概念之間 → 通常是不同的 Group，再用 Group 層級的關係組合。</strong>
+    「有肥胖診斷」而且「有接受生活型態介入」，這是兩個 Group 的 AND。</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 880 300" role="img" aria-label="Group 與 AND OR 邏輯結構示意圖">
+  <style>
+    .gb{fill:var(--surface-2);stroke:var(--line);stroke-width:1.4}
+    .cb{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+    .gt{fill:var(--brand);font:700 11px "SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace;letter-spacing:.06em}
+    .ct{fill:var(--ink);font:12.5px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .op{fill:var(--accent);font:700 12px "SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace}
+    .cap{fill:var(--ink-2);font:12px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .wr{fill:var(--danger);font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .ok{fill:var(--ok);font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  </style>
+
+  <rect class="gb" x="8" y="30" width="410" height="180" rx="9"/>
+  <text class="gt" x="24" y="52">GROUP 1 ─ 肥胖診斷</text>
+  <rect class="cb" x="24" y="64" width="200" height="28" rx="5"/>
+  <text class="ct" x="36" y="83">ICD-10  E66</text>
+  <text class="op" x="240" y="83">OR</text>
+  <rect class="cb" x="24" y="100" width="200" height="28" rx="5"/>
+  <text class="ct" x="36" y="119">ICD-10  Z68.3</text>
+  <text class="op" x="240" y="119">OR</text>
+  <rect class="cb" x="24" y="136" width="200" height="28" rx="5"/>
+  <text class="ct" x="36" y="155">ICD-10  Z68.4</text>
+  <text class="cap" x="24" y="190">同一個概念的多個碼 → 全部改成 OR</text>
+
+  <rect class="gb" x="462" y="30" width="410" height="180" rx="9"/>
+  <text class="gt" x="478" y="52">GROUP 2 ─ 生活型態介入</text>
+  <rect class="cb" x="478" y="64" width="230" height="28" rx="5"/>
+  <text class="ct" x="490" y="83">ICD-10  Z71.3　衛教</text>
+  <text class="op" x="724" y="83">OR</text>
+  <rect class="cb" x="478" y="100" width="230" height="28" rx="5"/>
+  <text class="ct" x="490" y="119">CPT  1013548</text>
+  <text class="op" x="724" y="119">OR</text>
+  <rect class="cb" x="478" y="136" width="230" height="28" rx="5"/>
+  <text class="ct" x="490" y="155">SNOMED  61310001</text>
+  <text class="cap" x="478" y="190">跨編碼系統的同義概念 → 也是 OR</text>
+
+  <text class="op" x="428" y="125">AND</text>
+  <path d="M418 118 H454" stroke="var(--accent)" stroke-width="1.6" fill="none"/>
+  <path d="M418 132 H454" stroke="var(--accent)" stroke-width="1.6" fill="none"/>
+
+  <text class="cap" x="8" y="242">Group 之間 ＝ AND：同時滿足「有肥胖診斷」與「有生活型態介入」的病人。</text>
+  <text class="wr" x="8" y="266">✗ 若忘記改 OR：變成「同時擁有 E66 且 Z68.3 且 Z68.4」的病人，人數會暴跌，而系統不會警告你。</text>
+  <text class="ok" x="8" y="288">✓ 檢查方法：改完 OR 按 Count，人數應該明顯上升。若人數少得離譜，回頭檢查運算子。</text>
+</svg>
+<figcaption>Group 內部用 OR 串接同義碼，Group 之間用 AND 組合不同概念。這是最常見的結構。</figcaption>
+</figure>
+
+<h2 id="icd">診斷碼：ICD-10 的階層原則</h2>
+<p>
+ICD-10-CM 是階層式的。在 TriNetX 裡，<strong>勾選上層碼就等於涵蓋其下所有子碼</strong>。
+理解這件事可以省掉大量重複勞動，也可以避免一個很常見的錯誤。
+</p>
+
+<div class="note">
+  <span class="t">選了上層，就不要再選下層</span>
+  選了 <code>E08-E13</code>（Diabetes mellitus），就<strong>不需要</strong>再去勾
+  <code>E08</code>、<code>E08.4</code>、<code>E11</code>、<code>E13</code>——它們已經被包含了。
+  同理，選了 <code>E08.4</code> 就不必再選 <code>E08.42</code>。
+  重複勾選除了讓 Code List 變得冗長難讀之外，如果運算子沒改成 OR，還會直接把人數變成零。
+</div>
+
+<h3>要選多粗還是多細？</h3>
+<p>這是研究設計問題，不是操作問題。判斷依據是<strong>你的研究定義</strong>：</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:30%">情境</th><th>建議</th></tr></thead>
+<tbody>
+<tr><td>定義一個廣義的疾病狀態<br><span class="small">（例如「有糖尿病」當共變項）</span></td>
+  <td>選上層區段碼，例如 <code>E08-E13</code>。廣一點反而穩健，也不會因為某院習慣用特定子碼而漏人。</td></tr>
+<tr><td>研究特定亞型<br><span class="small">（例如只要第 1 型糖尿病）</span></td>
+  <td>選到需要的層級即可，例如 <code>E10</code>。不要為了保險把 <code>E08-E13</code> 也放進去。</td></tr>
+<tr><td>結果事件（outcome）</td>
+  <td>傾向選<strong>特異度高</strong>的碼。Outcome 定義太寬會稀釋效應，把真的關聯洗成無顯著。</td></tr>
+<tr><td>排除條件</td>
+  <td>傾向選<strong>敏感度高</strong>（較寬）的碼。寧可多排除一些可疑病人，也不要讓不該進來的人污染世代。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="drug">藥物碼：兩套分類與一藥多碼</h2>
+<p>
+TriNetX 的藥物有<strong>兩種分類方式</strong>可以查詢——一種是以 ATC 為主的解剖治療化學分類，
+另一種是 VA Drug Class 的美式藥品分類。同一個藥在兩套系統裡會落在不同的樹狀位置。
+<strong>請依照研究設計選擇符合的那一套，並在 Code List 裡註明你用的是哪一套。</strong>
+</p>
+
+<h3>陷阱一：同一個成分有兩個以上的 ATC 碼</h3>
+<p>
+當同一個成分因為劑型或適應症不同而被分到不同 ATC 碼時，<strong>你沒辦法只靠 ATC 碼區分藥物種類</strong>。
+最典型的例子是 Tacrolimus：
+</p>
+<div class="tw">
+<table>
+<thead><tr><th>ATC code</th><th>治療疾病</th><th>劑型</th></tr></thead>
+<tbody>
+<tr><td><code>D11AH01</code></td><td>異位性皮膚炎、濕疹</td><td>軟膏劑</td></tr>
+<tr><td><code>L04AD02</code></td><td>肝臟及腎臟移植</td><td>注射劑及其他非持續性口服製劑</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+如果你研究的是器官移植的免疫抑制，卻用成分名 <code>Tacrolimus</code> 一次全選，
+就會把一群擦藥膏治濕疹的病人也算進來。
+解法是<strong>展開到細項層級，再依劑型或品項逐一篩選</strong>，只勾選符合研究定義的品項。
+</p>
+
+<div class="note warn">
+  <span class="t">細項資訊常常是缺的</span>
+  實際操作時會發現，系統上很多藥品品項的劑型、劑量欄位是未知或空白的。
+  這代表你無法百分之百乾淨地分離兩群人。
+  遇到這種狀況，正確的作法是：在論文的 Limitation 明確寫出來，
+  並補做一個<strong>只納入 ATC 明確為目標分類</strong>的敏感度分析（見第 09 章）。
+</div>
+
+<h3>陷阱二：相同名稱分在不同大類</h3>
+<p>
+同一個藥名在分類樹上可能同時出現在兩個以上的大類節點下。
+用搜尋找碼時，搜尋結果會把它們都列出來，看起來像是重複的項目，其實不是。
+選之前一定要展開細項，確認你選到的那個節點底下實際包含哪些品項。
+</p>
+
+<h3>建議：優先用 RxNorm 成分碼定義暴露</h3>
+<p>
+若研究的暴露是特定藥物，最精確、也最容易在論文裡交代清楚的作法，是直接用 <strong>RxNorm 成分碼</strong>。
+它一個碼對應一個成分，不會有 ATC 一藥多碼的問題。近期高影響力的 TriNetX 論文幾乎都是這樣寫 Code List 的：
+</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:34%">藥物</th><th>RxNorm code</th></tr></thead>
+<tbody>
+<tr><td>Semaglutide</td><td><code>1991302</code></td></tr>
+<tr><td>Tirzepatide</td><td><code>2601723</code></td></tr>
+<tr><td>Liraglutide</td><td><code>475968</code></td></tr>
+<tr><td>Dulaglutide</td><td><code>1551291</code></td></tr>
+<tr><td>Exenatide</td><td><code>60548</code></td></tr>
+<tr><td>Albiglutide</td><td><code>1534763</code></td></tr>
+<tr><td>Lixisenatide</td><td><code>1440051</code></td></tr>
+<tr><td>Metformin</td><td><code>6809</code></td></tr>
+<tr><td>HMG CoA reductase inhibitors（他汀類，ATC 層級）</td><td><code>C10AA</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+上表整理自已發表之 TriNetX 研究的補充資料，可直接作為你 Code List 的起點。
+不同時間點的平台版本可能新增品項，正式使用前請在平台上再確認一次。
+</p>
+
+<h2 id="checklist">送出 Count 前的檢查</h2>
+<ul class="check">
+  <li>每個 Group 內的同義碼，運算子都改成 OR 了嗎？</li>
+  <li>有沒有同時選了上層碼與它的下層碼？</li>
+  <li>藥物是用成分碼還是分類碼？分類碼有沒有一藥多碼的問題？</li>
+  <li>同一個臨床概念，有沒有漏掉其他編碼系統（CPT／SNOMED／HCPCS）的對應碼？</li>
+  <li>Cohort 名稱改成看得懂的名字了嗎？（可以用中文）</li>
+  <li>按下 Count 之後，人數的數量級符合臨床直覺嗎？</li>
+</ul>

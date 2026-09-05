@@ -1,0 +1,227 @@
+<!--meta title=常見陷阱與檢查清單|desc=TriNetX 操作與研究設計上最常見的錯誤整理，以及送出分析前的完整自我檢查清單。-->
+<p class="eyebrow">第 11 章</p>
+<h1>常見陷阱與檢查清單</h1>
+<p class="lede">
+這一頁把整份教材裡所有「會出事」的地方收在一起。
+建議在送出正式分析之前，以及投稿之前，各看一次。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="ops">操作層面的陷阱</h2>
+
+<div class="tw">
+<table>
+<thead><tr><th style="width:26%">陷阱</th><th style="width:34%">會發生什麼</th><th>怎麼避免</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>AND / OR 沒改</strong></td>
+  <td>同一 Group 內多個編碼預設是 AND，變成「所有碼都要有」，人數暴跌，系統不會警告。</td>
+  <td>選完碼一律逐一改成 OR，改完 Count 確認人數上升。</td>
+</tr>
+<tr>
+  <td><strong>沒按 Count 就離開</strong></td>
+  <td>介面在跳出或切換時有時不會保存變動，整段設定白做。</td>
+  <td>每次改完條件立刻按 Count。</td>
+</tr>
+<tr>
+  <td><strong>一堆 Unnamed</strong></td>
+  <td>每執行一次就新增一個 Query 版本，全部叫 Unnamed，三天後分不出哪個是最終版。</td>
+  <td>Count 完立刻改名。用流程圖代號命名：<code>A_母體</code>、<code>B_介入</code>…</td>
+</tr>
+<tr>
+  <td><strong>上層碼與下層碼重複選</strong></td>
+  <td>選了 <code>E08-E13</code> 又選 <code>E11</code>。若運算子是 AND，人數直接歸零。</td>
+  <td>選了上層就不要再選下層。ICD-10 是階層式的。</td>
+</tr>
+<tr>
+  <td><strong>ATC 一藥多碼</strong></td>
+  <td>用成分名選 Tacrolimus，把擦藥膏治濕疹的人也收進移植研究。</td>
+  <td>展開細項依劑型篩選；或改用 RxNorm 成分碼定義暴露。</td>
+</tr>
+<tr>
+  <td><strong>從 E 建立 F</strong></td>
+  <td>暴露組從已排除用藥者的世代改起，砍條件砍漏一個就整組錯，而且很難發現。</td>
+  <td>暴露組一律從母體 A 複製後重建。</td>
+</tr>
+<tr>
+  <td><strong>分層後忘記重設 index event</strong></td>
+  <td>換掉 Cohort 後 index event 設定會被清空，直接 Run 會出錯或跑出無意義結果。</td>
+  <td>換 Cohort 之後一定重新點選 index event，再往後走。</td>
+</tr>
+<tr>
+  <td><strong>沒下載就換條件</strong></td>
+  <td>回不去同一個數字，半年後回覆審稿意見時無從查證。</td>
+  <td>跑完立刻下載兩種格式，用 Query 名稱＋日期命名。</td>
+</tr>
+<tr>
+  <td><strong>在週四早上跑分析</strong></td>
+  <td>台灣時間週四 8–10 點定期維護，可能無法登入或分析中斷。</td>
+  <td>避開該時段，尤其是要示範或開會的場合。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="design">研究設計層面的陷阱</h2>
+
+<h3>1. 「不含當天」設錯</h3>
+<div class="note danger">
+  <span class="t">最容易出錯、最難發現</span>
+  時間解析度只到日，同一天的事件無法判斷先後。
+  <br>・定義<strong>既往暴露／既往病史</strong>時：用「index 之前，<strong>不含</strong>當天」。
+  含當天的話，「當天第一次開藥」這件事本身會把病人排除掉。
+  <br>・定義<strong>追蹤</strong>時：用「index 之後，<strong>不含</strong>當天」。
+  含當天的話，介入當天本來就有就醫紀錄，所有人都會通過，等於沒篩。
+</div>
+
+<h3>2. 兩組的 index date 不可比較</h3>
+<p>
+暴露組用「開始用藥日」、對照組用「第一次診斷日」——兩組從一開始就不在同一個疾病階段。
+正確作法是 <strong>active comparator design</strong>：兩組都對齊在「開始接受某種處置」的臨床決策點。
+</p>
+
+<h3>3. 把中介變項當共變項</h3>
+<p>
+位在暴露與結果之間因果路徑上的變項（mediator），調整掉會低估真正的效應。
+例如研究「藥物 → 心血管事件」，卻把「用藥後的血壓」放進共變項。
+<strong>共變項必須全部來自 index date 之前的 baseline window。</strong>
+</p>
+
+<h3>4. 用檢驗值當納入條件</h3>
+<p>
+「eGFR &lt; 60」收到的不是所有 CKD 病人，而是「有測過腎功能且低於 60 的人」——
+這群人病得更重、看病更勤。檢驗值優先用在共變項，不要用在納入條件。
+</p>
+
+<h3>5. 只報 p 值</h3>
+<p>
+n = 3 萬時，臨床上毫無意義的差異也能做到 <code>p &lt; 0.001</code>。
+一定要報告 <strong>HR 與 95% CI、以及絕對風險差</strong>，並說明臨床意義。
+</p>
+
+<h3>6. 忽略 Cox 比例風險假設</h3>
+<p>
+Schoenfeld 殘差檢定顯著，代表 HR 隨時間變動，單一 HR 會誤導。
+結果畫面就有這個 p 值，一定要看，也一定要在論文裡報告。
+</p>
+
+<h3>7. 忽略競爭風險</h3>
+<p>
+研究老年人的長期結果時，死亡是強競爭事件。
+至少要把全因死亡也當成一個 outcome 跑一次，確認兩組死亡率的方向不會製造假象。
+</p>
+
+<h3>8. HCO 數量太少</h3>
+<p>
+幾十萬病人只來自少數幾家機構，代表你研究的是那幾家的編碼習慣。
+Count 的時候不要只看 Patients，也要看 HCOs。
+</p>
+
+<h2 id="limits">平台本身的硬性限制</h2>
+<div class="tw">
+<table>
+<thead><tr><th style="width:38%">限制</th><th>影響與變通方式</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>共變項無法自行建立</strong></td>
+  <td>不能把 <code>E10</code>+<code>E11</code>+<code>E13</code> 合成一個自訂變項。
+      改用上層碼、或各自獨立放入、或兩者都放後依 PSM 平衡結果決定。</td>
+</tr>
+<tr>
+  <td><strong>所有共變項共用同一個 baseline 時間窗</strong></td>
+  <td>不能設定「診斷看前 1 年、用藥看前 6 個月」。取折衷值並在方法段落寫明。</td>
+</tr>
+<tr>
+  <td><strong>Outcome 之間只能 OR</strong></td>
+  <td>複合終點沒問題（本來就是 OR）；需要 AND 的話寫進世代定義，不要在 Outcome 層級處理。</td>
+</tr>
+<tr>
+  <td><strong>Cox / Logistic 入口不支援 PSM</strong></td>
+  <td>需要配對就用 Compare Outcomes。</td>
+</tr>
+<tr>
+  <td><strong>Cox 入口一次只能一個 outcome</strong></td>
+  <td>多個 outcome 用 Compare Outcomes 一次跑完。</td>
+</tr>
+<tr>
+  <td><strong>Study 只能分享給同機構帳號</strong></td>
+  <td>跨院合作要靠 Code List 讓對方重建（見<a href="10-protocol.html">第 10 章</a>）。</td>
+</tr>
+<tr>
+  <td><strong>時間解析度只到日</strong></td>
+  <td>同日事件無法排序。所有時間關係都要明確處理「含不含當天」。</td>
+</tr>
+<tr>
+  <td><strong>可用網絡與下載權限依合約而定</strong></td>
+  <td>不確定就問院內窗口，不要假設別人可以你也可以。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="note danger">
+  <span class="t">易受傷害族群（vulnerable populations）</span>
+  這是很多人會撞到的一道牆：某些受特別保護的族群，<strong>可以在 Query 階段看到人數，
+  但無法進入 Analytics 做後續分析</strong>。
+  <br><br>
+  如果你的研究對象落在這個範圍（例如特定年齡以下的兒童、受監護族群等），
+  Query 算得出人數會讓你以為題目可行，直到進 Analytics 才發現跑不動。
+  <strong>做這類題目之前，先用一個小規模的測試分析確認可行性</strong>，
+  不要等到世代都建好才發現。詳細的族群定義請洽院內窗口或平台說明。
+</div>
+
+<h2 id="final">送出分析前的完整檢查清單</h2>
+
+<h3>世代建構</h3>
+<ul class="check">
+  <li>每個 Group 內的同義碼都改成 OR 了</li>
+  <li>沒有同時選上層碼與其下層碼</li>
+  <li>藥物用的是成分碼；若用分類碼，已確認沒有一藥多碼問題</li>
+  <li>同一概念跨編碼系統的對應碼都補齊了（ICD／CPT／SNOMED／HCPCS）</li>
+  <li>收案時間區間用的是固定起訖日期，不是「往前推 N 年」</li>
+  <li>所有時間關係都明確設定了「含／不含當天」</li>
+  <li>每一層條件都按過 Count 並記錄人數</li>
+  <li>每一層人數都有下降；沒下降的那層已檢查過設定</li>
+  <li>所有 Query 版本都改過名字，沒有 Unnamed</li>
+  <li>A→E、F→H 的人數都填進收案流程圖了</li>
+</ul>
+
+<h3>Explore</h3>
+<ul class="check">
+  <li>年齡與性別分布符合設定與臨床直覺</li>
+  <li>暴露組裡目標藥物的盛行率接近 100%</li>
+  <li>打算當共變項的檢驗值，缺值率已記錄</li>
+  <li>HCO 數量已確認，不會被單一機構主導</li>
+</ul>
+
+<h3>分析設定</h3>
+<ul class="check">
+  <li>用的是 Compare Outcomes（除非有特殊理由）</li>
+  <li>兩組的 index date 定義是可比較的臨床決策點</li>
+  <li>Baseline time window 長度已決定並記錄</li>
+  <li>共變項清單寫下來了，每一項都說得出為什麼在清單裡</li>
+  <li>共變項全部來自 index date 之前，沒有中介變項</li>
+  <li>既往結果事件史已納入共變項</li>
+  <li>PSM 參數（1:1、greedy nearest-neighbor、不放回、caliper 0.1）已確認</li>
+  <li>After Matching 所有 std diff &lt; 0.1</li>
+  <li>配對後樣本流失比例可以接受</li>
+</ul>
+
+<h3>結果與後續</h3>
+<ul class="check">
+  <li>報告了 HR 與 95% CI，不是只有 p 值</li>
+  <li>換算了絕對風險差</li>
+  <li>看過並記錄了 Cox PH assumption 的 p 值</li>
+  <li>事件數足夠支撐估計（不是個位數）</li>
+  <li>KM 曲線末端的 at-risk 人數仍足夠</li>
+  <li>結果的兩種格式都下載了，檔名含日期</li>
+  <li>敏感度分析清單已列出並排程（第 09 章）</li>
+  <li>Protocol Summary 與 Code List 已同步撰寫（第 10 章）</li>
+</ul>
+
+<div class="note ok">
+  <span class="t">把這一頁印出來</span>
+  這份清單設計成可以直接列印（瀏覽器列印時會自動隱藏側邊選單）。
+  放在桌上，每做完一個階段勾一次，比事後回頭查省事得多。
+</div>

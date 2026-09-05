@@ -1,0 +1,187 @@
+<!--meta title=Outcome 與結果判讀|desc=在 TriNetX 設定結果事件與追蹤期，讀懂 Kaplan-Meier 曲線、風險比、log-rank 檢定與比例風險假設，以及匯出分析結果。-->
+<p class="eyebrow">第 08 章</p>
+<h1>Outcome 與結果判讀</h1>
+<p class="lede">
+分析設定的最後一步是定義「你要看什麼事件、看多久」。
+接著平台會吐出一組數字與一張存活曲線——這一章教你怎麼設，以及怎麼讀懂它給你的每一個數值。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="window">追蹤期怎麼設</h2>
+<p>
+Outcome 設定畫面會自動帶入你在 baseline 階段設定的 index date 定義，
+你要決定的是<strong>從 index date 起算，追蹤多久</strong>。
+</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:26%">追蹤期</th><th>適用與注意事項</th></tr></thead>
+<tbody>
+<tr><td><strong>短期（3–12 個月）</strong></td>
+  <td>急性不良事件、藥物短期安全性。事件數少、檢力低，但受失去追蹤影響小。
+      範例研究用 1 年。</td></tr>
+<tr><td><strong>中期（1–5 年）</strong></td>
+  <td>多數慢性病結果的主力設定。事件數與追蹤完整度的平衡點。</td></tr>
+<tr><td><strong>長期（5–10 年）</strong></td>
+  <td>癌症、失智症等長潛伏期結果。要注意樣本會大量流失，
+      而且愈晚期的估計信賴區間會愈寬。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+  <span class="t">起算點要不要留一段空窗（lag period）</span>
+  研究長潛伏期的結果（例如癌症、失智症）時，index date 之後很快發生的事件，
+  往往是「本來就已經在發病、只是還沒被診斷」的<strong>反向因果</strong>。
+  <br><br>
+  標準的處理方式是設一段 <strong>lag period</strong>：例如 index date 後 30 天內發生的事件不算，
+  從第 31 天才開始計算追蹤。這會是審稿人常要求的敏感度分析（見<a href="09-advanced.html">第 09 章</a>）。
+</div>
+
+<h2 id="define">定義結果事件</h2>
+<p>
+Outcome 的查詢方式與建立 Cohort 完全一樣：直接輸入編碼或名稱，或從分類展開勾選。
+每一個 outcome 可以獨立命名，建議直接用論文裡會出現的名字。
+</p>
+
+<h3>範例研究的 outcome 清單</h3>
+<div class="tw">
+<table>
+<thead><tr><th style="width:6%">#</th><th style="width:44%">Outcome</th><th>編碼</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Suicidal ideation or attempt（主要結果）</td><td><code>R45.851</code>、<code>T14.91</code></td></tr>
+<tr><td>2</td><td>Suicidal ideation</td><td><code>R45.851</code></td></tr>
+<tr><td>3</td><td>Suicidal attempt</td><td><code>T14.91</code></td></tr>
+<tr><td>4</td><td>Survival（全因死亡）</td><td>Deceased</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+這個安排值得學：<strong>主要結果是複合事件（1），再把它拆成各自的成分（2、3）分別報告</strong>，
+最後加上全因死亡（4）作為競爭風險與整體安全性的參考。
+Compare Outcomes 可以一次跑完這四個，不必分四次。
+</p>
+
+<div class="note danger">
+  <span class="t">Outcome 之間只能用 OR，不能用 AND</span>
+  目前平台的 outcome 設定<strong>只支援 OR</strong>。
+  所以「同時發生 A 和 B」這種複合結果，在 Outcome 層級做不出來。
+  <br><br>
+  這對複合終點（composite endpoint）其實不是問題——
+  MACE 這類複合終點本來就是「任一事件發生即計數」，正好就是 OR。
+  但如果研究設計真的需要 AND，變通作法是把該條件寫進<strong>世代定義</strong>裡，
+  用 Query Builder 的 Group 邏輯處理，而不是在 Outcome 層級處理。
+  <br><br>
+  Outcome 也可以做細項設定（例如限制發生次數），設定方式與 Query Builder 相同。
+</div>
+
+<h2 id="read">讀懂結果畫面</h2>
+<p>執行後會得到一張 Kaplan–Meier 存活曲線，加上一組統計量。逐項來看：</p>
+
+<div class="tw">
+<table>
+<thead><tr><th style="width:26%">數值</th><th style="width:30%">它在回答什麼</th><th>怎麼判讀</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>Kaplan–Meier 曲線</strong></td>
+  <td>兩組隨時間累積的存活／無事件機率</td>
+  <td>先看兩條線<strong>什麼時候開始分開</strong>。若一開始就分開，要懷疑反向因果或 index 定義有問題；
+      若很晚才分開，短追蹤期的分析會抓不到。也要看曲線末端的<strong>風險人數（at risk）</strong>是否還足夠。</td>
+</tr>
+<tr>
+  <td><strong>Log-rank test p value</strong></td>
+  <td>兩條存活曲線整體是否有差異</td>
+  <td>只回答「有沒有差」，不回答「差多少」。樣本數大時極容易顯著，<strong>不要只報這個</strong>。</td>
+</tr>
+<tr>
+  <td><strong>Hazard Ratio（95% CI）</strong></td>
+  <td>暴露組相對於對照組的風險倍率</td>
+  <td><strong>這才是主角。</strong>HR = 0.81 代表風險降低約 19%。
+      重點看信賴區間：CI 有沒有跨過 1、以及區間有多寬。
+      區間很寬代表估計不精確，即使不跨 1 也要保守解讀。</td>
+</tr>
+<tr>
+  <td><strong>Cox PH assumption p value</strong></td>
+  <td>比例風險假設是否成立</td>
+  <td>這是 Cox 模型的前提檢定（Schoenfeld 殘差）。
+      <strong>p 值不顯著（例如 p = 0.288）代表假設成立，HR 可以直接解讀。</strong>
+      若顯著違反，代表 HR 隨時間變動，單一 HR 會誤導，需要改用分段分析或報告限制平均存活時間。</td>
+</tr>
+<tr>
+  <td><strong>Survival probability</strong></td>
+  <td>追蹤終點時各組的存活機率</td>
+  <td>用來換算<strong>絕對風險差</strong>。98.31% vs 97.99% 的差距是 0.32 個百分點——
+      這比單看 HR 更能讓臨床讀者理解實際的影響量。</td>
+</tr>
+<tr>
+  <td><strong>Patients in cohort / Events</strong></td>
+  <td>配對後各組人數與事件數</td>
+  <td>事件數太少（例如個位數）時，HR 的估計極不穩定，不論 p 值多小都要保守。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>一個完整結果的樣子</h3>
+<p>以下是一個實際 TriNetX 分析的結果表，可作為你整理結果的格式參考：</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:44%">Characteristic</th><th style="width:28%">Lithium</th><th>Valproate</th></tr></thead>
+<tbody>
+<tr><td>Patients in cohort (N)</td><td>31,026</td><td>31,018</td></tr>
+<tr><td>Patients with incident dementia (Events)</td><td>360</td><td>408</td></tr>
+<tr><td>Survival probability at 10 years</td><td>96.58%</td><td>95.67%</td></tr>
+<tr><td>Log-rank test p value</td><td colspan="2">0.035</td></tr>
+<tr><td>Hazard Ratio (95% CI)</td><td>0.859 (0.745 – 0.990)</td><td>Reference (1.00)</td></tr>
+<tr><td>Cox PH assumption (Schoenfeld) p value</td><td colspan="2">0.288　<span class="tag b">假設成立</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+讀法：鋰鹽組十年失智症風險比丙戊酸組低約 14%（HR 0.859），信賴區間上界 0.990 剛好不跨過 1，
+是一個<strong>統計上顯著但相當邊緣</strong>的結果。絕對差距約 0.9 個百分點。
+比例風險假設檢定 p = 0.288，未違反，HR 可以直接解讀。
+這樣的結果在寫作時務必誠實呈現其邊緣性，不要只寫「顯著降低失智風險」。
+</p>
+
+<div class="note warn">
+  <span class="t">大樣本下 p 值幾乎沒有資訊量</span>
+  n = 3 萬時，臨床上毫無意義的差異也可以做到 p &lt; 0.001。
+  <strong>永遠報告效應量（HR 與 CI）與絕對風險差</strong>，
+  並在討論段落說明這個差距在臨床上是否值得注意。
+  只寫 p 值的 TriNetX 論文，審稿意見會非常難看。
+</div>
+
+<h2 id="export">匯出結果</h2>
+<p>分析結果有兩種下載格式：</p>
+<div class="grid c2">
+  <div class="tile">
+    <div class="k">格式一</div>
+    <h3>資料檔（CSV／表格）</h3>
+    <p>包含各時間點的存活機率、風險人數、事件數等原始數值。
+    用途是<strong>自己重畫 KM 曲線</strong>——期刊對圖表的格式要求通常和平台的預設樣式不同，
+    拿這份資料用 R、Python 或 GraphPad 重畫，比截圖體面得多。</p>
+  </div>
+  <div class="tile">
+    <div class="k">格式二</div>
+    <h3>Word 報告檔</h3>
+    <p>把統計結果整理成文件，包含配對前後的共變項平衡表與分析結果。
+    適合快速產出討論用的資料，也可以直接改寫成論文的補充資料表。</p>
+  </div>
+</div>
+
+<div class="note ok">
+  <span class="t">建議：兩種都下載，而且當下就下載</span>
+  分析結果留在平台上，之後版本更新或條件改動都可能讓你回不去同一個數字。
+  <strong>跑完就下載，並用 Query 名稱＋日期命名檔案</strong>，
+  例如 <code>H-vs-E_1yr_2026-03-14.docx</code>。
+  這在半年後回覆審稿意見時會救你一命。
+</div>
+
+<h2 id="ref">延伸閱讀</h2>
+<p>
+存活分析的原理、KM 曲線與 Cox 模型的假設檢定，
+臺中榮總生統小組的統計方法教育訓練頁面有中文教材，
+選擇最新年度的「存活分析 (1) (2)」單元：
+<a href="https://reurl.cc/VYLdo6" target="_blank" rel="noopener">reurl.cc/VYLdo6</a>
+</p>

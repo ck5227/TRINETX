@@ -1,0 +1,210 @@
+<!--meta title=四個條件篩選工具|desc=TriNetX 的 Number of Instances、Unique Instances、Related Group、Time Constraint 四個條件篩選工具的用途與設定方式。-->
+<p class="eyebrow">第 04 章</p>
+<h1>四個條件篩選工具</h1>
+<p class="lede">
+把碼選好只是第一步。真正決定世代品質的，是接下來的四個篩選工具——
+它們負責回答「要出現幾次才算」、「兩件事的先後順序」、「收案區間是什麼時候」。
+研究設計的嚴謹度幾乎全部落在這一頁。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="overview">四個工具，四個問題</h2>
+<div class="tw">
+<table>
+<thead><tr><th style="width:30%">工具</th><th style="width:26%">回答的問題</th><th>典型用途</th></tr></thead>
+<tbody>
+<tr><td><strong>Add number of instances</strong><br><span class="tag">計算次數</span></td>
+  <td>這件事要發生幾次？</td>
+  <td>門診就醫 ≥ 3 次；同一個診斷碼要出現 ≥ 2 次才算真的有病。</td></tr>
+<tr><td><strong>Add number of unique instances</strong><br><span class="tag">計算種類</span></td>
+  <td>要出現幾種不同的項目？</td>
+  <td>五種降壓藥中至少用過三種（定義頑固型高血壓）。</td></tr>
+<tr><td><strong>Add related group</strong><br><span class="tag">時間關係</span></td>
+  <td>兩個 Group 的先後與間隔？</td>
+  <td>用藥前一年內有肥胖診斷；index date 之前沒有用過某藥。</td></tr>
+<tr><td><strong>Add time constraint</strong><br><span class="tag">時間區間</span></td>
+  <td>納入哪一段期間的資料？</td>
+  <td>收案期間限定 2013–2023；只看最近五年。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="instances">Add number of instances ─ 計算次數</h2>
+<p>
+限制某個條件必須出現指定的次數以上。這是<strong>提升診斷效度</strong>最便宜的手段。
+</p>
+<p>
+單一次的診斷碼可能是「疑似」、「rule out」或編碼錯誤。
+流行病學上常用的作法是要求同一診斷至少出現兩次（甚至要求分屬不同就醫日），
+以降低偽陽性。同樣地，要求 Visit ≥ 3 可以篩掉只在這個網絡出現過一兩次、
+資料極度稀疏的病人——這些人往往在追蹤期內就消失了。
+</p>
+<ol class="steps">
+  <li><strong>選取要套用的條件或 Group</strong>
+    先確認你要限制的是哪一個項目。</li>
+  <li><strong>加入 Number of Instances 篩選器</strong>
+    在該 Group 的篩選工具中選擇這一項。</li>
+  <li><strong>設定運算子與次數</strong>
+    例如 <code>&ge; 3</code>。</li>
+  <li><strong>儲存並重新 Count</strong>
+    人數應該下降；下降幅度太小要懷疑設定沒有生效。</li>
+</ol>
+
+<div class="note">
+  <span class="t">次數要求對誰用、對誰不用</span>
+  <strong>納入條件與共變項</strong>可以用次數要求來提升特異度；
+  但<strong>結果事件（outcome）通常不加</strong>，因為要求事件發生兩次會系統性地延後事件時間，
+  讓存活分析的估計失真。若真要加（例如慢性病 outcome），必須在方法段落明確說明。
+</div>
+
+<h2 id="unique">Add number of unique instances ─ 計算種類</h2>
+<p>
+和上一個工具的差別在於它算的是<strong>不同項目的種類數</strong>，不是同一項目的重複次數。
+</p>
+<p>
+最常見的用途是定義「治療強度」或「疾病嚴重度」。
+例如把五類降血壓藥放進同一個 Group，然後要求 unique instances <code>&ge; 3</code>，
+就得到「同時使用三類以上降壓藥」的病人，作為頑固型高血壓的代理定義。
+糖尿病、心衰竭、免疫抑制治療都可以用同樣的邏輯。
+</p>
+<p>設定步驟與上一個工具相同，差別只在選擇的篩選器種類。</p>
+
+<div class="note warn">
+  <span class="t">很容易搞混的一點</span>
+  病人吃了 <strong>10 次同一種</strong> 降壓藥：
+  <code>number of instances = 10</code>，但 <code>unique instances = 1</code>。
+  想表達「用過多種藥」卻選錯工具，會得到完全不同的世代。設定完務必用 Count 的人數變化來驗證。
+</div>
+
+<h2 id="related">Add related group ─ 兩個 Group 的時間關係</h2>
+<p>
+這是四個工具裡最重要、也最需要想清楚的一個。它讓你描述<strong>兩件事之間的先後順序與間隔</strong>，
+而「先後順序」正是觀察性研究能否宣稱因果方向的關鍵。
+</p>
+
+<h3>設定的四個要素</h3>
+<ol class="steps">
+  <li><strong>選擇要建立關係的兩個 Group</strong>
+    例如 Group A（生活型態介入）與 Group B（肥胖診斷）。</li>
+  <li><strong>指定方向</strong>
+    B 發生在 A 之前（before）、之後（after），或圍繞在 A 前後的某個窗口內。</li>
+  <li><strong>指定時間窗長度</strong>
+    例如 1 年內、3 個月內、90 天內。</li>
+  <li><strong>指定是否包含當天</strong>
+    這一項不能隨便設。見下方說明。</li>
+</ol>
+
+<div class="note danger">
+  <span class="t">「不含當天」不是龜毛，是防止反向因果</span>
+  TriNetX 的時間解析度只到「日」。如果診斷與用藥記在同一天，你無法判斷孰先孰後。
+  <br><br>
+  設定「index date 之前<strong>不含當天</strong>沒有用過 GLP-1」時，如果誤把當天含進去，
+  那麼「index date 當天第一次開藥」這件事本身就會把病人排除掉——你的收案人數會莫名其妙變得極少。
+  反過來，設定排除既往病史時把當天含進去，又可能把「因為要開藥所以當天補登診斷」誤判成既往病史。
+  <br><br>
+  <strong>原則：定義既往暴露／既往病史時，用「之前，不含當天」；定義追蹤事件時，用「之後，不含當天」。</strong>
+</div>
+
+<h3>一個關鍵技巧：排除，往往要寫成納入</h3>
+<p>
+TriNetX 的排除框（Exclude）處理的是「有這個條件就剔除」。
+但研究設計裡很多排除條件其實是「<strong>沒有</strong>某件事就剔除」——這種寫法排除框做不出來。
+解法是把它翻譯成等價的納入條件：
+</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:48%">你想表達的</th><th>實際要怎麼設定</th></tr></thead>
+<tbody>
+<tr><td>排除「沒有追蹤」的病人</td>
+  <td><strong>納入</strong>：index date 後（不含當天）3 個月內<strong>有</strong>就醫紀錄</td></tr>
+<tr><td>排除「index date 之前用過該藥」的病人</td>
+  <td><strong>納入</strong>：index date 之前（不含當天）<strong>沒有</strong>使用過該藥<br>
+      <span class="small">（此種「不存在」的關係可用 related group 的否定條件表達）</span></td></tr>
+<tr><td>排除「沒有基準期資料」的病人</td>
+  <td><strong>納入</strong>：index date 前 1 年內<strong>有</strong>至少一次就醫紀錄</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+這個「排除 ≡ 納入相反條件」的轉換，是實際建構世代時使用頻率最高的思考步驟。
+第 05 章會完整示範一遍。
+</p>
+
+<h2 id="time">Add time constraint ─ 收案時間區間</h2>
+<p>
+限制哪一段日曆時間的資料要被納入。有三種常見的設定方式：
+</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:32%">設定型態</th><th style="width:24%">例子</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>相對於今天往前推</td><td>最近 5 年內發生的才納入</td>
+  <td>快速可行性評估。<strong>不建議用在正式研究</strong>——「今天」會移動，結果不可重現。</td></tr>
+<tr><td>從某日期到今天</td><td>2023-01-01 至今</td>
+  <td>研究新藥上市後的情形。同樣有終點會移動的問題。</td></tr>
+<tr><td>固定起訖日期</td><td>2013-01-01 至 2023-12-31</td>
+  <td><strong>正式研究請一律用這種</strong>。日期寫死，結果才可重現、才寫得進論文。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note warn">
+  <span class="t">收案區間的起點要對得上臨床現實</span>
+  研究一個 2020 年才上市的藥，收案區間卻設 2015 年起，前五年會是空的，
+  但兩組的追蹤時間分布會變得不對等。
+  常見的作法是<strong>把收案起點設在暴露藥物可得之後</strong>，
+  並讓對照組使用相同的收案區間。GLP-1 青少年研究就是把肥胖診斷的起點設在 2019-12-01，
+  而暴露與對照的 index 起點設在 2020-12-01。
+</div>
+
+<h2 id="order">四個工具的使用順序</h2>
+<p>
+實務上建議依下列順序疊加，每加一層就 Count 一次，記錄人數。
+這個逐層的人數紀錄，最後會直接變成論文裡的<strong>收案流程圖（flow diagram）</strong>。
+</p>
+<figure>
+<svg viewBox="0 0 880 250" role="img" aria-label="條件篩選工具的建議套用順序">
+  <style>
+    .st{fill:var(--surface-2);stroke:var(--line);stroke-width:1.4}
+    .sh{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.5}
+    .n{fill:var(--brand);font:700 11px "SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace}
+    .t1{fill:var(--ink);font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .t2{fill:var(--ink-2);font:11.5px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+  </style>
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker></defs>
+
+  <rect class="sh" x="8"   y="30" width="196" height="86" rx="8"/>
+  <rect class="st" x="228" y="30" width="196" height="86" rx="8"/>
+  <rect class="st" x="448" y="30" width="196" height="86" rx="8"/>
+  <rect class="st" x="668" y="30" width="204" height="86" rx="8"/>
+
+  <text class="n" x="22"  y="52">① 編碼</text>
+  <text class="t1" x="22" y="74">選碼並設定 OR</text>
+  <text class="t2" x="22" y="94">得到最寬的母體</text>
+
+  <text class="n" x="242" y="52">② 時間區間</text>
+  <text class="t1" x="242" y="74">Time constraint</text>
+  <text class="t2" x="242" y="94">固定起訖日期</text>
+
+  <text class="n" x="462" y="52">③ 次數／種類</text>
+  <text class="t1" x="462" y="74">Instances</text>
+  <text class="t2" x="462" y="94">提升診斷效度</text>
+
+  <text class="n" x="682" y="52">④ 時間關係</text>
+  <text class="t1" x="682" y="74">Related group</text>
+  <text class="t2" x="682" y="94">定先後、做排除</text>
+
+  <path class="ln" d="M204 73 H224" marker-end="url(#a2)"/>
+  <path class="ln" d="M424 73 H444" marker-end="url(#a2)"/>
+  <path class="ln" d="M644 73 H664" marker-end="url(#a2)"/>
+
+  <rect class="st" x="8" y="150" width="864" height="82" rx="8"/>
+  <text class="t1" x="24" y="174">每疊加一層就按一次 Count，把人數抄下來</text>
+  <text class="t2" x="24" y="196">(A) 全部符合診斷者 → (B) 加上時間區間 → (C) 加上追蹤要求 → (D) 排除既往暴露 → (E) 最終世代</text>
+  <text class="t2" x="24" y="216">這串 A→E 的人數，就是投稿時審稿人一定會要的收案流程圖。現在抄，比事後回頭重跑省事得多。</text>
+</svg>
+<figcaption>建議的疊加順序：由寬到窄，每一層都記錄人數。</figcaption>
+</figure>
