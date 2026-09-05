@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore Cohort 與檢驗值 — TriNetX 研究操作指南</title>
+<meta name="description" content="在跑統計之前用 Explore Cohort 檢視世代組成，以及用 Lab Value Range 做連續型檢驗值篩選。">
+<meta property="og:title" content="Explore Cohort 與檢驗值 — TriNetX 研究操作指南">
+<meta property="og:description" content="在跑統計之前用 Explore Cohort 檢視世代組成，以及用 Lab Value Range 做連續型檢驗值篩選。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html" class="active"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+  </nav>
+  <main>
+<p class="eyebrow">第 06 章</p>
+<h1>Explore Cohort 與檢驗值</h1>
+<p class="lede">
+世代建好之後、按下分析之前，中間有一個常被跳過的步驟：<strong>看一眼你到底收到了誰</strong>。
+Explore Cohort 花你三分鐘，但它抓到的錯誤，事後要花三天才找得回來。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="why">為什麼一定要 Explore</h2>
+<p>
+Query Builder 只會告訴你一個數字：符合條件的人有幾個。
+但這個數字本身完全看不出你收到的是不是你想要的人。
+</p>
+<p>幾個真實會發生、而且只有 Explore 看得出來的狀況：</p>
+<ul>
+  <li><strong>年齡分布長在奇怪的地方。</strong>設定 12–18 歲，結果分布集中在 18 歲——
+    可能是年齡條件套用的時間點不是你以為的那一個。</li>
+  <li><strong>性別比例極端。</strong>研究沒有限制性別，卻出現 95% 女性，
+    通常代表某個編碼本身帶有性別特異性。</li>
+  <li><strong>某一個診斷碼的盛行率高得離譜。</strong>常見原因是條件邏輯寫成了「所有人都符合」。</li>
+  <li><strong>HCO 高度集中。</strong>幾十萬病人只來自少數幾家機構，
+    代表你研究的其實是那幾家機構的編碼習慣。</li>
+</ul>
+
+<div class="note">
+  <span class="t">操作位置</span>
+  在 Query Builder 完成 Count、確認人數之後，畫面上會有 <span class="path">Explore Cohort</span> 的入口。
+  點進去即可看到這個世代的組成摘要。
+</div>
+
+<h2 id="what">Explore Cohort 看得到什麼</h2>
+<div class="tw">
+<table>
+<thead><tr><th style="width:24%">面向</th><th style="width:36%">內容</th><th>你該檢查什麼</th></tr></thead>
+<tbody>
+<tr><td><strong>人口學</strong></td><td>年齡分布、性別、種族／族裔</td>
+  <td>年齡分布的形狀是否符合你設定的區間；Unknown 種族的比例有多高。</td></tr>
+<tr><td><strong>診斷</strong></td><td>世代內最常見的診斷碼與其盛行率</td>
+  <td>最上面那幾個診斷符合臨床直覺嗎？有沒有某個碼的盛行率接近 100%（代表條件寫成了恆真）。</td></tr>
+<tr><td><strong>用藥</strong></td><td>最常見的處方藥品</td>
+  <td>暴露組的目標藥物應該排在很前面。若沒有，藥碼可能選錯了。</td></tr>
+<tr><td><strong>處置</strong></td><td>常見的 procedure</td>
+  <td>是否出現大量與研究族群不相干的處置。</td></tr>
+<tr><td><strong>檢驗</strong></td><td>各項檢驗的可得人數與數值分布</td>
+  <td><strong>缺值率</strong>。這是決定你能不能把某個檢驗值當共變項的關鍵資訊。</td></tr>
+<tr><td><strong>就醫</strong></td><td>就醫型態與次數</td>
+  <td>資料密度是否足以支撐你的追蹤期。</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+多數項目可以直接用滑鼠點選展開，看到更細的分項與人數。
+</p>
+
+<h2 id="lab">Lab Value Range ─ 用數值篩選病人</h2>
+<p>
+檢驗是七大類資料裡唯一有<strong>連續型數值</strong>的。點選某個檢驗項目時，
+會出現 <span class="path">Select Lab Value Range</span> 的設定畫面，
+讓你依數值範圍進一步篩選世代。
+</p>
+<p>這打開了一些用診斷碼做不到的定義方式：</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:34%">研究定義</th><th>用檢驗值怎麼做</th></tr></thead>
+<tbody>
+<tr><td>慢性腎臟病第 3 期以上</td><td>eGFR &lt; 60，而不是只依賴 <code>N18</code> 診斷碼</td></tr>
+<tr><td>血糖控制不良</td><td>HbA1c &ge; 9%</td></tr>
+<tr><td>嚴重肥胖</td><td>BMI &ge; 40（比只用 <code>Z68.4</code> 精確）</td></tr>
+<tr><td>肝功能異常</td><td>ALT 超過正常上限兩倍</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note danger">
+  <span class="t">用檢驗值篩選會引入一個嚴重的偏差</span>
+  <strong>只有做過這項檢驗的人，才可能被納入。</strong>
+  而「有沒有被抽血」本身就與疾病嚴重度、就醫頻率、醫院層級高度相關。
+  <br><br>
+  設定 eGFR &lt; 60 當納入條件，你收到的不是「所有 CKD 病人」，而是
+  「有測過腎功能、而且測出來低於 60 的人」——這群人比一般 CKD 病人病得更重、看病更勤。
+  <br><br>
+  <strong>實務建議：</strong>檢驗值篩選盡量用在<strong>共變項</strong>而非<strong>納入條件</strong>上。
+  若研究設計非用不可，務必在 Limitation 說明，並補做一個改用診斷碼定義的敏感度分析。
+</div>
+
+<h3>單位與缺值</h3>
+<ul>
+  <li><strong>單位可能不一致。</strong>跨國網絡尤其明顯——同一個檢驗項目在不同國家用不同單位記錄。
+    設定數值範圍時，務必確認畫面上顯示的單位。</li>
+  <li><strong>缺值率往往很高。</strong>BMI、eGFR 這類項目，缺值率超過三成是常態。
+    Explore Cohort 會告訴你有數值的人數，用它除以世代總人數就是可得率。</li>
+  <li><strong>缺值率會影響 PSM。</strong>把一個缺值率 60% 的檢驗值放進傾向分數配對，
+    等於大部分人是用「缺值」這個狀態在配對。這是可接受的，但要在方法段落交代，
+    並準備好審稿人會問的完整個案分析（見<a href="09-advanced.html">第 09 章</a>）。</li>
+</ul>
+
+<h2 id="criteria">Analyze Criteria ─ 逐條看條件的貢獻</h2>
+<p>
+除了看世代組成，平台也可以逐條檢視<strong>每一個納入／排除條件各自篩掉了多少人</strong>。
+這在除錯時非常有用：
+</p>
+<ul>
+  <li>某條件篩掉 0 人 → 它沒有生效，去檢查設定（最常見原因是 related group 的方向設反了）。</li>
+  <li>某條件篩掉 99% → 可能是 AND／OR 沒改，或時間窗設得太窄。</li>
+  <li>條件之間的順序造成人數差異 → 檢查 Group 結構是否符合你的設計。</li>
+</ul>
+
+<div class="note ok">
+  <span class="t">把這些數字抄下來</span>
+  每一條條件的貢獻人數，正好就是收案流程圖上每個箭頭旁邊要寫的「排除 n = ?」。
+  <a href="05-cohort.html">第 05 章</a>的流程圖，每一格與每一個箭頭的數字都來自這裡。
+  現在抄下來，投稿時直接用。
+</div>
+
+<h2 id="checklist">Explore 階段的檢查清單</h2>
+<ul class="check">
+  <li>年齡分布的形狀符合設定的區間嗎？</li>
+  <li>性別比例合理嗎？沒有限制性別卻極度偏斜的話，是為什麼？</li>
+  <li>最常見的診斷／用藥，看起來像是你要研究的族群嗎？</li>
+  <li>暴露組裡，目標藥物的盛行率接近 100% 嗎？（應該要接近）</li>
+  <li>打算當共變項的檢驗值，缺值率各是多少？記錄下來。</li>
+  <li>HCO 數量是多少？會不會被單一機構主導？</li>
+  <li>每一條條件的排除人數都抄進流程圖了嗎？</li>
+</ul>
+    <nav class="pagenav">
+    <a class="prev" href="05-cohort.html"><div class="d">上一章</div><div class="t">← 世代建構實戰</div></a>
+    <a class="next" href="07-analytics.html"><div class="d">下一章</div><div class="t">分析設定與 PSM →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：2026-09-04</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

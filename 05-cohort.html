@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世代建構實戰 — TriNetX 研究操作指南</title>
+<meta name="description" content="以已發表的 GLP-1 青少年研究為例，逐 Group 拆解 TriNetX 的世代建構流程與收案流程圖。">
+<meta property="og:title" content="世代建構實戰 — TriNetX 研究操作指南">
+<meta property="og:description" content="以已發表的 GLP-1 青少年研究為例，逐 Group 拆解 TriNetX 的世代建構流程與收案流程圖。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html" class="active"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+  </nav>
+  <main>
+<p class="eyebrow">第 05 章</p>
+<h1>世代建構實戰</h1>
+<p class="lede">
+前面四章的工具，這一章全部串起來用。
+我們拿一篇已發表的研究當範本，從研究設計反推成 TriNetX 的 Group 結構，
+一層一層做出 case 與 control 兩個世代，並同步產出投稿要用的收案流程圖。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="paper">範例研究</h2>
+<div class="card">
+  <p style="margin-bottom:.4rem"><strong>Risk of Suicidal Ideation or Attempts in Adolescents With Obesity Treated With GLP1 Receptor Agonists</strong></p>
+  <p class="small" style="margin:0">
+    Kerem L, Stokar J. <em>JAMA Pediatrics.</em> 2024 Dec 1;178(12):1307–1315.
+    PMID 39401009 ・ doi:10.1001/jamapediatrics.2024.3812
+  </p>
+</div>
+<p>
+選這篇當範本，是因為它的設計包含了 TriNetX 研究幾乎所有會用到的元素：
+主動比較組（active comparator）、index date 定義、追蹤要求、既往暴露排除、年齡限制、傾向分數配對、存活分析。
+把這一篇做出來，你就能做出九成的 TriNetX 研究。
+</p>
+
+<h3>研究設計摘要</h3>
+<div class="tw">
+<table>
+<tbody>
+<tr><th style="width:20%">資料網絡</th><td>Global Collaborative Network</td></tr>
+<tr><th>研究族群</th><td>12–18 歲、有肥胖診斷的青少年</td></tr>
+<tr><th>暴露組（Case）</th><td>處方抗肥胖 GLP-1 受體促效劑</td></tr>
+<tr><th>對照組（Control）</th><td>接受生活型態介入（衛教／運動諮詢）</td></tr>
+<tr><th>Index date</th><td>Case：第一次用藥日 ｜ Control：生活型態介入日</td></tr>
+<tr><th>結果事件</th><td>自殺意念或自殺企圖（<code>R45.851</code>、<code>T14.91</code>）</td></tr>
+<tr><th>追蹤</th><td>Index date 起 1 年</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>編碼定義</h3>
+<div class="tw">
+<table>
+<thead><tr><th style="width:26%">概念</th><th>編碼</th></tr></thead>
+<tbody>
+<tr><td>肥胖</td><td>ICD-10：<code>E66</code>、<code>Z68.54</code>、<code>Z68.55</code>、<code>Z68.56</code></td></tr>
+<tr><td>生活型態介入</td><td>ICD-10：<code>Z71.3</code>、<code>Z71.82</code>　CPT：<code>1013548</code>　SNOMED：<code>61310001</code></td></tr>
+<tr><td>抗肥胖 GLP-1 RA</td><td>RxNorm：<code>475968</code>（Liraglutide）、<code>1991302</code>（Semaglutide）</td></tr>
+<tr><td>追蹤定義</td><td>Index date 後（不含當天）3 個月內有就醫紀錄</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="flow">先畫流程圖，再動手</h2>
+<p>
+<strong>不要打開 TriNetX 就開始點。</strong>先在紙上（或任何畫圖工具）把收案流程圖畫出來，
+標好每一格的定義與代號（A、B、C…）。有了這張圖，操作就只剩下照著填空；
+沒有這張圖，你會在第三層條件的時候忘記自己在做什麼。
+</p>
+
+<figure>
+<svg viewBox="0 0 880 560" role="img" aria-label="GLP-1 青少年研究的收案流程圖，含 case 與 control 兩條路徑">
+  <style>
+    .bx2{fill:var(--surface-2);stroke:var(--line);stroke-width:1.4}
+    .bxc{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.5}
+    .bxa{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+    .lb{fill:var(--ink);font-weight:600;font-size:12.5px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .sm{fill:var(--ink-2);font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .cd{fill:var(--brand);font-weight:700;font-size:13px;font-family:"SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace}
+    .cx{fill:var(--danger);font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .l2{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+  </style>
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker></defs>
+
+  <!-- A -->
+  <rect class="bx2" x="290" y="10" width="300" height="56" rx="8"/>
+  <text class="cd" x="304" y="30">A</text>
+  <text class="lb" x="326" y="30">青少年肥胖診斷</text>
+  <text class="sm" x="304" y="48">E66 / Z68.54-56　12–18 歲　2019-12-01 起</text>
+  <path class="l2" d="M440 66 V84 M180 84 H700 M180 84 V104 M700 84 V104" marker-end="url(#a3)"/>
+  <path class="l2" d="M180 84 V104" marker-end="url(#a3)"/>
+  <path class="l2" d="M700 84 V104" marker-end="url(#a3)"/>
+
+  <!-- Control 路徑 -->
+  <rect class="bx2" x="30" y="106" width="300" height="60" rx="8"/>
+  <text class="cd" x="44" y="126">B</text>
+  <text class="lb" x="66" y="126">生活型態介入（對照組）</text>
+  <text class="sm" x="44" y="144">Z71.3 / Z71.82 / CPT 1013548 / SNOMED 61310001</text>
+  <text class="sm" x="44" y="159">介入前 1 年內有肥胖診斷　2020-12-01 起　index date ＝ 介入日</text>
+
+  <path class="l2" d="M180 166 V196" marker-end="url(#a3)"/>
+  <text class="cx" x="188" y="186">排除：無追蹤</text>
+
+  <rect class="bx2" x="30" y="198" width="300" height="48" rx="8"/>
+  <text class="cd" x="44" y="218">C</text>
+  <text class="lb" x="66" y="218">有追蹤者</text>
+  <text class="sm" x="44" y="236">index 後（不含當天）3 個月內有就醫紀錄</text>
+
+  <path class="l2" d="M180 246 V276" marker-end="url(#a3)"/>
+  <text class="cx" x="188" y="266">排除：既往 GLP-1</text>
+
+  <rect class="bx2" x="30" y="278" width="300" height="48" rx="8"/>
+  <text class="cd" x="44" y="298">D</text>
+  <text class="lb" x="66" y="298">index 前未曾使用 GLP-1</text>
+  <text class="sm" x="44" y="316">不含當天</text>
+
+  <path class="l2" d="M180 326 V356" marker-end="url(#a3)"/>
+  <text class="cx" x="188" y="346">排除：19 歲前用過</text>
+
+  <rect class="bxc" x="30" y="358" width="300" height="48" rx="8"/>
+  <text class="cd" x="44" y="378">E</text>
+  <text class="lb" x="66" y="378">對照組最終世代</text>
+  <text class="sm" x="44" y="396">Lifestyle intervention cohort</text>
+
+  <!-- Case 路徑 -->
+  <rect class="bx2" x="550" y="106" width="300" height="60" rx="8"/>
+  <text class="cd" x="564" y="126">F</text>
+  <text class="lb" x="586" y="126">處方 GLP-1 RA（暴露組）</text>
+  <text class="sm" x="564" y="144">RxNorm 475968 / 1991302</text>
+  <text class="sm" x="564" y="159">用藥前 1 年內有肥胖診斷　2020-12-01 起　index date ＝ 用藥日</text>
+
+  <path class="l2" d="M700 166 V196" marker-end="url(#a3)"/>
+  <text class="cx" x="708" y="186">排除：無追蹤</text>
+
+  <rect class="bx2" x="550" y="198" width="300" height="48" rx="8"/>
+  <text class="cd" x="564" y="218">G</text>
+  <text class="lb" x="586" y="218">有追蹤者</text>
+  <text class="sm" x="564" y="236">index 後（不含當天）3 個月內有就醫紀錄</text>
+
+  <path class="l2" d="M700 246 V276" marker-end="url(#a3)"/>
+  <text class="cx" x="708" y="266">排除：既往 GLP-1</text>
+
+  <rect class="bxc" x="550" y="278" width="300" height="48" rx="8"/>
+  <text class="cd" x="564" y="298">H</text>
+  <text class="lb" x="586" y="298">暴露組最終世代</text>
+  <text class="sm" x="564" y="316">GLP-1 RA cohort</text>
+
+  <!-- 匯流 -->
+  <path class="l2" d="M180 406 V438 H440 M700 326 V438 H440" fill="none"/>
+  <path class="l2" d="M440 438 V462" marker-end="url(#a3)"/>
+  <rect class="bxa" x="270" y="464" width="340" height="80" rx="8"/>
+  <text class="lb" x="286" y="486">Analytics：H vs E</text>
+  <text class="sm" x="286" y="506">1:1 傾向分數配對 → 檢查 std diff &lt; 0.1</text>
+  <text class="sm" x="286" y="524">追蹤 1 年 → KM 曲線、Cox HR、log-rank</text>
+</svg>
+<figcaption>研究的收案流程圖。左側是對照組（B→E），右側是暴露組（F→H），兩者共用同一個母體 A。</figcaption>
+</figure>
+
+<div class="note">
+  <span class="t">為什麼兩條路徑的層數不一樣</span>
+  對照組多了一層 E（排除 19 歲前用過 GLP-1）。
+  因為對照組的定義是「用生活型態介入而<strong>不用藥</strong>」，
+  必須確保這群人整個相關期間都沒有接觸過 GLP-1，否則兩組的暴露定義就會互相污染。
+  暴露組本身就是用藥者，不需要這一層。
+  <strong>這種不對稱是設計上的必要，不是疏漏</strong>，但一定要在論文的方法段落交代清楚。
+</div>
+
+<h2 id="build">實際操作：對照組 B → E</h2>
+
+<h3>Group 1 ─ 肥胖診斷（產生 A）</h3>
+<ol class="steps">
+  <li><strong>建立新 Query，把 Cohort 改成看得懂的名字</strong>
+    例如「A_青少年肥胖母體」。中英文皆可。</li>
+  <li><strong>選入四個肥胖編碼</strong>
+    <code>E66</code>、<code>Z68.54</code>、<code>Z68.55</code>、<code>Z68.56</code>。</li>
+  <li><strong>把所有運算子改成 OR</strong>
+    這是第 03 章講的預設陷阱，四個碼預設是 AND，一定要逐一改掉。</li>
+  <li><strong>設定年齡區間 12–18 歲</strong>
+    在人口學條件或篩選區設定。</li>
+  <li><strong>設定時間區間為 2019-12-01 起</strong>
+    用 Add time constraint。</li>
+  <li><strong>按 Count，記錄人數 = (A)</strong>
+    這個數字就是流程圖最上面那一格。</li>
+</ol>
+
+<h3>Group 2 ─ 生活型態介入（產生 B）</h3>
+<ol class="steps">
+  <li><strong>新增 Group 2，選入四個介入編碼</strong>
+    <code>Z71.3</code>、<code>Z71.82</code>、<code>1013548</code>（CPT）、<code>61310001</code>（SNOMED），
+    運算子同樣全部改成 OR。</li>
+  <li><strong>設定年齡 12–18 歲、時間區間 2020-12-01 起</strong>
+    注意這裡的起點比 Group 1 晚一年——因為要求介入前一年內有肥胖診斷。</li>
+  <li><strong>把肥胖診斷帶進 Group 2</strong>
+    有兩種作法，效果相同：
+    <br>・<strong>法一（複製貼上）</strong>：到 Group 1 複製肥胖診斷條件，回 Group 2 貼上。
+    貼上後<strong>記得刪掉 Group 1 原有的多餘設定</strong>，避免重複條件。
+    <br>・<strong>法二（重新選一次）</strong>：在 Group 2 裡重複 Group 1 選碼與改 OR 的步驟。
+    <br>複製法快，但容易連同不需要的設定一起帶過去；不熟的時候用法二比較安全。</li>
+  <li><strong>用 Add related group 設定時間關係</strong>
+    設定「肥胖診斷發生在生活型態介入<strong>之前 1 年內</strong>」。</li>
+  <li><strong>按 Count，記錄人數 = (B)，並替新版本命名</strong>
+    Count 之後系統會自動新增一個 Query 版本，預設叫 Unnamed。立刻改名為「B_生活型態介入」。</li>
+</ol>
+
+<div class="note danger">
+  <span class="t">兩個一定要養成的習慣</span>
+  <strong>其一：每次改完條件都要按 Count。</strong>
+  介面有時候在跳出／切換頁面時不會保存變動，沒按 Count 就離開，設定可能白做，要重來一次。
+  <br><br>
+  <strong>其二：Count 之後立刻替 Unnamed 改名。</strong>
+  每執行一次都會產生新版本，全部叫 Unnamed。
+  一個研究做下來會累積十幾二十個版本，三天後你會完全分不出哪個是最終版。
+  用流程圖的代號當名字最省事：<code>A_肥胖母體</code>、<code>B_介入</code>、<code>C_有追蹤</code>…
+</div>
+
+<h3>Group 3 ─ 排除無追蹤者（產生 C）</h3>
+<p>
+這裡要用到第 04 章的「<strong>排除 ≡ 納入相反條件</strong>」轉換：
+</p>
+<div class="card">
+  <p style="margin:0"><strong>排除</strong>「index date 後（不含當天）3 個月內<strong>沒有</strong>就醫紀錄」的人<br>
+  <span style="color:var(--brand);font-weight:700">≡</span>
+  <strong>納入</strong>「index date 後（不含當天）3 個月內<strong>有</strong>就醫紀錄」的人</p>
+</div>
+<ol class="steps">
+  <li><strong>從 B 複製條件到新的 Group</strong>
+    保留 B 的全部設定作為起點。</li>
+  <li><strong>新增一個 Visits 條件</strong>
+    選入就醫紀錄。可以改名為「Follow-up」方便辨識。</li>
+  <li><strong>設定 related group：就醫發生在 index date 之後、3 個月內、不含當天</strong>
+    「不含當天」在這裡很關鍵——介入當天本來就會有一筆就醫紀錄，
+    含當天的話所有人都會通過這個條件，等於沒篩。</li>
+  <li><strong>Count，記錄 (C)，改名為 C_有追蹤</strong></li>
+</ol>
+
+<h3>Group 4 ─ 排除既往 GLP-1 使用者（產生 D）</h3>
+<ol class="steps">
+  <li><strong>從 C 複製條件</strong></li>
+  <li><strong>選入 GLP-1 藥碼</strong>
+    <code>475968</code>（Liraglutide）與 <code>1991302</code>（Semaglutide），運算子改成 OR。</li>
+  <li><strong>設定 related group 為「index date 之前（不含當天）未曾使用」</strong>
+    同樣是把排除翻譯成納入：納入「index 前沒有用過 GLP-1」的人。</li>
+  <li><strong>Count，記錄 (D)，改名為 D_無既往用藥</strong></li>
+</ol>
+
+<h3>Group 5 ─ 排除 19 歲前使用過 GLP-1（產生 E）</h3>
+<ol class="steps">
+  <li><strong>從 D 複製條件</strong></li>
+  <li><strong>再放一次 GLP-1 藥碼，但這次加上年齡限制</strong>
+    設定「19 歲以前」的年齡區間。</li>
+  <li><strong>設定為排除／不存在</strong>
+    納入「19 歲以前沒有使用過 GLP-1」的人。</li>
+  <li><strong>Count，記錄 (E)，改名為 E_對照組最終</strong>
+    這就是可以拿去做分析的對照組世代。</li>
+</ol>
+
+<h2 id="case">暴露組 F → H：從 A 開始，不要從 E</h2>
+<p>
+暴露組的結構和對照組幾乎一樣，差別只在把「生活型態介入」換成「GLP-1 處方」。
+</p>
+<div class="note ok">
+  <span class="t">最省時間的作法</span>
+  <strong>複製 Query A（肥胖母體），從 A 開始建立 F</strong>，不要從 E 或 D 改。
+  因為 E 已經帶著「排除 GLP-1 使用者」的條件，而暴露組要的正是這群人——
+  從 E 改起你得先把一堆條件砍掉，砍漏一個就整個做錯，而且不容易發現。
+</div>
+<ol class="steps">
+  <li><strong>複製 A，選入 GLP-1 藥碼（OR），設定 2020-12-01 起、12–18 歲</strong>
+    設定 related group：用藥前 1 年內有肥胖診斷。Index date ＝ 用藥日。
+    Count → 記錄 <strong>(F)</strong>。</li>
+  <li><strong>加上追蹤要求</strong>
+    納入 index date 後（不含當天）3 個月內有就醫紀錄。Count → 記錄 <strong>(G)</strong>。</li>
+  <li><strong>排除既往 GLP-1 使用</strong>
+    納入 index date 之前（不含當天）未使用過 GLP-1。Count → 記錄 <strong>(H)</strong>。
+    這就是暴露組最終世代。</li>
+</ol>
+
+<h2 id="verify">動手做分析之前的驗證</h2>
+<p>兩個世代都做好了，先別急著點 Analytics。花五分鐘做這幾項檢查：</p>
+<ul class="check">
+  <li>A→E 與 A→F→H 的人數，每一層都有下降嗎？某一層完全沒掉，代表那個條件沒生效。</li>
+  <li>某一層掉得太兇（例如掉了 95%），是條件寫錯，還是真的這麼嚴格？回去看該層的設定。</li>
+  <li>兩組的最終人數，數量級合理嗎？暴露組通常會比對照組小很多，這是正常的。</li>
+  <li>每一個 Query 版本都改過名字了嗎？還有沒有 Unnamed？</li>
+  <li>把 A→E、F→H 的人數填進流程圖了嗎？<strong>現在填，比投稿前回頭重跑省事十倍。</strong></li>
+  <li>進入 <a href="06-explore.html">Explore Cohort</a> 看一下兩組的年齡、性別分布，符合臨床直覺嗎？</li>
+</ul>
+    <nav class="pagenav">
+    <a class="prev" href="04-criteria.html"><div class="d">上一章</div><div class="t">← 四個條件篩選工具</div></a>
+    <a class="next" href="06-explore.html"><div class="d">下一章</div><div class="t">Explore Cohort 與檢驗值 →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：2026-09-04</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

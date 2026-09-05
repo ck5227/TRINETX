@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分析設定與 PSM — TriNetX 研究操作指南</title>
+<meta name="description" content="TriNetX Analytics 的分析類型選擇、index event 與 baseline time window 設定、共變項挑選原則，以及傾向分數配對結果的判讀。">
+<meta property="og:title" content="分析設定與 PSM — TriNetX 研究操作指南">
+<meta property="og:description" content="TriNetX Analytics 的分析類型選擇、index event 與 baseline time window 設定、共變項挑選原則，以及傾向分數配對結果的判讀。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html" class="active"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+  </nav>
+  <main>
+<p class="eyebrow">第 07 章</p>
+<h1>分析設定與 PSM</h1>
+<p class="lede">
+世代做好之後，Analytics 的設定其實只有四件事：選分析類型、定 index date、
+挑共變項、跑傾向分數配對。這四件事決定了你的結果可不可信——
+其中<strong>index date 的定義是最常出錯、也最常被審稿人挑出來的一項</strong>。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="types">三種分析類型怎麼選</h2>
+<div class="tw">
+<table>
+<thead><tr><th style="width:22%">分析類型</th><th style="width:14%">支援 PSM</th><th style="width:16%">一次幾個 outcome</th><th>適用情境</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>Compare Outcomes</strong></td>
+  <td><span class="tag b">可以</span></td>
+  <td>多個</td>
+  <td><strong>絕大多數研究的首選。</strong>兩組比較、可做傾向分數配對、一次看多個結果事件，
+      並提供多種統計結果（風險比、風險差、KM 存活分析、Cox 模型）。</td>
+</tr>
+<tr>
+  <td><strong>Cox Proportional Hazards</strong></td>
+  <td><span class="tag">不支援</span></td>
+  <td>一個</td>
+  <td>只需要單一 outcome 的存活模型、且不打算配對時使用。
+      由於沒有 PSM，混淆控制較弱，實務上較少單獨使用。</td>
+</tr>
+<tr>
+  <td><strong>Logistic Regression</strong></td>
+  <td><span class="tag">不支援</span></td>
+  <td>一個</td>
+  <td>結果是二分類、不在意事件發生時間、追蹤期固定時使用。
+      例如「診斷後 5 年內是否發生某事件」的風險因子分析。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+  <span class="t">實務建議</span>
+  除非有特殊理由，<strong>一律用 Compare Outcomes</strong>。
+  它能做 PSM、能一次跑多個 outcome、輸出的統計量也最完整。
+  Cox 與 Logistic 這兩個獨立入口，主要用在需要未配對原始估計、或設計本身不適合配對的場合。
+</div>
+
+<h2 id="setup">設定的四個步驟</h2>
+<ol class="steps">
+  <li><strong>把兩個世代拖進來</strong>
+    左邊放 Case（暴露組，例如 H_GLP-1），右邊放 Control（對照組，例如 E_生活型態介入）。
+    兩邊都可以改名字，改成論文裡會用的組別名稱最省事。</li>
+  <li><strong>設定 Index event</strong>
+    決定「時間零點」在哪裡。這一步詳見下一節。</li>
+  <li><strong>設定 Baseline time window 並挑選共變項</strong>
+    決定要往前看多久的資料、以及要拿哪些變項進來配對。</li>
+  <li><strong>執行傾向分數配對，檢查平衡</strong>
+    看 After Matching 的標準化差異是否都小於 0.1。</li>
+</ol>
+
+<h2 id="index">Index event：時間零點</h2>
+<p>
+Index date 是整個研究的時間原點。它往前是 baseline（共變項的觀察窗），往後是 follow-up（結果事件的觀察窗）。
+定錯了，整篇研究就錯了。
+</p>
+
+<figure>
+<svg viewBox="0 0 880 250" role="img" aria-label="Index date 前後的基準期與追蹤期時間軸">
+  <style>
+    .ax{stroke:var(--ink-2);stroke-width:1.6}
+    .bl{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.4}
+    .fu{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.4}
+    .tt{fill:var(--ink);font-weight:600;font-size:13px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .tsm{fill:var(--ink-2);font-size:11.5px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .idx{fill:var(--accent);font-weight:700;font-size:13px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+  </style>
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"/></marker></defs>
+
+  <rect class="bl" x="60"  y="60" width="330" height="54" rx="7"/>
+  <rect class="fu" x="450" y="60" width="380" height="54" rx="7"/>
+
+  <text class="tt"  x="76" y="84">Baseline time window</text>
+  <text class="tsm" x="76" y="103">共變項在這段期間內取值（例如 index 前 1 年）</text>
+
+  <text class="tt"  x="466" y="84">Follow-up window</text>
+  <text class="tsm" x="466" y="103">結果事件在這段期間內計算（例如 index 後 1 年）</text>
+
+  <path class="ax" d="M40 140 H850" marker-end="url(#a4)"/>
+  <path d="M420 42 V162" stroke="var(--accent)" stroke-width="2.4"/>
+  <text class="idx" x="378" y="34">Index date</text>
+  <text class="tsm" x="352" y="182">第一次用藥日／介入日</text>
+
+  <text class="tsm" x="44" y="162">←　過去</text>
+  <text class="tsm" x="790" y="162">未來　→</text>
+
+  <text class="tsm" x="40" y="212">・所有共變項共用同一個 baseline 窗口，無法一項一項分開設定。</text>
+  <text class="tsm" x="40" y="232">・排除既往暴露時使用「index 之前，不含當天」；判定追蹤時使用「index 之後，不含當天」。</text>
+</svg>
+<figcaption>Index date 把時間軸切成兩半：往前是共變項的取值窗，往後是結果事件的觀察窗。</figcaption>
+</figure>
+
+<h3>怎麼定 index date</h3>
+<div class="tw">
+<table>
+<thead><tr><th style="width:34%">研究設計</th><th>Index date 定在</th></tr></thead>
+<tbody>
+<tr><td>新使用者設計（new-user design）</td><td>第一次領到研究藥物的日期</td></tr>
+<tr><td>主動比較組設計</td><td>兩組各自的第一次治療日（暴露組 ＝ 用藥日，對照組 ＝ 介入日）</td></tr>
+<tr><td>疾病後的預後研究</td><td>第一次符合疾病定義的診斷日</td></tr>
+<tr><td>暴露 vs 非暴露</td><td>非暴露組較難定義，通常要用配對或抽樣方式指派一個對應日期</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+平台在設定畫面提供多種 index event 的定義方式，並附有 <span class="path">Learn more</span> 連結說明各選項的意義。
+設定方式依研究而異，遇到不確定時務必點進去看清楚。
+</p>
+
+<div class="note danger">
+  <span class="t">兩組的 index date 必須是「可比較的時間點」</span>
+  這是觀察性研究最經典的陷阱。
+  如果暴露組的 index 是「開始用藥」，對照組的 index 卻是「第一次被診斷」，
+  那麼對照組的時間零點會系統性地比暴露組早——兩組從一開始就不在同一個疾病階段上。
+  <br><br>
+  範例研究之所以用「生活型態介入日」而不是「肥胖診斷日」當對照組的 index，
+  正是為了讓兩組都對齊在「開始接受某種減重處置」這個臨床決策點上。
+  這叫 <strong>active comparator design</strong>，是目前藥物流行病學的標準作法，
+  也是審稿人期待看到的設計。
+</div>
+
+<h2 id="baseline">Baseline time window</h2>
+<p>
+決定共變項要往前看多久。慣例是 <strong>index date 前 1 年內的最新值</strong>，
+但可依研究調整——研究慢性病共病可能往前看更久，研究急性事件可能只看前 30 天。
+</p>
+
+<div class="note warn">
+  <span class="t">所有共變項共用同一個時間窗</span>
+  這是平台的限制，而且經常讓人卡住：
+  <strong>你無法設定「疾病診斷看前 1 年、但用藥資料只看前 6 個月」。</strong>
+  一旦設定了 baseline window，所有共變項都套用同一個窗口。
+  <br><br>
+  實務上的處理方式是取一個折衷值（多數研究用 1 年），
+  並在方法段落明確寫出這個窗口長度。
+  若審稿人質疑某個共變項的窗口不合理，可以用不同窗口重跑一次當敏感度分析。
+</div>
+
+<h2 id="covariates">共變項的挑選</h2>
+<p>
+共變項是 PSM 的原料。挑選原則只有一句話：
+<strong>凡是同時與「治療選擇」和「結果事件」相關的變項，都要放進去。</strong>
+</p>
+
+<h3>兩種選取方式</h3>
+<ul>
+  <li><strong>按分類點選：</strong>從人口學、診斷、用藥、檢驗等分類逐層展開勾選。適合有系統地掃過一輪。</li>
+  <li><strong>直接查詢：</strong>輸入編碼或名稱搜尋，方式與建立 Cohort 時完全相同。適合你已經列好清單、逐項加入。</li>
+</ul>
+<p>實務上建議<strong>先把共變項清單寫在紙上，再用搜尋逐項加入</strong>——這樣不會漏，也直接產出論文要附的表格。</p>
+
+<h3>範例研究的共變項清單</h3>
+<div class="tw">
+<table>
+<thead><tr><th style="width:6%">#</th><th style="width:44%">共變項</th><th>編碼</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Age at index</td><td>—</td></tr>
+<tr><td>2</td><td>Female</td><td>—</td></tr>
+<tr><td>3</td><td>Male</td><td>—</td></tr>
+<tr><td>4</td><td>Black or African American</td><td><code>2054-5</code></td></tr>
+<tr><td>5</td><td>White</td><td><code>2106-3</code></td></tr>
+<tr><td>6</td><td>BMI</td><td><code>9083</code></td></tr>
+<tr><td>7</td><td>BMI percentile</td><td><code>9084</code></td></tr>
+<tr><td>8</td><td>Diabetes</td><td><code>E08-E13</code></td></tr>
+<tr><td>9</td><td>Mental, behavioral, and neurodevelopmental disorders</td><td><code>F01-F99</code></td></tr>
+<tr><td>10</td><td>Suicidal ideation</td><td><code>R45.851</code></td></tr>
+<tr><td>11</td><td>Suicidal attempt</td><td><code>T14.91</code></td></tr>
+<tr><td>12</td><td>Metformin</td><td><code>6809</code></td></tr>
+<tr><td>13</td><td>SGLT2 inhibitors</td><td><code>A10BK</code></td></tr>
+<tr><td>14</td><td>Antiepileptic</td><td><code>N03</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+注意第 10、11 項：把「既往自殺意念／企圖」放進共變項，是因為它同時預測了治療選擇與結果事件。
+研究結果事件的既往病史，幾乎一定要當共變項。
+</p>
+
+<h3 id="limit">關鍵限制：無法自行建立新變項</h3>
+<div class="note danger">
+  <span class="t">共變項只能從系統既有的項目挑選</span>
+  你<strong>不能</strong>把 <code>E10</code>、<code>E11</code>、<code>E13</code> 三個碼合併成一個叫做
+  「新版糖尿病定義」的自訂變項。系統上有什麼變項，你就只能用什麼變項。
+  <br><br>
+  <strong>三種可行的替代作法：</strong>
+  <ol style="margin-bottom:0">
+    <li>往上層選一個涵蓋範圍夠的大項，例如直接用 <code>E08-E13</code> Diabetes mellitus。</li>
+    <li>把 <code>E10</code>、<code>E11</code>、<code>E13</code> 各自當成獨立的共變項分別放入。</li>
+    <li>兩者都放（<code>E08-E13</code> 加上 <code>E10</code>、<code>E11</code>、<code>E13</code>），
+        跑完 PSM 後再依平衡結果決定保留哪些。</li>
+  </ol>
+</div>
+<p class="small">
+另外，ICD-10 碼也只能使用系統上實際存在的項目；
+搜尋不到某個碼時，通常代表這個網絡裡沒有對應資料，而不是你打錯字。
+</p>
+
+<h3>共變項要放幾個</h3>
+<ul>
+  <li><strong>放太少</strong>：殘餘混淆嚴重，結果不可信。</li>
+  <li><strong>放太多</strong>：配對後樣本數大量流失，且可能納入
+    <strong>中介變項（mediator）</strong>——也就是位在暴露與結果之間的因果路徑上的變項。
+    把中介變項當共變項調整掉，會低估真正的效應。</li>
+  <li><strong>絕對不能放的</strong>：index date <em>之後</em>才發生的事。
+    共變項必須全部來自 baseline window，這也是為什麼 baseline window 要設在 index 之前。</li>
+</ul>
+<p>
+實務上的常見數量是 10–40 個。範例研究用了 14 個；本章末尾引用的 GLP-1 癌症研究則用了 30 個以上。
+數量本身不是重點，<strong>能不能說出每一個共變項為什麼在清單裡</strong>才是。
+</p>
+
+<h2 id="psm">傾向分數配對（PSM）</h2>
+<p>
+選好共變項並執行之後，畫面會列出所有共變項供你勾選<strong>哪些要納入配對</strong>。
+預設是全選；若某個變項不想納入配對（例如它其實是中介變項），把勾取消即可。
+範例研究是全部納入。
+</p>
+
+<h3>典型的配對參數</h3>
+<div class="tw">
+<table>
+<tbody>
+<tr><th style="width:26%">配對比例</th><td>1:1</td></tr>
+<tr><th>演算法</th><td>greedy nearest-neighbor（貪婪最近鄰）</td></tr>
+<tr><th>是否放回</th><td>不放回，每個對象只配對一次</td></tr>
+<tr><th>Caliper</th><td>logit 傾向分數標準差的 0.1 倍</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+上表是目前 TriNetX 研究在論文中最常見的寫法，可直接作為方法段落的敘述範本。
+</p>
+
+<h3 id="stddiff">怎麼判斷配得好不好</h3>
+<div class="note ok">
+  <span class="t">一個數字：After Matching 的 std diff &lt; 0.1</span>
+  配對完成後，畫面會列出每個共變項在配對前（Before Matching）與配對後（After Matching）
+  的兩組分布與<strong>標準化差異（standardized difference）</strong>。
+  <br><br>
+  <strong>判讀規則：所有共變項的 After Matching std diff 都小於 0.1，即視為平衡良好。</strong>
+  這也是論文裡標準的寫法：「all standardized mean differences were below 0.1」。
+</div>
+
+<p>如果有變項配不平衡（std diff &ge; 0.1），可以依序嘗試：</p>
+<ol>
+  <li>檢查該變項的定義是不是太細或太罕見（罕見變項很難配平）。</li>
+  <li>把它換成上一層較廣的定義。</li>
+  <li>確認它是不是根本不該放進配對（例如中介變項、或 index 後才發生的事）。</li>
+  <li>若還是配不平，就在論文中誠實報告該變項配對後仍不平衡，並補做敏感度分析。</li>
+</ol>
+
+<div class="note warn">
+  <span class="t">配對後人數掉多少算正常</span>
+  配對會損失樣本，這是必然的。但如果暴露組配對後掉了 40% 以上，
+  代表兩組在共變項空間上重疊很差——換句話說，<strong>這兩群人本來就很不像</strong>。
+  這時候該懷疑的不是統計，是研究設計：對照組選對了嗎？
+</div>
+
+<h2 id="ref">延伸閱讀</h2>
+<p>
+關於傾向分數的原理、caliper 的選擇、以及配對之外的替代方法（IPTW、加權、分層），
+臺中榮總生統小組的統計方法教育訓練頁面有中文教材，
+選擇最新年度的「傾向分數的使用」單元即可：
+<a href="https://reurl.cc/VYLdo6" target="_blank" rel="noopener">reurl.cc/VYLdo6</a>
+</p>
+    <nav class="pagenav">
+    <a class="prev" href="06-explore.html"><div class="d">上一章</div><div class="t">← Explore Cohort 與檢驗值</div></a>
+    <a class="next" href="08-outcomes.html"><div class="d">下一章</div><div class="t">Outcome 與結果判讀 →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：2026-09-04</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

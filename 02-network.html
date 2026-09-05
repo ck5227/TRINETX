@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料網絡與資料模型 — TriNetX 研究操作指南</title>
+<meta name="description" content="如何選擇 TriNetX 的資料網絡，以及平台收錄的七大類資料與各自使用的標準編碼系統。">
+<meta property="og:title" content="資料網絡與資料模型 — TriNetX 研究操作指南">
+<meta property="og:description" content="如何選擇 TriNetX 的資料網絡，以及平台收錄的七大類資料與各自使用的標準編碼系統。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html" class="active"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+  </nav>
+  <main>
+<p class="eyebrow">第 02 章</p>
+<h1>資料網絡與資料模型</h1>
+<p class="lede">
+在按下任何一個查詢條件之前，有兩件事會決定你這篇研究的天花板：
+<strong>你選了哪個資料網絡</strong>，以及<strong>你想問的東西在資料模型裡有沒有對應的欄位</strong>。
+這一章把這兩件事講清楚。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="choose">選擇資料網絡</h2>
+<p>
+Network 決定資料來源母體。同一組查詢條件，換一個 Network，人數可以差三個數量級，
+結論能推論的族群也完全不同。常見的層級如下：
+</p>
+
+<div class="tw">
+<table>
+<thead><tr><th style="width:24%">網絡層級</th><th style="width:38%">特性</th><th>什麼時候選它</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>Global Collaborative Network</strong><br><span class="tag">跨國</span></td>
+  <td>樣本數最大，涵蓋數億人次、多國多族群。族群異質性高，各國編碼與照護流程差異也大。</td>
+  <td>研究罕見暴露或罕見結果；需要做族群分層（白人／黑人／亞洲人）；追求最大統計檢力。<br>
+      <span class="small">前面提到的 GLP-1 青少年研究即是用這個網絡。</span></td>
+</tr>
+<tr>
+  <td><strong>US Collaborative Network</strong><br><span class="tag">單一國家</span></td>
+  <td>限定美國機構，編碼系統（ICD-10-CM、CPT、RxNorm）與照護模式相對一致。</td>
+  <td>結論要對應美國臨床情境；想降低跨國編碼異質性帶來的雜訊。</td>
+</tr>
+<tr>
+  <td><strong>機構自有資料庫</strong><br><span class="tag">單院</span></td>
+  <td>只有貴院的病人。人數少，但你熟悉這批資料的來源與編碼習慣，也較可能取得下載授權。</td>
+  <td>本土流行病學描述；院內品質管理；投稿前先在自家資料上驗證假設。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="note warn">
+  <span class="t">可用網絡與下載權限依合約而定</span>
+  你的帳號能看到哪些網絡、以及某個網絡能不能<strong>下載病人層級資料</strong>，
+  完全取決於貴機構與 TriNetX 簽訂的合約內容。清單上有下載圖示的才可下載。
+  不確定時，先問院內窗口，不要假設「別人可以我應該也可以」。
+</div>
+
+<h3>選網絡時的三個提醒</h3>
+<ul>
+  <li><strong>網絡屬於 Query 的一部分。</strong> 中途換網絡等於換了母體，先前算出來的人數全部作廢，
+    共變項的分布也會變。要換，就整條線重跑一次。</li>
+  <li><strong>看 HCO 數量，不要只看 Patients 數量。</strong> 如果幾十萬病人只來自 3 家醫院，
+    那你研究的其實是那 3 家醫院的編碼習慣。這在審稿時會被問。</li>
+  <li><strong>大不一定好。</strong> 樣本數愈大，愈容易把臨床上毫無意義的差異推成統計顯著。
+    n = 500 萬時，<code>p &lt; 0.001</code> 幾乎沒有資訊量；要看的是效應量與信賴區間。</li>
+</ul>
+
+<h2 id="model">七大類資料與編碼系統</h2>
+<p>
+TriNetX 把各院電子病歷映射（map）到一個統一的資料模型。你在 Query Builder 裡能問的問題，
+就是這七大類的排列組合——問不到的東西，通常是因為它根本不在這個模型裡。
+</p>
+
+<div class="tw">
+<table>
+<thead><tr><th style="width:20%">類別</th><th style="width:30%">編碼系統</th><th>內容與注意事項</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>Demographics</strong><br>人口學</td>
+  <td>平台自有代碼</td>
+  <td>年齡、性別、種族、族裔。種族／族裔用 CDC 標準代碼，例如
+      <code>2106-3</code> White、<code>2054-5</code> Black or African American、
+      <code>2028-9</code> Asian、<code>2135-2</code> Hispanic or Latino、<code>UN</code> Unknown。
+      「Unknown」比例往往不低，做族群分層時務必一併報告。</td>
+</tr>
+<tr>
+  <td><strong>Diagnoses</strong><br>診斷</td>
+  <td>ICD-10-CM</td>
+  <td>最常用的一類。採階層結構，選上層碼即涵蓋所有下層碼（見第 03 章）。
+      注意診斷碼代表的是「被記錄下來的診斷」，不等於「真的有這個病」。</td>
+</tr>
+<tr>
+  <td><strong>Procedures</strong><br>處置</td>
+  <td>ICD-10-PCS、CPT、HCPCS、SNOMED、Oncology Treatments</td>
+  <td>同一個處置可能同時存在於多個編碼系統。定義處置時建議把幾個系統的對應碼都放進去，
+      並在 Code List 裡完整列出，例如生活型態衛教同時用
+      <code>Z71.3</code>（ICD-10）、<code>1013548</code>（CPT）、<code>61310001</code>（SNOMED）。</td>
+</tr>
+<tr>
+  <td><strong>Medications</strong><br>用藥</td>
+  <td>RxNorm（成分名）、ATC、VA Drug Class</td>
+  <td>平台提供兩套分類邏輯，選錯會嚴重影響納入人數。
+      實務上以 RxNorm 成分碼定義藥物最精確，例如
+      <code>475968</code> Liraglutide、<code>1991302</code> Semaglutide、
+      <code>2601723</code> Tirzepatide、<code>6809</code> Metformin。詳見第 03 章。</td>
+</tr>
+<tr>
+  <td><strong>Laboratory</strong><br>檢驗</td>
+  <td>LOINC</td>
+  <td>唯一有連續型數值的類別，可以設定數值範圍篩選（見第 06 章）。
+      單位不一致與缺值是最大問題；跨網絡查詢時尤其明顯。</td>
+</tr>
+<tr>
+  <td><strong>Genomics</strong><br>基因</td>
+  <td>基因／變異命名</td>
+  <td>覆蓋率遠低於前面幾類，且高度集中在腫瘤相關機構。
+      用它當納入條件之前，先確認人數是否足以支撐分析。</td>
+</tr>
+<tr>
+  <td><strong>Visits</strong><br>就醫紀錄</td>
+  <td>就醫型態分類</td>
+  <td>門診、住院、急診等。用途有兩個：一是當作「資料密度」的代理指標
+      （例如要求 Visit ≥ 3，篩掉只來過一次、資料極稀疏的病人）；
+      二是定義追蹤（follow-up）——「index date 後三個月內有就醫紀錄」是最常用的追蹤判準。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="implication">資料模型對研究設計的三個限制</h2>
+
+<h3>1. 你只能問資料裡有的東西</h3>
+<p>
+抽菸量、酒精攝取量、社經地位、家族史細節、疾病嚴重度分級——這些在真實病歷裡有，
+但在標準碼裡多半只有粗糙的替代品。實務上的做法是找<strong>代理變項（proxy）</strong>：
+用 <code>Z72.0</code>（Tobacco use）或 <code>F17</code>（Nicotine dependence）代表吸菸，
+用 <code>Z55-Z65</code>（社經與心理社會風險）代表社經弱勢。
+這些代理變項的敏感度都不高，必須在論文的 Limitation 裡誠實交代。
+</p>
+
+<h3>2. 缺值不會告訴你它缺</h3>
+<p>
+病人沒有某個診斷碼，可能是真的沒病，也可能是他根本沒在這個網絡就醫。
+BMI、eGFR 這類連續變項的缺值率經常很高。
+TriNetX 在做傾向分數配對時會以「缺值指標」處理，這是可接受的作法，
+但審稿人常會要求你補做<strong>完整個案分析（complete case analysis）</strong>當敏感度分析——
+也就是只留下關鍵連續變項有值的病人再配一次（見第 09 章）。
+</p>
+
+<h3>3. 時間解析度只到「日」</h3>
+<p>
+所有時間關係都是以日期為單位。這帶來一個很實際的後果：
+<strong>「同一天」是模糊地帶</strong>。診斷與用藥若記在同一天，你無法從資料判斷孰先孰後。
+所以在設定排除條件時，經常會看到「index date 之前（<strong>不含當天</strong>）」這種寫法——
+這不是龜毛，是為了避免把「因為要開藥所以補登診斷」誤判成「先有診斷才用藥」。
+</p>
+
+<div class="note ok">
+  <span class="t">動手前先做的兩分鐘檢查</span>
+  正式建立研究之前，先開一個拋棄式的 Query，只放「你打算當作暴露的那個碼」，按 Count 看人數。
+  如果全網絡只有 800 人，這個題目就不用往下做了。
+  這個習慣可以在題目發想階段省下大量時間。
+</div>
+    <nav class="pagenav">
+    <a class="prev" href="01-start.html"><div class="d">上一章</div><div class="t">← 帳號、登入與建立研究</div></a>
+    <a class="next" href="03-query.html"><div class="d">下一章</div><div class="t">Query Builder 條件建立 →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：2026-09-04</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

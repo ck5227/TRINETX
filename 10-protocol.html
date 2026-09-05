@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究計畫與 Code List — TriNetX 研究操作指南</title>
+<meta name="description" content="TriNetX 論文投稿必附的 Protocol Summary 與編碼演算法表（Code List）撰寫範本，含可直接改寫的中英文格式。">
+<meta property="og:title" content="研究計畫與 Code List — TriNetX 研究操作指南">
+<meta property="og:description" content="TriNetX 論文投稿必附的 Protocol Summary 與編碼演算法表（Code List）撰寫範本，含可直接改寫的中英文格式。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html" class="active"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+  </nav>
+  <main>
+<p class="eyebrow">第 10 章</p>
+<h1>研究計畫與 Code List</h1>
+<p class="lede">
+用真實世界資料投稿，補充資料的分量往往比正文還重要。
+其中兩份文件幾乎是必附的：<strong>研究計畫摘要（Protocol Summary）</strong>與
+<strong>編碼演算法表（Code List）</strong>。這一章給你可以直接改寫的範本。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="why">為什麼一定要寫這兩份</h2>
+<p>
+TriNetX 研究最常被批評的一點是<strong>不可重現</strong>——
+別人拿到同一個平台，也做不出你的數字，因為他們不知道你選了哪些碼、怎麼設時間關係。
+</p>
+<p>
+Protocol Summary 與 Code List 就是在解決這件事。它們同時幫你三個忙：
+</p>
+<ul>
+  <li><strong>投稿前：</strong>強迫你把設計上的模糊處想清楚。寫不出來的欄位，通常就是設計還沒定案的地方。</li>
+  <li><strong>審稿時：</strong>大幅減少「請說明你如何定義 X」這類來回。</li>
+  <li><strong>合作時：</strong>因為 TriNetX 的 Study 只能分享給同機構的人，跨院合作者要重建你的世代，
+    靠的就是這兩份文件（見<a href="01-start.html">第 01 章</a>）。</li>
+</ul>
+
+<div class="note ok">
+  <span class="t">最好的時機是「現在」</span>
+  這兩份文件應該在<strong>你動手建 Query 的同時就開始寫</strong>，而不是投稿前補。
+  你在第 05 章逐層記錄的人數、在第 07 章列的共變項清單，本來就是這兩份文件的內容。
+  邊做邊寫，成本幾乎是零；事後回頭補，你得把所有 Query 重新打開來對。
+</div>
+
+<h2 id="protocol">範本一：Protocol Summary</h2>
+<p>
+採用目標試驗模擬（target trial emulation）的欄位架構。
+這是目前真實世界研究最被接受的寫法——它逼你把觀察性研究描述成「如果這是一個隨機試驗，它會長什麼樣」。
+</p>
+
+<div class="tw">
+<table>
+<thead><tr><th style="width:22%">Protocol component</th><th>內容說明與範例</th></tr></thead>
+<tbody>
+<tr>
+  <td><strong>Eligibility criteria</strong><br>納入與排除條件</td>
+  <td>
+    寫清楚納入條件、排除條件，<strong>以及這些條件是用哪個時間窗的編碼判定的</strong>。<br>
+    <span class="small">範例：Inclusion: patients who were obese (BMI ≥ 30) with no prior diagnosis of
+    diabetes or any obesity-associated cancers, and had visits recorded in health-care systems
+    from December 23, 2014, through June 18, 2025. Exclusion: BMI &lt; 30; prior diagnosis of diabetes;
+    prior diagnosis of any obesity-associated cancers. These criteria were ascertained using ICD codes
+    recorded in the 30 days preceding the index date.</span>
+  </td>
+</tr>
+<tr>
+  <td><strong>Treatment strategies</strong><br>治療策略</td>
+  <td>
+    兩組各是什麼，以及<strong>互斥條件</strong>。<br>
+    <span class="small">範例：GLP-1RAs vs. diet or exercise consultation.
+    Patient cannot be both on GLP-1RAs and diet or exercise consultation.</span>
+  </td>
+</tr>
+<tr>
+  <td><strong>Assignment procedures</strong><br>分組方式</td>
+  <td>
+    因為不是隨機分派，這一欄寫的是你怎麼處理選擇偏差。<br>
+    <span class="small">範例：Propensity score matching was performed using a 1:1 greedy
+    nearest-neighbor approach, with each subject matched once and without replacement, and applying
+    a caliper width set of 0.1 of the standard deviation of the logit-transformed propensity score.</span>
+  </td>
+</tr>
+<tr>
+  <td><strong>Follow-up period</strong><br>追蹤期</td>
+  <td>
+    起點、終點、以及所有的<strong>審查（censoring）條件</strong>。<br>
+    <span class="small">範例：Starts at index date and ends at diagnosis of cancers, death,
+    loss to follow-up, or June 18, 2025, whichever occurs first.</span>
+  </td>
+</tr>
+<tr>
+  <td><strong>Outcome</strong><br>結果事件</td>
+  <td>
+    主要結果與次要結果分開寫，並註明分層維度。<br>
+    <span class="small">範例：Primary outcome: cumulative and site-specific incidence of 13
+    obesity-associated cancers. Secondary outcome: cancer incidence across gender, BMI (&lt; 40 and ≥ 40),
+    race, and drug.</span>
+  </td>
+</tr>
+<tr>
+  <td><strong>Causal contrasts of interest</strong><br>因果對比</td>
+  <td>
+    你估計的是哪一種效應。<br>
+    <span class="small">範例：Intention-to-treat effect.</span>
+  </td>
+</tr>
+<tr>
+  <td><strong>Analysis plan</strong><br>分析計畫</td>
+  <td>
+    主分析方法、共變項調整策略、以及所有敏感度分析。<br>
+    <span class="small">範例：Nonrandomized treatment assignment was addressed using two complementary
+    approaches: propensity-score matching, estimating the average treatment effect among treated
+    individuals (ATT), and inverse probability of treatment weighting (IPTW), estimating the average
+    treatment effect in the full cohort (ATE).</span>
+  </td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="codelist">範本二：Code List（編碼演算法表）</h2>
+<p>
+這份表的目的是讓別人可以照著重建你的世代。標準的欄位是四欄：
+<strong>類別 ／ 概念名稱 ／ 完整編碼 ／ 變項型態</strong>，
+並在最左欄註明<strong>該類別的時間窗</strong>。
+</p>
+
+<div class="tw">
+<table>
+<thead><tr>
+  <th style="width:22%">類別（含時間窗）</th>
+  <th style="width:18%">概念</th>
+  <th style="width:44%">編碼</th>
+  <th>型態</th>
+</tr></thead>
+<tbody>
+<tr>
+  <td rowspan="1"><strong>Study population</strong><br><span class="small">index 之前或 index 前 30 天內</span></td>
+  <td>Obesity</td>
+  <td>BMI 30–39, adult (ICD-10: <code>Z68.3</code>); BMI 40 or greater, adult (ICD-10: <code>Z68.4</code>)</td>
+  <td>Present/absent</td>
+</tr>
+<tr>
+  <td rowspan="3"><strong>Exclusion</strong><br><span class="small">index 之前或 index 前 30 天內</span></td>
+  <td>Diabetes</td>
+  <td>ICD-10: <code>E08</code>, <code>E09</code>, <code>E10</code>, <code>E11</code>, <code>E12</code>, <code>E13</code></td>
+  <td>Present/absent</td>
+</tr>
+<tr>
+  <td>Metformin</td><td>RxNorm: <code>6809</code></td><td>Present/absent</td>
+</tr>
+<tr>
+  <td>Insulin</td>
+  <td>RxNorm: <code>221109</code>, <code>253182</code>, <code>400008</code>, <code>51428</code>,
+      <code>86009</code>, <code>139825</code>, <code>1670007</code>, <code>274783</code></td>
+  <td>Present/absent</td>
+</tr>
+<tr>
+  <td rowspan="2"><strong>Exposure</strong><br><span class="small">2014-12-23 至 2025-06-18 的第一次處方</span></td>
+  <td>GLP-1 RAs</td>
+  <td>RxNorm: Tirzepatide <code>2601723</code>, Exenatide <code>60548</code>,
+      Liraglutide <code>475968</code>, Semaglutide <code>1991302</code>,
+      Dulaglutide <code>1551291</code>, Albiglutide <code>1534763</code>, Lixisenatide <code>1440051</code></td>
+  <td>Present/absent</td>
+</tr>
+<tr>
+  <td>Diet or exercise consultation</td>
+  <td>Dietary counseling and surveillance (ICD-10: <code>Z71.3</code>);
+      Exercise counseling (ICD-10: <code>Z71.82</code>)</td>
+  <td>Present/absent</td>
+</tr>
+<tr>
+  <td rowspan="3"><strong>Outcomes</strong><br><span class="small">index 後 2 年內</span></td>
+  <td>Colorectal cancer</td>
+  <td>ICD-10: <code>C18</code> (colon), <code>C19</code> (rectosigmoid junction), <code>C20</code> (rectum)</td>
+  <td>Present/absent</td>
+</tr>
+<tr>
+  <td>Pancreatic cancer</td><td>ICD-10: <code>C25</code></td><td>Present/absent</td>
+</tr>
+<tr>
+  <td>Liver cancer</td>
+  <td>ICD-10: <code>C22</code> (liver and intrahepatic bile ducts)</td><td>Present/absent</td>
+</tr>
+<tr>
+  <td rowspan="4"><strong>Covariates</strong><br><span class="small">index 前 1 年內（PSM 使用）</span></td>
+  <td>Age at index</td><td>—</td><td>Continuous</td>
+</tr>
+<tr>
+  <td>Race</td>
+  <td>Demographics: White <code>2106-3</code>, Black or African American <code>2054-5</code>,
+      Asian <code>2028-9</code>, American Indian or Alaska Native <code>1002-5</code>,
+      Native Hawaiian or Other Pacific Islander <code>2076-8</code>, Unknown <code>UN</code></td>
+  <td>Present/absent</td>
+</tr>
+<tr>
+  <td>Tobacco use</td>
+  <td>ICD-10: <code>Z72.0</code> (tobacco use); <code>F17</code> (nicotine dependence)</td>
+  <td>Present/absent</td>
+</tr>
+<tr>
+  <td>Socioeconomic risk</td>
+  <td>ICD-10: <code>Z55-Z65</code> (persons with potential health hazards related to socioeconomic
+      and psychosocial circumstances)</td>
+  <td>Present/absent</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+  <span class="t">寫 Code List 的五個規則</span>
+  <ol style="margin-bottom:0">
+    <li><strong>編碼系統一定要註明。</strong>寫 <code>C18</code> 不夠，要寫 ICD-10: <code>C18</code>。
+      同一個數字在不同系統代表完全不同的東西。</li>
+    <li><strong>編碼要附中文或英文名稱。</strong>讓讀者不用去查表就知道你在講什麼。</li>
+    <li><strong>時間窗要寫在類別層級。</strong>「index 之前」、「index 前 1 年內」、「index 後 2 年內」
+      這三種窗口不能混寫。</li>
+    <li><strong>「不含當天」要明確寫出來。</strong>這是 TriNetX 研究最容易被質疑的技術細節之一。</li>
+    <li><strong>藥物優先用 RxNorm 成分碼。</strong>ATC 有一藥多碼的問題（見<a href="03-query.html">第 03 章</a>），
+      用成分碼最不會有歧義。</li>
+  </ol>
+</div>
+
+<h2 id="supp">補充資料的完整清單</h2>
+<p>把第 09 章跑出來的所有分析整理成補充資料，典型的結構如下：</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:16%">編號</th><th style="width:36%">內容</th><th>來源</th></tr></thead>
+<tbody>
+<tr><td><strong>Table S1</strong></td><td>Protocol Summary</td><td>本章範本一</td></tr>
+<tr><td><strong>Table S2</strong></td><td>Coding algorithms（Code List）</td><td>本章範本二</td></tr>
+<tr><td><strong>Table S3</strong></td><td>E-value（點估計與 CI 界限，PSM 與 IPTW 各一）</td><td>第 09 章</td></tr>
+<tr><td><strong>Table S4+</strong></td><td>各項敏感度分析的 KM 統計與 HR
+  <span class="small">（完整個案分析、lag period、全因死亡）</span></td><td>第 09 章</td></tr>
+<tr><td><strong>Figure S1–Sn</strong></td><td>各分層的森林圖（性別、BMI、種族、個別藥物）</td><td>第 09 章</td></tr>
+<tr><td><strong>Figure（後段）</strong></td><td>IPTW 的對應森林圖</td><td>第 09 章</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>敏感度分析表格的寫法</h3>
+<p>
+每一張敏感度分析表都應該附上一段 Note，說明<strong>這個分析在處理什麼問題、排除了多少人、
+以及模型假設是否成立</strong>。三個實際的範例：
+</p>
+<div class="card">
+  <p class="small"><strong>完整個案分析：</strong>
+  This complete case analysis (CCA) was restricted to patients with complete baseline records for
+  critical continuous variables (Body Mass Index and estimated glomerular filtration rate) prior to
+  propensity score matching, aiming to mitigate potential biases introduced by missing data indicators.</p>
+  <p class="small"><strong>Lag period：</strong>
+  A total of 42 patients in the lithium cohort and 50 patients in the valproate cohort were excluded
+  from the analysis because they experienced the outcome prior to the designated follow-up time window.
+  The proportional hazards assumption for this model was formally evaluated using the Schoenfeld
+  residuals test and was satisfied (p = 0.288).</p>
+  <p class="small" style="margin-bottom:0"><strong>競爭風險：</strong>
+  This sensitivity analysis evaluated 5-year all-cause mortality to assess the potential impact of
+  competing risks on early-onset dementia outcomes. The proportional hazards assumption was formally
+  evaluated using the Schoenfeld residuals test and was satisfied (p = 0.0545).</p>
+</div>
+
+<h2 id="methods">正文方法段落必寫的項目</h2>
+<ul class="check">
+  <li>使用的資料網絡名稱與資料擷取日期</li>
+  <li>資料為去識別化、以及倫理審查（IRB）的豁免或核准狀態</li>
+  <li>研究設計（retrospective cohort、active comparator、new-user design）</li>
+  <li>Index date 的定義，兩組分別是什麼</li>
+  <li>Baseline time window 的長度，以及所有共變項共用同一窗口這件事</li>
+  <li>PSM 的參數：比例、演算法、是否放回、caliper</li>
+  <li>平衡的判準：all standardized differences &lt; 0.1</li>
+  <li>追蹤期長度與審查條件</li>
+  <li>統計方法：KM、log-rank、Cox；以及比例風險假設如何檢定</li>
+  <li>所有敏感度分析的清單</li>
+  <li>Limitation：編碼準確度、缺值、無法自訂共變項、時間解析度只到日</li>
+</ul>
+    <nav class="pagenav">
+    <a class="prev" href="09-advanced.html"><div class="d">上一章</div><div class="t">← 分層與敏感度分析</div></a>
+    <a class="next" href="11-pitfalls.html"><div class="d">下一章</div><div class="t">常見陷阱與檢查清單 →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：2026-09-04</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

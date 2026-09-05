@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帳號、登入與建立研究 — TriNetX 研究操作指南</title>
+<meta name="description" content="TriNetX 帳號申請、登入流程、選擇 Network、建立新研究案，以及主畫面各區塊功能說明。">
+<meta property="og:title" content="帳號、登入與建立研究 — TriNetX 研究操作指南">
+<meta property="og:description" content="TriNetX 帳號申請、登入流程、選擇 Network、建立新研究案，以及主畫面各區塊功能說明。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html" class="active"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+  </nav>
+  <main>
+<p class="eyebrow">第 01 章</p>
+<h1>帳號、登入與建立研究</h1>
+<p class="lede">
+這一章處理的是「還沒開始做研究之前」的所有事：怎麼進去、進去以後看到什麼、以及第一個研究案該怎麼開。
+花十分鐘把介面認清楚，可以省掉後面好幾個小時的迷路。
+</p>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<h2 id="account">取得帳號</h2>
+<p>
+TriNetX 是<strong>機構授權</strong>制，不開放個人註冊。你的醫院或大學必須與 TriNetX 簽約，
+再由院內窗口（多半是資訊部門、數位醫學部或研究發展部）替你開立帳號。
+</p>
+<ol class="steps">
+  <li><strong>向院內窗口申請</strong>
+    通常需要提供姓名、機構電子郵件、部門與研究用途。開通後系統會寄出啟用信。</li>
+  <li><strong>設定密碼並登入</strong>
+    進入 <a href="https://live.trinetx.com/" target="_blank" rel="noopener">live.trinetx.com</a>
+    （部分機構是從 <a href="https://trinetx.com/" target="_blank" rel="noopener">trinetx.com</a> 右上角的 SIGN IN 進入），
+    輸入電子郵件與密碼。</li>
+  <li><strong>忘記密碼</strong>
+    點登入框下方的 <span class="path">Need to reset your password?</span>，系統會寄重設連結到你的帳號信箱。
+    注意重設信寄到的是<strong>當初申請的機構信箱</strong>，不是你後來改的個人信箱。</li>
+</ol>
+
+<div class="note warn">
+  <span class="t">維護時段</span>
+  平台每週<strong>週四台灣時間上午 8:00–10:00</strong> 進行定期維護，期間可能無法登入或分析中斷。
+  若維護遇到狀況還可能延後恢復。安排跑分析、開線上討論或示範時，請避開這個時段。
+</div>
+
+<h2 id="network">登入後第一件事：選擇 Network</h2>
+<p>
+登入後系統會要你選擇要連結的<strong>資料網絡（Network）</strong>。這個選擇決定了你這個研究的資料來源母體，
+會直接影響樣本數、族群組成、以及研究結論能推論到誰身上。
+</p>
+<p>
+常見的選項包括全球網絡（Global Collaborative Network）、美國網絡（US Collaborative Network）、
+以及你所屬機構自己的資料庫（例如「臺中榮總資料庫」）。
+不同機構能看到的網絡種類、以及能不能下載病人層級資料，<strong>完全取決於貴院與 TriNetX 簽約的內容</strong>。
+</p>
+<p>網絡的差異與選擇原則，詳見 <a href="02-network.html">第 02 章：資料網絡與資料模型</a>。</p>
+
+<h2 id="new-study">建立一個新的研究案</h2>
+<p>
+TriNetX 用「Study（研究案）」當作最上層的容器。同一個研究案底下可以放很多個 Query（世代定義）與 Analysis（分析），
+它們共用同一個資料網絡設定，也可以分享給同院有帳號的同事。
+</p>
+
+<ol class="steps">
+  <li><strong>點選建立新檔</strong>
+    在 Studies 頁面按新增按鈕，開啟建立研究案的表單。</li>
+  <li><strong>輸入研究題目</strong>
+    中英文皆可。建議寫得夠具體，未來研究案一多，光看標題就要能分辨。
+    例如寫「Lithium vs valproate and incident dementia in bipolar disorder」，
+    而不是「失智症研究」。</li>
+  <li><strong>選擇研究目的</strong>
+    可複選。這是給平台做分類統計用的，例如 Comparative Effectiveness、Safety、Epidemiology、
+    Feasibility Assessment 等。誠實選即可，不影響功能。</li>
+  <li><strong>選擇研究領域</strong>
+    治療領域或專科別，例如 Cardiology、Oncology、Psychiatry。同樣是分類用途。</li>
+  <li><strong>送出</strong>
+    送出後即進入該研究案的工作區，可以開始建立第一個 Query。</li>
+</ol>
+
+<div class="note">
+  <span class="t">命名習慣的建議</span>
+  研究案名稱前面加上日期或版本代號會很有幫助，例如
+  <code>2026-03 Li-VPA dementia</code>。
+  TriNetX 的清單不會替你排序研究進度，日期前綴是最省事的解法。
+</div>
+
+<h2 id="ui">主畫面：各區塊在做什麼</h2>
+<p>
+進入研究案後的畫面，可以拆成三個層次。以下用示意圖說明每個區塊的角色——實際介面的位置與配色可能隨版本調整，
+但功能分區的邏輯是穩定的。
+</p>
+
+<figure>
+<svg viewBox="0 0 880 430" role="img" aria-label="TriNetX 研究案主畫面區塊示意圖">
+  <style>
+    .p{fill:var(--surface-2);stroke:var(--line);stroke-width:1.3}
+    .ph{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.5}
+    .pa{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.3}
+    .h{fill:var(--ink);font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .s{fill:var(--ink-2);font:11.5px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .k{fill:var(--brand);font:700 10.5px "SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace;letter-spacing:.06em}
+    .ka{fill:var(--accent);font:700 10.5px "SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace;letter-spacing:.06em}
+    .kok{fill:var(--ok);font:700 10.5px "SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace;letter-spacing:.06em}
+    .kdg{fill:var(--danger);font:700 10.5px "SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace;letter-spacing:.06em}
+  </style>
+
+  <!-- 外框 -->
+  <rect x="6" y="6" width="868" height="418" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+
+  <!-- 頂欄 -->
+  <rect class="ph" x="18" y="18" width="844" height="44" rx="7"/>
+  <text class="k" x="32" y="36">A ─ 頂端功能列</text>
+  <text class="s" x="32" y="53">Studies 清單 ｜ Analytics ｜ Help Center（官方影音、討論區）｜ 帳號設定 ｜ Share（僅限同院帳號）</text>
+
+  <!-- 左側 -->
+  <rect class="p" x="18" y="74" width="236" height="336" rx="7"/>
+  <text class="k" x="32" y="94">B ─ Query 清單</text>
+  <text class="s" x="32" y="114">這個研究案底下所有的世代定義。</text>
+  <text class="s" x="32" y="132">每執行一次 Count，系統會自動</text>
+  <text class="s" x="32" y="150">新增一個版本，預設名稱 Unnamed。</text>
+  <text class="s" x="32" y="176">・新增 Query</text>
+  <text class="s" x="32" y="194">・匯入既有 Query 再編輯</text>
+  <text class="s" x="32" y="212">・複製、改名、刪除</text>
+  <rect class="pa" x="32" y="230" width="208" height="62" rx="6"/>
+  <text class="ka" x="44" y="250">務必養成的習慣</text>
+  <text class="s" x="44" y="268">每次條件改動後按 Count，</text>
+  <text class="s" x="44" y="284">並立刻把 Unnamed 改成有意義的名字。</text>
+
+  <!-- 中間主區 -->
+  <rect class="p" x="266" y="74" width="596" height="222" rx="7"/>
+  <text class="k" x="280" y="94">C ─ Query Builder 工作區</text>
+  <text class="s" x="280" y="116">Cohort 名稱（可用中文）　｜　資料庫／Network 選擇　｜　性別篩選</text>
+
+  <rect x="280" y="130" width="278" height="150" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.3"/>
+  <text class="kok" x="292" y="150">INCLUDE ─ 納入條件</text>
+  <text class="s" x="292" y="172">Group 1：診斷／用藥／檢驗／處置</text>
+  <text class="s" x="292" y="190">Group 2：另一組條件</text>
+  <text class="s" x="292" y="208">Group 之間可設定時間關係</text>
+  <text class="s" x="292" y="234">一個 Group ＝ 一組邏輯上綁在一起</text>
+  <text class="s" x="292" y="250">的條件；後續的排除與篩選</text>
+  <text class="s" x="292" y="266">都會引用這些 Group。</text>
+
+  <rect x="572" y="130" width="278" height="150" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.3"/>
+  <text class="kdg" x="584" y="150">EXCLUDE ─ 排除條件</text>
+  <text class="s" x="584" y="172">放進來的病人會被剔除。</text>
+  <text class="s" x="584" y="196">實務上很多「排除」其實要寫成</text>
+  <text class="s" x="584" y="212">「納入相反條件」才做得出來，</text>
+  <text class="s" x="584" y="228">例如「排除沒有追蹤的人」＝</text>
+  <text class="s" x="584" y="244">「納入 index 後 3 個月內有就醫的人」。</text>
+  <text class="s" x="584" y="266">詳見第 04、05 章。</text>
+
+  <!-- 底部 -->
+  <rect class="ph" x="266" y="308" width="596" height="102" rx="7"/>
+  <text class="k" x="280" y="328">D ─ 結果與下一步</text>
+  <text class="s" x="280" y="350">按 Count／Update 後，這裡顯示符合條件的 Patients 人數與 HCOs（醫療機構）數量。</text>
+  <text class="s" x="280" y="370">HCO 數量太少要警覺：代表結果可能被單一醫院的編碼習慣主導。</text>
+  <text class="s" x="280" y="392">確認世代合理後，往下走 → Explore Cohort（檢視）或 Analytics（分析）。</text>
+</svg>
+<figcaption>研究案主畫面的功能分區。實際介面外觀依版本而異，但 A–D 四個區塊的職責是一致的。</figcaption>
+</figure>
+
+<h2 id="help">內建的求助管道</h2>
+<p>遇到卡住的地方，平台自己就有三層資源，順序如下：</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:26%">管道</th><th style="width:34%">位置</th><th>適合處理什麼</th></tr></thead>
+<tbody>
+<tr><td><strong>Help Center</strong></td><td>頂端功能列</td>
+  <td>官方 FAQ 與功能說明文件。介面上某個按鈕不知道在幹嘛，先查這裡。</td></tr>
+<tr><td><strong>Training Center</strong></td><td>Help Center 內</td>
+  <td>官方教學影音，按功能主題分類。第一次使用建議先看完基礎系列。</td></tr>
+<tr><td><strong>寫信詢問</strong></td><td>Help Center 的聯絡表單</td>
+  <td>資料範圍、授權、疑似資料異常等需要官方回答的問題。回覆會寄到你帳號的信箱。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+  <span class="t">分享研究案</span>
+  Study 可以分享，但<strong>只能分享給同一機構、同樣有 TriNetX 帳號的人</strong>。
+  跨院合作者無法直接看到你的 Query；跨院協作時，實務上是把 Query 的條件設定（編碼清單、時間關係、Group 結構）
+  寫成文件互相交換，對方在自己的帳號裡重建。這也是第 10 章要教你寫 Code List 的原因之一。
+</div>
+    <nav class="pagenav">
+    <a class="prev" href="index.html"><div class="d">上一章</div><div class="t">← 總覽與學習路徑</div></a>
+    <a class="next" href="02-network.html"><div class="d">下一章</div><div class="t">資料網絡與資料模型 →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：2026-09-04</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

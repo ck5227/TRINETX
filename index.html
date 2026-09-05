@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>總覽與學習路徑 — TriNetX 研究操作指南</title>
+<meta name="description" content="TriNetX 真實世界資料平台的中文操作指南：從建立研究、Query Builder、世代建構、傾向分數配對到結果判讀與論文撰寫。">
+<meta property="og:title" content="總覽與學習路徑 — TriNetX 研究操作指南">
+<meta property="og:description" content="TriNetX 真實世界資料平台的中文操作指南：從建立研究、Query Builder、世代建構、傾向分數配對到結果判讀與論文撰寫。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>入門</h4>
+    <a href="index.html" class="active">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+  </nav>
+  <main>
+<p class="eyebrow">TriNetX 研究操作指南</p>
+<h1>用 TriNetX 做出一篇能投稿的真實世界研究</h1>
+<p class="lede">
+這是一份給臨床工作者的中文自學教材。它不重複官方說明書的條列，而是照著<strong>真正做一篇研究的順序</strong>走一遍：
+先把研究問題翻譯成 Query、把病人一層一層篩成世代、再進到 Analytics 做配對與存活分析，
+最後把結果整理成期刊要的表格與 Code List。
+</p>
+
+<div class="note">
+  <span class="t">這份教材假設你是誰</span>
+  你是臨床醫師或研究人員，懂研究設計與統計概念，但不寫程式。
+  TriNetX 的價值就在這裡——它讓你用點選的方式完成一個過去需要資料工程師的世代研究。
+  但也正因為它太容易點下去，<strong>錯誤的研究設計會非常快地產出一個看起來很漂亮的錯誤答案</strong>。
+  這份教材有一半的篇幅在講怎麼避免那件事。
+</div>
+
+<h2 id="what">TriNetX 是什麼</h2>
+<p>
+TriNetX 成立於 2013 年，是一個全球性的醫療研究網絡，串聯 30 多國、170 個以上的醫療機構與健康資料夥伴，
+把各院的電子病歷整理成<strong>去識別化、格式統一</strong>的資料，再開放給有帳號的研究者查詢與分析。
+</p>
+<p>
+對研究者而言，它實際上是三件事的組合：
+</p>
+<div class="grid c3">
+  <div class="tile">
+    <div class="k">A</div>
+    <h3>一個查詢器</h3>
+    <p>用 ICD-10、ATC／RxNorm、CPT、LOINC 等標準碼，把「我要的病人」描述出來，即時算出人數。</p>
+  </div>
+  <div class="tile">
+    <div class="k">B</div>
+    <h3>一個統計引擎</h3>
+    <p>內建傾向分數配對、Kaplan–Meier、Cox 比例風險模型、羅吉斯迴歸，點選即可執行。</p>
+  </div>
+  <div class="tile">
+    <div class="k">C</div>
+    <h3>一個彙總資料庫</h3>
+    <p>回傳的是<strong>統計結果</strong>，不是原始病歷；你看不到、也不需要看個別病人。</p>
+  </div>
+</div>
+
+<p class="small">
+平台網址：<a href="https://live.trinetx.com/" target="_blank" rel="noopener">live.trinetx.com</a>
+（部分機構由 <a href="https://trinetx.com/" target="_blank" rel="noopener">trinetx.com</a> 的 SIGN IN 進入）。
+系統每週四台灣時間上午 8–10 點定期維護，請避開此時段做分析或開會展示。
+</p>
+
+<h2 id="flow">整體流程：五個階段</h2>
+<p>
+不管研究題目是什麼，TriNetX 的操作骨架永遠是同一條線。先把這張圖記起來，後面每一章都是在填其中一格。
+</p>
+
+<figure>
+<svg viewBox="0 0 880 320" role="img" aria-label="TriNetX 研究五階段流程圖">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/>
+    </marker>
+  </defs>
+  <style>
+    .bx{fill:var(--surface-2);stroke:var(--line);stroke-width:1.4;rx:9}
+    .bxb{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.6}
+    .ti{fill:var(--ink);font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .tn{fill:var(--brand);font:700 11px "SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace;letter-spacing:.08em}
+    .ts{fill:var(--ink-2);font:12.5px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .tm{fill:var(--ink-3);font:11.5px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+  </style>
+
+  <rect class="bx bxb" x="8"   y="40" width="158" height="70" rx="9"/>
+  <rect class="bx"     x="188" y="40" width="158" height="70" rx="9"/>
+  <rect class="bx"     x="368" y="40" width="158" height="70" rx="9"/>
+  <rect class="bx"     x="548" y="40" width="158" height="70" rx="9"/>
+  <rect class="bx"     x="728" y="40" width="144" height="70" rx="9"/>
+
+  <text class="tn" x="22"  y="62">STEP 1</text>
+  <text class="ti" x="22"  y="83">建立研究案</text>
+  <text class="tm" x="22"  y="100">Create Study</text>
+
+  <text class="tn" x="202" y="62">STEP 2</text>
+  <text class="ti" x="202" y="83">建立世代</text>
+  <text class="tm" x="202" y="100">Query Builder</text>
+
+  <text class="tn" x="382" y="62">STEP 3</text>
+  <text class="ti" x="382" y="83">檢視世代</text>
+  <text class="tm" x="382" y="100">Explore Cohort</text>
+
+  <text class="tn" x="562" y="62">STEP 4</text>
+  <text class="ti" x="562" y="83">執行分析</text>
+  <text class="tm" x="562" y="100">Analytics</text>
+
+  <text class="tn" x="742" y="62">STEP 5</text>
+  <text class="ti" x="742" y="83">匯出報表</text>
+  <text class="tm" x="742" y="100">Export</text>
+
+  <path class="ln" d="M166 75 H184" marker-end="url(#ar)"/>
+  <path class="ln" d="M346 75 H364" marker-end="url(#ar)"/>
+  <path class="ln" d="M526 75 H544" marker-end="url(#ar)"/>
+  <path class="ln" d="M706 75 H724" marker-end="url(#ar)"/>
+
+  <text class="ts" x="22"  y="140">・研究題目（中英皆可）</text>
+  <text class="ts" x="22"  y="160">・研究目的（可複選）</text>
+  <text class="ts" x="22"  y="180">・研究領域</text>
+
+  <text class="ts" x="202" y="140">・納入／排除條件</text>
+  <text class="ts" x="202" y="160">・診斷／用藥／檢驗碼</text>
+  <text class="ts" x="202" y="180">・時間關係與次數</text>
+  <text class="ts" x="202" y="200">・按 Count 產生人數</text>
+
+  <text class="ts" x="382" y="140">・年齡／性別分布</text>
+  <text class="ts" x="382" y="160">・常見診斷與用藥</text>
+  <text class="ts" x="382" y="180">・檢驗值分布與篩選</text>
+  <text class="ts" x="382" y="200">・確認世代合理</text>
+
+  <text class="ts" x="562" y="140">・選 Case／Control</text>
+  <text class="ts" x="562" y="160">・設 Index event</text>
+  <text class="ts" x="562" y="180">・共變項與 PSM</text>
+  <text class="ts" x="562" y="200">・Outcome 與追蹤期</text>
+
+  <text class="ts" x="742" y="140">・KM 曲線</text>
+  <text class="ts" x="742" y="160">・HR 與 p 值</text>
+  <text class="ts" x="742" y="180">・CSV／Word</text>
+
+  <path class="ln" d="M267 232 V214 H447 V150" stroke-dasharray="4 4" marker-end="url(#ar)" fill="none"/>
+  <text class="tm" x="278" y="250">世代不合理 → 回頭改 Query（這一步幾乎一定會發生好幾次）</text>
+
+  <rect class="bx" x="8" y="268" width="864" height="44" rx="9"/>
+  <text class="ti" x="24" y="288">貫穿全程：每一次條件變動都要重新 Count，並替新產生的 Query 版本命名</text>
+  <text class="tm" x="24" y="305">TriNetX 每次執行都會存成新的 Query 版本，預設名稱是 Unnamed。不命名，三天後你會分不出哪個是最終版。</text>
+</svg>
+<figcaption>研究五階段流程。第 2、3 階段之間的來回迭代，是實際做研究時花最多時間的地方。</figcaption>
+</figure>
+
+<h2 id="path">建議的學習路徑</h2>
+<p>如果你是第一次用，照下面順序讀一遍，大約 90 分鐘可以建立完整的操作概念。</p>
+
+<div class="grid c2">
+  <a class="tile" href="01-start.html">
+    <div class="k">01</div>
+    <h3>帳號、登入與建立研究</h3>
+    <p>取得帳號、選擇 Network、開一個新研究案，以及介面上每個區塊各自負責什麼。</p>
+  </a>
+  <a class="tile" href="02-network.html">
+    <div class="k">02</div>
+    <h3>資料網絡與資料模型</h3>
+    <p>Global / USA / 各院資料庫怎麼選；平台收錄哪七類資料、分別用什麼編碼系統。</p>
+  </a>
+  <a class="tile" href="03-query.html">
+    <div class="k">03</div>
+    <h3>Query Builder 條件建立</h3>
+    <p>兩種找碼方式、AND／OR 的預設陷阱、ICD 階層碼與 ATC 一藥多碼的處理原則。</p>
+  </a>
+  <a class="tile" href="04-criteria.html">
+    <div class="k">04</div>
+    <h3>四個條件篩選工具</h3>
+    <p>Number of Instances、Unique Instances、Related Group、Time Constraint 的正確用法。</p>
+  </a>
+  <a class="tile" href="05-cohort.html">
+    <div class="k">05</div>
+    <h3>世代建構實戰</h3>
+    <p>以 JAMA Pediatrics 的 GLP-1 青少年研究為例，逐 Group 拆解一張完整的收案流程圖。</p>
+  </a>
+  <a class="tile" href="06-explore.html">
+    <div class="k">06</div>
+    <h3>Explore Cohort 與檢驗值</h3>
+    <p>在跑統計之前先看世代長什麼樣子；用 Lab Value Range 做數值型篩選。</p>
+  </a>
+  <a class="tile" href="07-analytics.html">
+    <div class="k">07</div>
+    <h3>分析設定與 PSM</h3>
+    <p>Index event、baseline time window、共變項挑選，以及傾向分數配對後怎麼判斷配得好不好。</p>
+  </a>
+  <a class="tile" href="08-outcomes.html">
+    <div class="k">08</div>
+    <h3>Outcome 與結果判讀</h3>
+    <p>設定追蹤期與結果事件，讀懂 KM 曲線、HR、log-rank 與比例風險假設檢定。</p>
+  </a>
+  <a class="tile" href="09-advanced.html">
+    <div class="k">09</div>
+    <h3>分層與敏感度分析</h3>
+    <p>性別／族群分層、改追蹤年限、lag period、完整個案分析、競爭風險與 E-value。</p>
+  </a>
+  <a class="tile" href="10-protocol.html">
+    <div class="k">10</div>
+    <h3>研究計畫與 Code List</h3>
+    <p>投稿必附的 Protocol Summary 與編碼演算法表，附可直接改寫的中英文範本。</p>
+  </a>
+  <a class="tile" href="11-pitfalls.html">
+    <div class="k">11</div>
+    <h3>常見陷阱與檢查清單</h3>
+    <p>把整份教材裡所有「會出事」的地方收在一頁，送出分析前逐項核對。</p>
+  </a>
+  <a class="tile" href="12-resources.html">
+    <div class="k">12</div>
+    <h3>資源與延伸閱讀</h3>
+    <p>官方 Help Center、統計方法教育訓練資源，以及本站的內容來源說明。</p>
+  </a>
+</div>
+
+<h2 id="strength">在開始之前：TriNetX 適合什麼、不適合什麼</h2>
+<div class="tw">
+<table>
+<thead><tr><th style="width:50%">它很擅長</th><th>它做不到（或很勉強）</th></tr></thead>
+<tbody>
+<tr>
+  <td>罕見暴露／罕見結果的大樣本觀察性研究——因為可以一次涵蓋數千萬人。</td>
+  <td>需要自行定義新變項的研究。共變項只能從系統既有項目挑選，<strong>無法把 E10+E11+E13 合併成一個自訂變項</strong>。</td>
+</tr>
+<tr>
+  <td>快速可行性評估。研究題目想到一半，先去 Query 一下人數，兩分鐘知道題目能不能做。</td>
+  <td>需要病歷細節、影像、自由文字的研究。回傳的是結構化編碼與彙總統計。</td>
+</tr>
+<tr>
+  <td>藥物之間的頭對頭比較（active comparator design），搭配內建 PSM 很順手。</td>
+  <td>Outcome 的複雜布林邏輯。目前 Outcome 之間<strong>只能用 OR，不能用 AND</strong>。</td>
+</tr>
+<tr>
+  <td>跨國、多族群的異質性檢定（分層看白人／黑人／不同 BMI 區間）。</td>
+  <td>易受傷害族群（vulnerable populations）的分析。可以在 Query 看到人數，但不能進 Analytics。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="note warn">
+  <span class="t">一句話的忠告</span>
+  TriNetX 的門檻低到你可以在一小時內產出一個 <code>p &lt; 0.001</code> 的結果。
+  審稿人知道這件事，所以他們會非常仔細地看你的<strong>收案流程圖、Index date 定義、共變項清單與敏感度分析</strong>。
+  這份教材的第 05、07、09、10 章就是在幫你把這四件事做紮實。
+</div>
+    <nav class="pagenav">
+    <a class="next" href="01-start.html"><div class="d">下一章</div><div class="t">帳號、登入與建立研究 →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：2026-09-04</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""
+TriNetX 教學網站 — 靜態頁面產生器
+
+用法：  python build.py
+作用：  讀取 _src/pages/*.html 的內容片段，套上共用的頂欄／側邊選單／頁尾，
+        輸出成根目錄下的完整 HTML 檔案，可直接由 GitHub Pages 服務。
+
+每個片段檔的第一行是中繼資料註解：
+    <!--meta title=頁面標題|desc=頁面摘要-->
+"""
+from __future__ import annotations
+import re
+import pathlib
+import datetime
+
+ROOT = pathlib.Path(__file__).parent
+SRC = ROOT / "_src" / "pages"
+
+SITE_TITLE = "TriNetX 研究操作指南"
+SITE_TAGLINE = "REAL-WORLD DATA / 臨床研究"
+
+# 側邊選單結構：(章節標題, [(檔名, 編號, 顯示名稱), ...])
+NAV = [
+    ("入門", [
+        ("index.html", "", "總覽與學習路徑"),
+        ("01-start.html", "01", "帳號、登入與建立研究"),
+        ("02-network.html", "02", "資料網絡與資料模型"),
+    ]),
+    ("建立世代", [
+        ("03-query.html", "03", "Query Builder 條件建立"),
+        ("04-criteria.html", "04", "四個條件篩選工具"),
+        ("05-cohort.html", "05", "世代建構實戰"),
+        ("06-explore.html", "06", "Explore Cohort 與檢驗值"),
+    ]),
+    ("分析", [
+        ("07-analytics.html", "07", "分析設定與 PSM"),
+        ("08-outcomes.html", "08", "Outcome 與結果判讀"),
+        ("09-advanced.html", "09", "分層與敏感度分析"),
+    ]),
+    ("寫作與品管", [
+        ("10-protocol.html", "10", "研究計畫與 Code List"),
+        ("11-pitfalls.html", "11", "常見陷阱與檢查清單"),
+        ("12-resources.html", "12", "資源與延伸閱讀"),
+    ]),
+]
+
+ORDER = [(f, n, t) for _, items in NAV for (f, n, t) in items]
+
+MARK = (
+    '<svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">'
+    '<rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" '
+    'fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/>'
+    '<circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/>'
+    '<circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/>'
+    '<circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/>'
+    '<path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" '
+    'stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg>'
+)
+
+TEMPLATE = """<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} — {site}</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{title} — {site}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">{mark}<span>{site}<small>{tagline}</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+{nav}
+  </nav>
+  <main>
+{body}
+{pagenav}
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>{site}</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：{date}</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
+"""
+
+
+def build_nav(current: str) -> str:
+    out = []
+    for section, items in NAV:
+        out.append(f'    <h4>{section}</h4>')
+        for fn, num, label in items:
+            cls = ' class="active"' if fn == current else ""
+            n = f'<span class="n">{num}</span>' if num else ""
+            out.append(f'    <a href="{fn}"{cls}>{n}{label}</a>')
+    return "\n".join(out)
+
+
+def build_pagenav(current: str) -> str:
+    idx = [f for f, _, _ in ORDER].index(current)
+    prev_ = ORDER[idx - 1] if idx > 0 else None
+    next_ = ORDER[idx + 1] if idx < len(ORDER) - 1 else None
+    if not prev_ and not next_:
+        return ""
+    parts = ['<nav class="pagenav">']
+    if prev_:
+        parts.append(
+            f'<a class="prev" href="{prev_[0]}"><div class="d">上一章</div>'
+            f'<div class="t">← {prev_[2]}</div></a>'
+        )
+    if next_:
+        parts.append(
+            f'<a class="next" href="{next_[0]}"><div class="d">下一章</div>'
+            f'<div class="t">{next_[2]} →</div></a>'
+        )
+    parts.append("</nav>")
+    return "    " + "\n    ".join(parts)
+
+
+META_RE = re.compile(r"^<!--meta\s+(.*?)-->\s*", re.S)
+
+
+def parse(text: str) -> tuple[dict, str]:
+    m = META_RE.match(text)
+    if not m:
+        raise SystemExit("片段檔缺少 <!--meta ...--> 第一行")
+    meta = {}
+    for pair in m.group(1).split("|"):
+        k, _, v = pair.partition("=")
+        meta[k.strip()] = v.strip()
+    return meta, text[m.end():]
+
+
+def main() -> None:
+    date = datetime.date.today().isoformat()
+    known = {f for f, _, _ in ORDER}
+    built = 0
+    for fn in sorted(known):
+        src = SRC / fn
+        if not src.exists():
+            print(f"  略過（尚未撰寫）：{fn}")
+            continue
+        meta, body = parse(src.read_text(encoding="utf-8"))
+        html = TEMPLATE.format(
+            title=meta.get("title", fn),
+            desc=meta.get("desc", ""),
+            site=SITE_TITLE,
+            tagline=SITE_TAGLINE,
+            mark=MARK,
+            nav=build_nav(fn),
+            body=body.rstrip(),
+            pagenav=build_pagenav(fn),
+            date=date,
+        )
+        (ROOT / fn).write_text(html, encoding="utf-8")
+        built += 1
+        print(f"  產生：{fn}")
+    print(f"完成，共 {built} 頁。")
+
+
+if __name__ == "__main__":
+    main()
