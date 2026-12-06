@@ -1,4 +1,4 @@
-<!--meta title=研究雷達：新題目與方法|desc=每週自動從 PubMed 抓取高分與經典期刊的 TriNetX 論文，排除 mega journal 與有爭議期刊，整理出題目空格、熱度變化與方法學採用率。-->
+<!--meta title=最新期刊研究|desc=每週自動從 PubMed 抓取高分與經典期刊的 TriNetX 論文，排除 mega journal 與有爭議期刊，整理出題目空格、熱度變化與方法學採用率。-->
 <style>
 .rd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1.2rem 0}
 .rd-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem 1rem}
@@ -30,8 +30,8 @@
 .rd-up{color:var(--ok);font-weight:700}.rd-down{color:var(--ink-3)}
 </style>
 
-<p class="eyebrow">第 13 章 ・ 每週自動更新</p>
-<h1>研究雷達：新題目與方法</h1>
+<p class="eyebrow">研究雷達 ・ 每週自動更新</p>
+<h1>最新期刊研究</h1>
 <p class="lede">
 這一頁不是人寫的。GitHub 每週一自動到 PubMed 抓最近一年所有 TriNetX 論文，
 <strong>只留高分與經典期刊</strong>，分類後算出：哪些題目組合還沒人做、哪些主題正在升溫、
@@ -44,6 +44,19 @@
 
 <div class="rd-tiles" id="rd-tiles"></div>
 <p class="small" id="rd-stamp"></p>
+
+<h2 id="papers">核心期刊最新論文</h2>
+<div class="rd-filters">
+  <label><input type="checkbox" id="f-tier"> 只看旗艦期刊</label>
+  <select id="f-exp" aria-label="暴露"><option value="">全部暴露</option></select>
+  <select id="f-out" aria-label="結果"><option value="">全部結果</option></select>
+  <select id="f-met" aria-label="方法"><option value="">全部方法</option></select>
+  <input type="search" id="f-q" placeholder="搜尋標題或期刊" aria-label="搜尋">
+  <button class="iconbtn" id="f-reset" type="button">清除篩選</button>
+</div>
+<p class="small" id="rd-count"></p>
+<div id="rd-list"></div>
+<div class="rd-more"><button class="iconbtn" id="rd-more" type="button">顯示更多</button></div>
 
 <h2 id="gaps">題目空格</h2>
 <p>
@@ -77,19 +90,6 @@
 只算摘要有寫到的，所以是低估值。
 </p>
 <div class="rd-bars" id="rd-methods"></div>
-
-<h2 id="papers">核心期刊最新論文</h2>
-<div class="rd-filters">
-  <label><input type="checkbox" id="f-tier"> 只看旗艦期刊</label>
-  <select id="f-exp" aria-label="暴露"><option value="">全部暴露</option></select>
-  <select id="f-out" aria-label="結果"><option value="">全部結果</option></select>
-  <select id="f-met" aria-label="方法"><option value="">全部方法</option></select>
-  <input type="search" id="f-q" placeholder="搜尋標題或期刊" aria-label="搜尋">
-  <button class="iconbtn" id="f-reset" type="button">清除篩選</button>
-</div>
-<p class="small" id="rd-count"></p>
-<div id="rd-list"></div>
-<div class="rd-more"><button class="iconbtn" id="rd-more" type="button">顯示更多</button></div>
 
 <h2 id="scope">收錄與排除標準</h2>
 <p>
