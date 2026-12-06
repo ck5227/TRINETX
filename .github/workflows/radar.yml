@@ -1,0 +1,35 @@
+name: 更新研究雷達
+
+on:
+  schedule:
+    - cron: "0 22 * * 0"   # 每週日 22:00 UTC = 台灣時間週一 06:00
+  workflow_dispatch:        # 可在 Actions 頁面手動執行
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 從 PubMed 抓取並分類
+        run: python scripts/update_radar.py
+      - name: 有變動才提交
+        run: |
+          if git diff --quiet -- data/radar.json; then
+            echo "資料無變動"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/radar.json
+            git commit -m "研究雷達：自動更新 $(date -u +%F)"
+            git push
+          fi

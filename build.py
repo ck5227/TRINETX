@@ -43,6 +43,9 @@ NAV = [
         ("11-pitfalls.html", "11", "常見陷阱與檢查清單"),
         ("12-resources.html", "12", "資源與延伸閱讀"),
     ]),
+    ("每週自動更新", [
+        ("13-radar.html", "13", "研究雷達：新題目與方法"),
+    ]),
 ]
 
 ORDER = [(f, n, t) for _, items in NAV for (f, n, t) in items]
