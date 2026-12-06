@@ -282,12 +282,8 @@ def analyse(papers: list[dict]) -> dict:
     cutoff = (today - dt.timedelta(days=RECENT_DAYS)).isoformat()
     core = [p for p in papers if p["tier"] > 0]
 
-    pair_core, pair_all = Counter(), Counter()
+    pair_core = Counter()
     e_tot, o_tot = Counter(), Counter()
-    for p in papers:
-        for e in p["e"]:
-            for o in p["o"]:
-                pair_all[e, o] += 1
     for p in core:
         for e in p["e"]:
             e_tot[e] += 1
@@ -304,8 +300,8 @@ def analyse(papers: list[dict]) -> dict:
             expected = e_tot[e] * o_tot[o] / n_core
             if e_tot[e] >= 8 and o_tot[o] >= 8 and expected >= 2.5 and pair_core[e, o] <= 1:
                 gaps.append({"e": e, "o": o, "expected": round(expected, 1),
-                             "core": pair_core[e, o], "all": pair_all[e, o]})
-    gaps.sort(key=lambda g: (g["all"], -g["expected"]))
+                             "core": pair_core[e, o]})
+    gaps.sort(key=lambda g: -g["expected"])
 
     def momentum(key, universe):
         rec, old = Counter(), Counter()
@@ -330,26 +326,18 @@ def analyse(papers: list[dict]) -> dict:
                         "core_pct": round(100 * a / n_core, 1),
                         "tier1_pct": round(100 * b / max(len(t1), 1), 1)})
 
-    excluded = Counter(p["j"] for p in papers if p["tier"] == -1).most_common(12)
-    unlisted = Counter(p["j"] for p in papers if p["tier"] == 0).most_common(15)
-
     return {
         "generated": today.isoformat(),
         "window_days": WINDOW_DAYS, "recent_days": RECENT_DAYS,
-        "counts": {"total": len(papers), "core": len(core),
-                   "tier1": sum(p["tier"] == 1 for p in papers),
-                   "excluded": sum(p["tier"] == -1 for p in papers),
-                   "unlisted": sum(p["tier"] == 0 for p in papers),
+        "counts": {"core": len(core), "tier1": sum(p["tier"] == 1 for p in core),
                    "recent_core": len(rec_core)},
         "exposures": [{"id": i, "label": l, "q": q, "n": e_tot[i]} for i, l, _, q in EXPOSURES],
         "outcomes": [{"id": i, "label": l, "q": q, "n": o_tot[i]} for i, l, _, q in OUTCOMES],
         "matrix": {f"{e}|{o}": n for (e, o), n in pair_core.items()},
-        "matrix_all": {f"{e}|{o}": n for (e, o), n in pair_all.items()},
         "gaps": gaps[:24],
         "exposure_momentum": momentum("e", [e[0] for e in EXPOSURES]),
         "drug_momentum": [r for r in momentum("g", DRUGS) if r["recent"] + r["prior_rate"] > 0],
         "methods": methods,
-        "excluded_journals": excluded, "unlisted_journals": unlisted,
         "papers": sorted(({k: p[k] for k in ("p", "t", "j", "d", "tier", "e", "o", "m")}
                           for p in core), key=lambda p: p["d"], reverse=True),
     }
@@ -363,8 +351,8 @@ def main() -> None:
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     c = data["counts"]
-    print(f"完成：核心期刊 {c['core']} 篇（旗艦 {c['tier1']}）、排除 {c['excluded']}、"
-          f"未列入 {c['unlisted']}、題目空格 {len(data['gaps'])} 個 → {OUT}")
+    print(f"完成：核心期刊 {c['core']} 篇（旗艦 {c['tier1']}）、"
+          f"題目空格 {len(data['gaps'])} 個 → {OUT}")
 
 
 if __name__ == "__main__":

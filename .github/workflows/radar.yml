@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 22 * * 0"   # 每週日 22:00 UTC = 台灣時間週一 06:00
   workflow_dispatch:        # 可在 Actions 頁面手動執行
+  push:                     # 改了抓取程式或排程本身時，立刻重跑一次
+    branches: [main]
+    paths:
+      - scripts/update_radar.py
+      - .github/workflows/radar.yml
 
 permissions:
   contents: write

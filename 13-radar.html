@@ -142,14 +142,9 @@
 與<strong>經典專科期刊</strong>（各專科學會或歷史悠久、同儕審查嚴謹的期刊）。
 </p>
 <p>
-<strong>明確排除</strong>兩類：以刊登量為主、不以新穎性篩選的 mega journal；
-以及出版模式有爭議的出版社旗下期刊。這是「不拿來當方法學範本」的清單，
-不是對個別論文品質的判定——裡面當然也有好研究。
-其餘沒有列入白名單的期刊同樣不顯示，但會計入「是否已有人做過」的篇數。
+mega journal（以刊登量為主、不以新穎性篩選）與出版模式有爭議的出版社旗下期刊，
+以及其他不在白名單內的期刊，一律不收、不統計。
 </p>
-<details><summary>本期被排除與未列入的期刊（依篇數）</summary>
-  <div id="rd-excl" class="small" style="margin-top:.6rem"></div>
-</details>
 <p class="small">
 白名單與排除清單寫在 <code>scripts/update_radar.py</code> 開頭，可自行增減。
 分類是用標題關鍵字自動做的，會有漏分與誤分；空格與熱度只是線索，請以實際查證為準。
@@ -178,9 +173,9 @@ function render(D){
   D.exposures.forEach(function(x){E[x.id]=x}); D.outcomes.forEach(function(x){O[x.id]=x}); D.methods.forEach(function(x){M[x.id]=x});
   var c=D.counts;
 
-  [[c.core,"核心期刊論文（近一年）"],[c.tier1,"其中旗艦期刊"],[c.recent_core,"近 "+D.recent_days+" 天新增"],[c.total,"PubMed 全部 TriNetX 論文"],[c.excluded,"排除：mega／有爭議期刊"],[c.unlisted,"未列入白名單"]]
+  [[c.core,"核心期刊論文（近一年）"],[c.tier1,"其中旗艦期刊"],[c.recent_core,"近 "+D.recent_days+" 天新增"]]
     .forEach(function(t){$("rd-tiles").appendChild(el("div",{class:"rd-tile"},[el("div",{class:"v",text:t[0].toLocaleString()}),el("div",{class:"l",text:t[1]})]))});
-  $("rd-stamp").textContent="資料更新日："+D.generated+"　・　範圍：PubMed 收錄日近 "+D.window_days+" 天　・　核心期刊僅佔全部的 "+Math.round(100*c.core/c.total)+"%";
+  $("rd-stamp").textContent="資料更新日："+D.generated+"　・　範圍：PubMed 收錄日近 "+D.window_days+" 天，只計高分與經典期刊";
 
   // 題目空格
   var gapKey={};
@@ -190,7 +185,7 @@ function render(D){
     var q="("+E[g.e].q+") AND ("+O[g.o].q+")";
     $("rd-gaps").appendChild(el("div",{class:"rd-gap"},[
       el("h3",{text:E[g.e].label+" × "+O[g.o].label}),
-      el("p",{text:"核心期刊 "+g.core+" 篇（照兩邊熱度推估應有約 "+g.expected+" 篇）；含所有期刊共 "+g.all+" 篇。"+(g.all>=8?"低分期刊已有不少，核心期刊的空間在於用更嚴謹的設計重做。":g.all===0?"所有期刊都還沒有。":"")}),
+      el("p",{text:"核心期刊 "+g.core+" 篇（照兩邊熱度推估應有約 "+g.expected+" 篇）。"}),
       el("div",{class:"links"},[ext(pubmed("TriNetX AND "+q),"查 PubMed：TriNetX 內"),"　・　",ext(pubmed(q+" AND (cohort OR \"real-world\")"),"查 PubMed：不限資料庫")])
     ]));
   });
@@ -203,8 +198,8 @@ function render(D){
   rows.forEach(function(r){
     var tr=el("tr",{},[el("th",{scope:"row",text:r.label+"（"+r.n+"）"})]);
     cols.forEach(function(k){
-      var n=D.matrix[r.id+"|"+k.id]||0, all=D.matrix_all[r.id+"|"+k.id]||0;
-      var td=el("td",{tabindex:"0",title:r.label+" × "+k.label+"：核心期刊 "+n+" 篇，所有期刊 "+all+" 篇",text:n?String(n):"·"});
+      var n=D.matrix[r.id+"|"+k.id]||0;
+      var td=el("td",{tabindex:"0",title:r.label+" × "+k.label+"："+n+" 篇",text:n?String(n):"·"});
       td.style.background="color-mix(in srgb, var(--brand) "+Math.round(n?8+52*Math.sqrt(n/max):0)+"%, var(--surface-2))";
       if(gapKey[r.id+"|"+k.id])td.className="gap";
       var go=function(){$("f-exp").value=r.id;$("f-out").value=k.id;$("f-met").value="";$("f-q").value="";$("f-tier").checked=false;shown=30;draw();$("papers").scrollIntoView()};
@@ -258,9 +253,6 @@ function render(D){
   $("rd-more").addEventListener("click",function(){shown+=50;draw()});
   draw();
 
-  var ex=$("rd-excl");
-  ex.appendChild(el("p",{text:"排除（mega／出版模式有爭議）："+D.excluded_journals.map(function(j){return j[0]+" "+j[1]}).join("、")}));
-  ex.appendChild(el("p",{text:"未列入白名單（篇數最多者）："+D.unlisted_journals.map(function(j){return j[0]+" "+j[1]}).join("、")}));
 }
 })();
 </script>
