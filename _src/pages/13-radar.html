@@ -33,7 +33,7 @@
 <p class="eyebrow">研究雷達 ・ 每週自動更新</p>
 <h1>最新期刊研究</h1>
 <p class="lede">
-這一頁不是人寫的。GitHub 每週一自動到 PubMed 抓最近一年所有 TriNetX 論文，
+這一頁不是人寫的。GitHub 每週一自動到 PubMed 與 Europe PMC 抓最近一年所有 TriNetX 論文，
 <strong>只留高分與經典期刊</strong>，分類後算出：哪些題目組合還沒人做、哪些主題正在升溫、
 高分期刊實際在用哪些方法。用途是幫你找題目，以及知道審稿標準往哪裡移動。
 </p>
@@ -48,6 +48,7 @@
 <h2 id="papers">核心期刊最新論文</h2>
 <div class="rd-filters">
   <label><input type="checkbox" id="f-tier"> 只看旗艦期刊</label>
+  <label><input type="checkbox" id="f-em"> 只看毒物／急診相關</label>
   <select id="f-exp" aria-label="暴露"><option value="">全部暴露</option></select>
   <select id="f-out" aria-label="結果"><option value="">全部結果</option></select>
   <select id="f-met" aria-label="方法"><option value="">全部方法</option></select>
@@ -74,7 +75,7 @@
 
 <h2 id="heat">暴露 × 結果熱度圖</h2>
 <p class="small">
-數字是近一年核心期刊的論文數（依標題分類，一篇可屬於多格）。顏色愈深愈擁擠；
+數字是近一年核心期刊的論文數（依標題分類，一篇可屬於多格）。毒物與急診相關的分類只要有 1 篇就會列出。顏色愈深愈擁擠；
 橘框是上面列出的空格。點任一格可在下方論文清單篩出那些論文。
 </p>
 <div class="tw"><table class="rd-heat" id="rd-heat"></table></div>
@@ -130,7 +131,7 @@ function render(D){
 
   [[c.core,"核心期刊論文（近一年）"],[c.tier1,"其中旗艦期刊"],[c.recent_core,"近 "+D.recent_days+" 天新增"]]
     .forEach(function(t){$("rd-tiles").appendChild(el("div",{class:"rd-tile"},[el("div",{class:"v",text:t[0].toLocaleString()}),el("div",{class:"l",text:t[1]})]))});
-  $("rd-stamp").textContent="資料更新日："+D.generated+"　・　範圍：PubMed 收錄日近 "+D.window_days+" 天，只計高分與經典期刊";
+  $("rd-stamp").textContent="資料更新日："+D.generated+"　・　範圍：近 "+D.window_days+" 天，只計高分與經典期刊　・　來源：PubMed 標題摘要＋Europe PMC 全文方法段";
 
   // 題目空格
   var gapKey={};
@@ -146,7 +147,7 @@ function render(D){
   });
 
   // 熱度圖
-  var rows=D.exposures.filter(function(x){return x.n>=3}), cols=D.outcomes.filter(function(x){return x.n>=5});
+  var rows=D.exposures.filter(function(x){return x.n>=(x.em?1:3)}), cols=D.outcomes.filter(function(x){return x.n>=(x.em?1:5)});
   var max=1; rows.forEach(function(r){cols.forEach(function(k){max=Math.max(max,D.matrix[r.id+"|"+k.id]||0)})});
   var thead=el("tr",{},[el("th",{text:""})]); cols.forEach(function(k){thead.appendChild(el("th",{scope:"col",text:k.label+"（"+k.n+"）"}))});
   var tb=el("tbody");
@@ -157,7 +158,7 @@ function render(D){
       var td=el("td",{tabindex:"0",title:r.label+" × "+k.label+"："+n+" 篇",text:n?String(n):"·"});
       td.style.background="color-mix(in srgb, var(--brand) "+Math.round(n?8+52*Math.sqrt(n/max):0)+"%, var(--surface-2))";
       if(gapKey[r.id+"|"+k.id])td.className="gap";
-      var go=function(){$("f-exp").value=r.id;$("f-out").value=k.id;$("f-met").value="";$("f-q").value="";$("f-tier").checked=false;shown=30;draw();$("papers").scrollIntoView()};
+      var go=function(){$("f-exp").value=r.id;$("f-out").value=k.id;$("f-met").value="";$("f-q").value="";$("f-tier").checked=false;$("f-em").checked=false;shown=30;draw();$("papers").scrollIntoView()};
       td.addEventListener("click",go); td.addEventListener("keydown",function(ev){if(ev.key==="Enter")go()});
       tr.appendChild(td);
     });
@@ -190,8 +191,8 @@ function render(D){
   fill($("f-exp"),D.exposures,1); fill($("f-out"),D.outcomes,1); fill($("f-met"),D.methods,0);
   var shown=30;
   function draw(){
-    var fe=$("f-exp").value, fo=$("f-out").value, fm=$("f-met").value, ft=$("f-tier").checked, q=$("f-q").value.trim().toLowerCase();
-    var hit=D.papers.filter(function(p){return (!ft||p.tier===1)&&(!fe||p.e.indexOf(fe)>=0)&&(!fo||p.o.indexOf(fo)>=0)&&(!fm||p.m.indexOf(fm)>=0)&&(!q||(p.t+" "+p.j).toLowerCase().indexOf(q)>=0)});
+    var fe=$("f-exp").value, fo=$("f-out").value, fm=$("f-met").value, ft=$("f-tier").checked, fx=$("f-em").checked, q=$("f-q").value.trim().toLowerCase();
+    var hit=D.papers.filter(function(p){return (!ft||p.tier===1)&&(!fx||p.e.some(function(k){return E[k].em})||p.o.some(function(k){return O[k].em}))&&(!fe||p.e.indexOf(fe)>=0)&&(!fo||p.o.indexOf(fo)>=0)&&(!fm||p.m.indexOf(fm)>=0)&&(!q||(p.t+" "+p.j).toLowerCase().indexOf(q)>=0)});
     $("rd-count").textContent="符合 "+hit.length+" 篇"+(hit.length>shown?"，顯示最新 "+shown+" 篇":"");
     var box=$("rd-list"); box.innerHTML="";
     hit.slice(0,shown).forEach(function(p){
@@ -202,9 +203,9 @@ function render(D){
     if(!hit.length)box.appendChild(el("p",{class:"small",text:"沒有符合的論文。這個組合在核心期刊是空的。"}));
     $("rd-more").hidden=hit.length<=shown;
   }
-  ["f-exp","f-out","f-met","f-tier"].forEach(function(id){$(id).addEventListener("change",function(){shown=30;draw()})});
+  ["f-exp","f-out","f-met","f-tier","f-em"].forEach(function(id){$(id).addEventListener("change",function(){shown=30;draw()})});
   $("f-q").addEventListener("input",function(){shown=30;draw()});
-  $("f-reset").addEventListener("click",function(){["f-exp","f-out","f-met","f-q"].forEach(function(id){$(id).value=""});$("f-tier").checked=false;shown=30;draw()});
+  $("f-reset").addEventListener("click",function(){["f-exp","f-out","f-met","f-q"].forEach(function(id){$(id).value=""});$("f-tier").checked=false;$("f-em").checked=false;shown=30;draw()});
   $("rd-more").addEventListener("click",function(){shown+=50;draw()});
   draw();
 

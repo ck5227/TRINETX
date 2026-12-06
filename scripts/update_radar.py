@@ -2,7 +2,7 @@
 """
 TriNetX 研究雷達 — 資料更新程式
 
-從 PubMed（NCBI E-utilities）抓最近 365 天所有 TriNetX 論文，
+從 PubMed（標題摘要）與 Europe PMC（全文方法段）抓最近 365 天所有 TriNetX 論文，
 只保留「高分與經典期刊」白名單內的論文，依暴露／結果／方法分類，
 算出題目空格與熱度變化，寫成 data/radar.json 給 13-radar.html 讀取。
 
@@ -147,8 +147,23 @@ EXPOSURES = [
     ("biologic", "生物製劑／JAK", r"biologic|dupilumab|jak inhibitor|tnf|adalimumab|upadacitinib|interleukin|il-\d+", "biologic OR dupilumab OR \"JAK inhibitor\" OR TNF"),
     ("vaccine", "疫苗", r"vaccin", "vaccine OR vaccination"),
     ("covid", "COVID-19 感染", r"covid|sars-cov-2", "COVID-19 OR SARS-CoV-2"),
-    ("psych", "精神科用藥", r"antidepress|ssri|antipsychotic|lithium|valproate|ketamine|stimulant|methylphenidate|benzodiazepine|adhd medic", "antidepressant OR antipsychotic OR lithium OR ketamine OR stimulant"),
-    ("addiction", "成癮物質／治療藥", r"opioid|buprenorphine|naltrexone|cannab|alcohol|nicotine|tobacco|smok", "opioid OR buprenorphine OR naltrexone OR cannabis OR alcohol"),
+    ("psych", "精神科用藥", r"antidepress|ssri|antipsychotic|lithium|valproate|ketamine|stimulant|methylphenidate|adhd medic", "antidepressant OR antipsychotic OR lithium OR ketamine OR stimulant"),
+    ("opioid", "鴉片類／成癮治療藥", r"opioid|fentanyl|buprenorphine|methadone|naltrexone|naloxone|heroin",
+     "opioid OR fentanyl OR buprenorphine OR methadone OR naltrexone OR naloxone", True),
+    ("alcohol", "酒精／菸品", r"alcohol|nicotine|tobacco|smok|vaping|e-cigarette",
+     "alcohol OR nicotine OR tobacco OR smoking OR vaping", True),
+    ("illicit", "大麻／興奮劑／迷幻藥", r"cannab|marijuana|cocaine|methamphetamine|amphetamine use|psilocybin|psychedelic|kratom|xylazine|hallucinogen|mdma",
+     "cannabis OR cocaine OR methamphetamine OR psilocybin OR psychedelic OR kratom OR xylazine", True),
+    ("sedative", "鎮靜安眠／gabapentinoid", r"benzodiazepine|gabapentin|pregabalin|zolpidem|z-drug|sedative|hypnotic|barbiturate",
+     "benzodiazepine OR gabapentin OR pregabalin OR zolpidem OR sedative", True),
+    ("analgesic", "Acetaminophen／NSAID", r"acetaminophen|paracetamol|nsaid|non-?steroidal anti|ibuprofen|ketorolac",
+     "acetaminophen OR paracetamol OR NSAID OR ibuprofen", True),
+    ("antidote", "解毒劑／中毒處置", r"antidote|acetylcysteine|fomepizole|activated charcoal|flumazenil|hyperbaric|digoxin immune|lipid emulsion|hemodialysis for|chelat|physostigmine|antiven",
+     "antidote OR acetylcysteine OR fomepizole OR \"activated charcoal\" OR flumazenil OR \"hyperbaric oxygen\" OR antivenom", True),
+    ("environ", "環境／化學暴露", r"carbon monoxide|heat ?stroke|heat-related|hypothermia|envenom|snake ?bite|pesticide|organophosph|\blead\b exposure|heavy metal|air pollution|wildfire|smoke inhalation|caustic|hydrocarbon|mushroom",
+     "\"carbon monoxide\" OR \"heat stroke\" OR envenomation OR pesticide OR organophosphate OR \"heavy metal\" OR wildfire OR \"air pollution\"", True),
+    ("emproc", "急救／急診處置", r"intubat|resuscitat|tranexamic|thromboly|alteplase|tenecteplase|transfusion|vasopressor|ecmo|extracorporeal|prehospital|emergency medical services|procedural sedation|rapid sequence",
+     "intubation OR resuscitation OR \"tranexamic acid\" OR thrombolysis OR transfusion OR vasopressor OR ECMO OR prehospital", True),
     ("ppi", "PPI／制酸劑", r"proton pump|\bppi", "\"proton pump inhibitor\""),
     ("hormone", "荷爾蒙治療", r"testosterone|estrogen|hormone (replacement )?therap|contracept|menopausal hormone", "testosterone OR estrogen OR \"hormone therapy\" OR contraceptive"),
     ("bone", "骨鬆藥物", r"bisphosphonate|denosumab|osteoporosis (medication|treatment)|romosozumab", "bisphosphonate OR denosumab"),
@@ -166,7 +181,22 @@ OUTCOMES = [
     ("delirium", "譫妄", r"delirium", "delirium"),
     ("psych", "精神疾病／自殺", r"depress|suicid|anxiety|psychiatric|psychosis|bipolar|schizophren|mental", "depression OR suicide OR anxiety OR psychosis"),
     ("sud", "物質使用疾患", r"use disorder|substance use|addiction|relapse", "\"use disorder\" OR \"substance use\""),
-    ("tox", "中毒／過量", r"poison|overdose|toxicity|intoxicat", "poisoning OR overdose OR toxicity"),
+    ("tox", "中毒／藥物過量", r"poison|overdose|toxicity|intoxicat|self-harm|adverse drug|drug-induced|serotonin syndrome|withdrawal|nephrotox|hepatotox|cardiotox|neurotox",
+     "poisoning OR overdose OR toxicity OR \"self-harm\" OR \"adverse drug\" OR withdrawal", True),
+    ("edvisit", "急診就醫／住院", r"emergency department|emergency room|\bed visit|emergency visit|hospitali[sz]ation|readmission|health ?care utili[sz]ation",
+     "\"emergency department\" OR hospitalization OR readmission", True),
+    ("critical", "重症／插管／心跳停止", r"intensive care|\bicu\b|mechanical ventilation|intubation|cardiac arrest|\bshock\b|critical illness|critically ill",
+     "\"intensive care\" OR \"mechanical ventilation\" OR \"cardiac arrest\" OR shock", True),
+    ("aki", "急性腎損傷／電解質", r"acute kidney injury|\baki\b|hyponatr|hyperkal|hypokal|rhabdomyol|electrolyte|acidosis",
+     "\"acute kidney injury\" OR hyponatremia OR hyperkalemia OR rhabdomyolysis OR acidosis", True),
+    ("aspiration", "吸入性肺炎／呼吸衰竭", r"aspiration|respiratory failure|\bards\b|respiratory depression",
+     "aspiration OR \"respiratory failure\" OR ARDS", True),
+    ("arrhythmia", "心律不整／QT 延長", r"arrhythmi|qt prolong|\bqtc?\b|torsade|bradycardia|ventricular tachy",
+     "arrhythmia OR \"QT prolongation\" OR torsades", True),
+    ("seizure", "癲癇發作／意識障礙", r"seizure|syncope|encephalopath|\bcoma\b|altered mental",
+     "seizure OR syncope OR encephalopathy OR coma", True),
+    ("injury", "跌倒／外傷", r"\bfalls?\b|trauma|injur|\bburns?\b|motor vehicle|hip fracture",
+     "falls OR trauma OR injury OR burn", True),
     ("eye", "眼科", r"ocular|retin|glaucoma|macular|optic neuropathy|uveitis|cataract|ophthalm|dry eye", "retinal OR glaucoma OR macular OR \"optic neuropathy\" OR uveitis OR cataract"),
     ("msk", "骨骼肌肉", r"fracture|osteopor|osteoarthritis|tendon|sarcopenia|bone", "fracture OR osteoporosis OR osteoarthritis"),
     ("infection", "感染", r"infection|sepsis|pneumonia|tuberculosis|zoster|bacter", "infection OR sepsis OR pneumonia"),
@@ -210,6 +240,11 @@ def compile_list(items):
     return [(i[0], re.compile(i[2], re.I)) for i in items]
 
 
+def is_em(item) -> bool:
+    """字典第 5 欄為 True 者屬於毒物／急診分類。"""
+    return len(item) > 4 and bool(item[4])
+
+
 EXP_RE, OUT_RE, MET_RE = compile_list(EXPOSURES), compile_list(OUTCOMES), compile_list(METHODS)
 DRUG_RE = [(d, re.compile(r"\b" + d, re.I)) for d in DRUGS]
 
@@ -245,6 +280,61 @@ def fetch_all() -> list[dict]:
         print(f"  已讀 {min(start + 200, total)}/{total}")
         time.sleep(0.4)
     return papers
+
+
+def europepmc_extra(have: set[str]) -> list[str]:
+    """PubMed 只能查標題摘要；用 Europe PMC 的全文分段搜尋，補上只在 Methods 提到 TriNetX 的論文。
+    失敗時不影響主流程。"""
+    end = dt.date.today()
+    start = end - dt.timedelta(days=WINDOW_DAYS)
+    query = f"METHODS:TriNetX AND SRC:MED AND FIRST_PDATE:[{start} TO {end}]"
+    extra, cursor = [], "*"
+    try:
+        for _ in range(40):
+            url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + urllib.parse.urlencode(
+                {"query": query, "resultType": "idlist", "format": "json",
+                 "pageSize": 500, "cursorMark": cursor})
+            for attempt in range(4):
+                try:
+                    with urllib.request.urlopen(url, timeout=120) as r:
+                        d = json.loads(r.read())
+                    break
+                except Exception:
+                    if attempt == 3:
+                        raise
+                    time.sleep(5 * (attempt + 1))
+            for hit in d.get("resultList", {}).get("result", []):
+                pmid = hit.get("pmid")
+                if pmid and pmid not in have:
+                    extra.append(pmid)
+            nxt = d.get("nextCursorMark")
+            if not nxt or nxt == cursor:
+                break
+            cursor = nxt
+            time.sleep(0.3)
+    except Exception as exc:
+        print(f"  Europe PMC 補充搜尋失敗（{exc}），本次只用 PubMed", file=sys.stderr)
+        return []
+    return sorted(set(extra))
+
+
+def fetch_by_ids(pmids: list[str]) -> list[dict]:
+    out = []
+    for i in range(0, len(pmids), 200):
+        data = urllib.parse.urlencode({**TOOL, "db": "pubmed", "id": ",".join(pmids[i:i + 200]),
+                                       "retmode": "xml"}).encode()
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(EUTILS + "efetch.fcgi", data=data, timeout=90) as r:
+                    xml = r.read()
+                break
+            except Exception:
+                time.sleep(3 * (attempt + 1))
+        else:
+            continue
+        out += [p for p in map(parse, ET.fromstring(xml).iter("PubmedArticle")) if p]
+        time.sleep(0.4)
+    return out
 
 
 def text(el) -> str:
@@ -295,8 +385,8 @@ def analyse(papers: list[dict]) -> dict:
 
     # 題目空格：核心期刊裡該暴露與該結果各自都熱門，但兩者的組合很少
     gaps = []
-    for e, _, _, eq in EXPOSURES:
-        for o, _, _, oq in OUTCOMES:
+    for e in (x[0] for x in EXPOSURES):
+        for o in (x[0] for x in OUTCOMES):
             expected = e_tot[e] * o_tot[o] / n_core
             if e_tot[e] >= 8 and o_tot[o] >= 8 and expected >= 2.5 and pair_core[e, o] <= 1:
                 gaps.append({"e": e, "o": o, "expected": round(expected, 1),
@@ -331,8 +421,8 @@ def analyse(papers: list[dict]) -> dict:
         "window_days": WINDOW_DAYS, "recent_days": RECENT_DAYS,
         "counts": {"core": len(core), "tier1": sum(p["tier"] == 1 for p in core),
                    "recent_core": len(rec_core)},
-        "exposures": [{"id": i, "label": l, "q": q, "n": e_tot[i]} for i, l, _, q in EXPOSURES],
-        "outcomes": [{"id": i, "label": l, "q": q, "n": o_tot[i]} for i, l, _, q in OUTCOMES],
+        "exposures": [{"id": x[0], "label": x[1], "q": x[3], "n": e_tot[x[0]], "em": is_em(x)} for x in EXPOSURES],
+        "outcomes": [{"id": x[0], "label": x[1], "q": x[3], "n": o_tot[x[0]], "em": is_em(x)} for x in OUTCOMES],
         "matrix": {f"{e}|{o}": n for (e, o), n in pair_core.items()},
         "gaps": gaps[:24],
         "exposure_momentum": momentum("e", [e[0] for e in EXPOSURES]),
@@ -345,6 +435,11 @@ def analyse(papers: list[dict]) -> dict:
 
 def main() -> None:
     papers = fetch_all()
+    extra_ids = europepmc_extra({p["p"] for p in papers})
+    if extra_ids:
+        extra = fetch_by_ids(extra_ids)
+        print(f"Europe PMC 補上只在方法段提到 TriNetX 的論文：{len(extra)} 篇")
+        papers += extra
     if len(papers) < 200:
         raise SystemExit(f"只取得 {len(papers)} 篇，疑似抓取不完整，保留舊資料不更新")
     data = analyse(papers)
