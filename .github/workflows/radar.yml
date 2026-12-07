@@ -9,6 +9,7 @@ on:
     paths:
       - scripts/update_radar.py
       - scripts/update_debates.py
+      - scripts/update_consensus.py
       - .github/workflows/radar.yml
 
 permissions:
@@ -31,9 +32,12 @@ jobs:
       - name: 爭議題目：PubMed 計數
         continue-on-error: true
         run: python scripts/update_debates.py
+      - name: 毒物處置共識文件：PubMed 搜尋
+        continue-on-error: true
+        run: python scripts/update_consensus.py
       - name: 有變動才提交
         run: |
-          git add data/radar.json data/debates.json
+          git add data/radar.json data/debates.json data/consensus.json
           if git diff --cached --quiet; then
             echo "資料無變動"
           else

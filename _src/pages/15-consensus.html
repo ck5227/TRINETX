@@ -1,0 +1,111 @@
+<!--meta title=毒物處置：爭論與共識|desc=臨床毒物處置中仍有爭論的題目：每題列出爭論點、PubMed 上的正式共識文件（指引、立場聲明、EXTRIP 建議），並連結到 tox.tw 的臨床整理。每週自動更新。-->
+<style>
+.cs-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0;align-items:center}
+.cs-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:.3rem .85rem;font:inherit;font-size:.9rem;cursor:pointer}
+.cs-chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.cs-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.15rem;margin:.8rem 0}
+.cs-card h3{margin:0 0 .5rem;font-size:1.08rem;line-height:1.5}
+.cs-row{display:grid;grid-template-columns:4.2rem 1fr;gap:.2rem .8rem;margin:.45rem 0;font-size:.93rem}
+.cs-row .k{font-size:.74rem;font-weight:700;letter-spacing:.08em;padding-top:.2rem}
+.cs-row .k.a{color:var(--accent)}.cs-row .k.b{color:var(--ok)}
+.cs-docs{list-style:none;margin:0;padding:0}
+.cs-docs li{margin:.25rem 0;line-height:1.55}
+.cs-docs .meta{color:var(--ink-3);font-size:.82rem}
+.cs-none{color:var(--ink-2)}
+.cs-links{font-size:.86rem;margin-top:.6rem;padding-top:.55rem;border-top:1px solid var(--line-2);line-height:1.9}
+.cs-tw{font-weight:700}
+@media(max-width:520px){.cs-row{grid-template-columns:1fr}}
+</style>
+
+<p class="eyebrow">研究雷達 ・ 每週自動更新</p>
+<h1>毒物處置：爭論與共識</h1>
+<p class="lede">
+只列<strong>處置上仍有爭論</strong>的毒物題目。每一題並排兩件事：
+<strong>爭論</strong>在哪裡，以及目前有哪些<strong>正式共識文件</strong>（指引、立場聲明、共識會議、EXTRIP 建議）。
+床邊怎麼處置，請看每題連結的 <a href="https://tox.tw/" target="_blank" rel="noopener">tox.tw</a> 臨床整理。
+</p>
+
+<div class="note">
+  <span class="t">怎麼讀這一頁</span>
+  「有共識文件」不等於「沒有爭論」。毒物學的共識多半建立在觀察性資料與專家意見上，
+  文件本身常註明證據等級很低，而且不同學會的建議可能互相不一致。
+  這一頁把爭論和共識並列，就是要讓兩者的落差看得見。
+</div>
+
+<div id="cs-status" class="note"><span class="t">載入中</span>正在讀取資料…</div>
+
+<div id="cs-app" hidden>
+<p class="small" id="cs-stamp"></p>
+<div class="cs-filters" id="cs-filters" role="group" aria-label="篩選"></div>
+<div id="cs-list"></div>
+
+<h2 id="how">共識文件怎麼找的</h2>
+<p>
+共識文件清單<strong>完全來自 PubMed 自動搜尋</strong>，不是人工挑選：
+每個題目用主題關鍵字，加上「文獻類型為指引或共識會議，或標題含 consensus、position statement、guideline、recommendations、clinical policy，或摘要提到 EXTRIP」的條件，
+取近 15 年、最新的 6 篇。
+</p>
+<div class="note warn">
+  <span class="t">限制</span>
+  自動搜尋會漏掉沒被 PubMed 收錄的文件（例如只發在學會網站的指引、台灣本土的共識），
+  也可能收進標題含 recommendations 但其實是一般回顧的文章。
+  「PubMed 查無共識文件」代表這個搜尋條件下找不到，不代表世界上沒有。
+  爭論點的一句話摘要是人工整理、用來指路的，不是臨床建議；實際處置請以原始文件與 tox.tw 為準。
+</div>
+<p class="small">
+想從研究角度看這些題目（適合寫回顧還是做資料庫研究），見<a href="14-debates.html">爭議題目</a>。
+要增刪題目：編輯 <code>scripts/update_consensus.py</code> 的 <code>TOPICS</code>。
+</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in attrs||{}){if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e;}
+function pubmed(q){return "https://pubmed.ncbi.nlm.nih.gov/?term="+encodeURIComponent(q)+"&sort=date";}
+function ext(href,text,cls){var a=el("a",{href:href,target:"_blank",rel:"noopener",text:text});if(cls)a.className=cls;return a;}
+
+fetch("data/consensus.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(function(e){
+  var s=$("cs-status"); s.className="note danger"; s.innerHTML="";
+  s.appendChild(el("span",{class:"t",text:"讀不到資料"}));
+  s.appendChild(document.createTextNode("data/consensus.json 尚未產生或載入失敗（"+e.message+"）。"));
+});
+
+function render(D){
+  $("cs-status").hidden=true; $("cs-app").hidden=false;
+  var withDocs=D.topics.filter(function(t){return t.docs.length}).length;
+  var newN=D.topics.reduce(function(n,t){return n+t.docs.filter(function(d){return d.n}).length},0);
+  $("cs-stamp").textContent="資料更新日："+D.generated+"　・　"+D.topics.length+" 個有爭論的題目，其中 "+withDocs+" 個在 PubMed 找得到共識文件"+(D.new_since&&newN?"　・　自 "+D.new_since+" 以來新增 "+newN+" 篇共識文件":"");
+  var mode="all";
+  var modes=[["all","全部（"+D.topics.length+"）"],["has","有共識文件（"+withDocs+"）"],["none","查無共識文件（"+(D.topics.length-withDocs)+"）"]];
+  if(newN)modes.push(["new","有新文件（"+D.topics.filter(function(t){return t.docs.some(function(d){return d.n})}).length+"）"]);
+  modes.forEach(function(m){
+    var b=el("button",{class:"cs-chip",type:"button","aria-pressed":String(m[0]===mode),text:m[1]});
+    b.addEventListener("click",function(){mode=m[0];[].forEach.call($("cs-filters").children,function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");draw()});
+    $("cs-filters").appendChild(b);
+  });
+  function draw(){
+    var box=$("cs-list"); box.innerHTML="";
+    D.topics.filter(function(t){return mode==="all"||(mode==="has"&&t.docs.length)||(mode==="none"&&!t.docs.length)||(mode==="new"&&t.docs.some(function(d){return d.n}))}).forEach(function(t){
+      var docs=t.docs.length?el("ul",{class:"cs-docs"},t.docs.map(function(d){
+        var kids=[ext("https://pubmed.ncbi.nlm.nih.gov/"+d.p+"/",d.t),el("span",{class:"meta",text:"　"+d.j+" "+d.y})];
+        if(d.n){kids.unshift(" ");kids.unshift(el("span",{class:"tag a",text:"新"}));}
+        return el("li",{},kids)}))
+        :el("div",{class:"cs-none",text:"PubMed 查無共識文件。這類題目的處置多半依個別研究與專家經驗。"});
+      var q="("+t.q+") AND "+D.consensus_filter;
+      var links=[];
+      if(t.tw){links.push(ext(t.tw,"床邊處置：tox.tw →","cs-tw"));links.push("　・　");}
+      links.push(ext(pubmed(q),t.total>t.docs.length?"全部 "+t.total+" 篇共識文件":"在 PubMed 查看"));
+      box.appendChild(el("div",{class:"cs-card"},[
+        el("h3",{text:t.title}),
+        el("div",{class:"cs-row"},[el("div",{class:"k a",text:"爭論"}),el("div",{text:t.issue})]),
+        el("div",{class:"cs-row"},[el("div",{class:"k b",text:"共識"}),docs]),
+        el("div",{class:"cs-links"},links)
+      ]));
+    });
+  }
+  draw();
+}
+})();
+</script>
