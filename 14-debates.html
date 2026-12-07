@@ -87,6 +87,11 @@
 <div id="db-app" hidden>
 <p class="small" id="db-stamp"></p>
 
+<div id="db-changed" class="note ok" hidden>
+  <span class="t" id="db-changed-title"></span>
+  <ul id="db-changed-list" style="margin:.3rem 0 0"></ul>
+</div>
+
 <div class="db-filters" id="db-areas" role="group" aria-label="領域"></div>
 <div class="db-filters">
   <select id="db-kind" aria-label="建議類型">
@@ -158,6 +163,11 @@ function render(D){
   var area="";
   $("db-stamp").textContent="資料更新日："+D.generated+"　・　共 "+D.topics.length+" 個題目　・　來源：PubMed";
 
+  if(D.changed_since){
+    $("db-changed").hidden=false;
+    $("db-changed-title").textContent=D.changed&&D.changed.length?"自 "+D.changed_since+" 更新以來的變動（"+D.changed.length+" 個題目）":"自 "+D.changed_since+" 更新以來沒有變動";
+    (D.changed||[]).forEach(function(c){$("db-changed-list").appendChild(el("li",{},[el("strong",{text:c.title}),"："+c.what]))});
+  }
   function chip(id,label){
     var b=el("button",{class:"db-chip",type:"button","aria-pressed":String(id===area),text:label});
     b.addEventListener("click",function(){area=id;[].forEach.call($("db-areas").children,function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");draw()});
@@ -213,7 +223,7 @@ function render(D){
     <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
     <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
     <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
-    <p style="margin-top:.8rem">最後更新：2026-12-07</p>
+    <p style="margin-top:.8rem">最後更新：2026-12-08</p>
   </div>
 </footer>
 

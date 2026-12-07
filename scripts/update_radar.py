@@ -433,6 +433,30 @@ def analyse(papers: list[dict]) -> dict:
     }
 
 
+def mark_new(data: dict) -> None:
+    """和上一次的 radar.json 比對，標出這次才出現的論文（n=1）。
+    同一天重跑時沿用上一次的標記，避免「新增」被洗掉。"""
+    try:
+        prev = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    if prev.get("generated") == data["generated"]:
+        since = prev.get("new_since")
+        new = {p["p"] for p in prev.get("papers", []) if p.get("n")}
+        new |= {p["p"] for p in data["papers"]} - {p["p"] for p in prev.get("papers", [])}
+    else:
+        since = prev.get("generated")
+        new = {p["p"] for p in data["papers"]} - {p["p"] for p in prev.get("papers", [])}
+    if not since:
+        return
+    for p in data["papers"]:
+        if p["p"] in new:
+            p["n"] = 1
+    data["new_since"] = since
+    data["counts"]["new"] = sum(1 for p in data["papers"] if p.get("n"))
+    print(f"自 {since} 以來新增 {data['counts']['new']} 篇")
+
+
 def main() -> None:
     papers = fetch_all()
     extra_ids = europepmc_extra({p["p"] for p in papers})
@@ -443,6 +467,7 @@ def main() -> None:
     if len(papers) < 200:
         raise SystemExit(f"只取得 {len(papers)} 篇，疑似抓取不完整，保留舊資料不更新")
     data = analyse(papers)
+    mark_new(data)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     c = data["counts"]

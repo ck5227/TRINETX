@@ -49,6 +49,7 @@
 <div class="rd-filters">
   <label><input type="checkbox" id="f-tier"> 只看旗艦期刊</label>
   <label><input type="checkbox" id="f-em"> 只看毒物／急診相關</label>
+  <label id="f-new-wrap" hidden><input type="checkbox" id="f-new"> <span id="f-new-label">只看新增</span></label>
   <select id="f-exp" aria-label="暴露"><option value="">全部暴露</option></select>
   <select id="f-out" aria-label="結果"><option value="">全部結果</option></select>
   <select id="f-met" aria-label="方法"><option value="">全部方法</option></select>
@@ -129,7 +130,7 @@ function render(D){
   D.exposures.forEach(function(x){E[x.id]=x}); D.outcomes.forEach(function(x){O[x.id]=x}); D.methods.forEach(function(x){M[x.id]=x});
   var c=D.counts;
 
-  [[c.core,"核心期刊論文（近一年）"],[c.tier1,"其中旗艦期刊"],[c.recent_core,"近 "+D.recent_days+" 天新增"]]
+  [[c.core,"核心期刊論文（近一年）"],[c.tier1,"其中旗艦期刊"],[c.recent_core,"近 "+D.recent_days+" 天新增"]].concat(D.new_since?[[c["new"]||0,"自 "+D.new_since+" 更新以來新增"]]:[])
     .forEach(function(t){$("rd-tiles").appendChild(el("div",{class:"rd-tile"},[el("div",{class:"v",text:t[0].toLocaleString()}),el("div",{class:"l",text:t[1]})]))});
   $("rd-stamp").textContent="資料更新日："+D.generated+"　・　範圍：近 "+D.window_days+" 天，只計高分與經典期刊　・　來源：PubMed 標題摘要＋Europe PMC 全文方法段";
 
@@ -190,20 +191,22 @@ function render(D){
   function fill(sel,items,min){items.forEach(function(x){if((x.n===undefined||x.n>=min))sel.appendChild(el("option",{value:x.id,text:x.label+(x.n!==undefined?"（"+x.n+"）":"")}))})}
   fill($("f-exp"),D.exposures,1); fill($("f-out"),D.outcomes,1); fill($("f-met"),D.methods,0);
   var shown=30;
+  if(D.new_since&&D.counts["new"]){$("f-new-wrap").hidden=false;$("f-new-label").textContent="只看 "+D.new_since+" 以來新增（"+D.counts["new"]+"）";}
   function draw(){
-    var fe=$("f-exp").value, fo=$("f-out").value, fm=$("f-met").value, ft=$("f-tier").checked, fx=$("f-em").checked, q=$("f-q").value.trim().toLowerCase();
-    var hit=D.papers.filter(function(p){return (!ft||p.tier===1)&&(!fx||p.e.some(function(k){return E[k].em})||p.o.some(function(k){return O[k].em}))&&(!fe||p.e.indexOf(fe)>=0)&&(!fo||p.o.indexOf(fo)>=0)&&(!fm||p.m.indexOf(fm)>=0)&&(!q||(p.t+" "+p.j).toLowerCase().indexOf(q)>=0)});
+    var fe=$("f-exp").value, fo=$("f-out").value, fm=$("f-met").value, ft=$("f-tier").checked, fx=$("f-em").checked, fn=$("f-new").checked, q=$("f-q").value.trim().toLowerCase();
+    var hit=D.papers.filter(function(p){return (!ft||p.tier===1)&&(!fn||p.n)&&(!fx||p.e.some(function(k){return E[k].em})||p.o.some(function(k){return O[k].em}))&&(!fe||p.e.indexOf(fe)>=0)&&(!fo||p.o.indexOf(fo)>=0)&&(!fm||p.m.indexOf(fm)>=0)&&(!q||(p.t+" "+p.j).toLowerCase().indexOf(q)>=0)});
     $("rd-count").textContent="符合 "+hit.length+" 篇"+(hit.length>shown?"，顯示最新 "+shown+" 篇":"");
     var box=$("rd-list"); box.innerHTML="";
     hit.slice(0,shown).forEach(function(p){
       var tags=[el("span",{class:p.tier===1?"tag b":"tag",text:p.tier===1?"旗艦":"經典"})," "+p.j+"　"+p.d];
+      if(p.n){tags.unshift(" ");tags.unshift(el("span",{class:"tag a",text:"新"}));}
       p.m.forEach(function(m){tags.push(" ");tags.push(el("span",{class:"tag a",text:M[m].label}))});
       box.appendChild(el("div",{class:"rd-paper"},[ext("https://pubmed.ncbi.nlm.nih.gov/"+p.p+"/",p.t),el("div",{class:"meta"},tags)]));
     });
     if(!hit.length)box.appendChild(el("p",{class:"small",text:"沒有符合的論文。這個組合在核心期刊是空的。"}));
     $("rd-more").hidden=hit.length<=shown;
   }
-  ["f-exp","f-out","f-met","f-tier","f-em"].forEach(function(id){$(id).addEventListener("change",function(){shown=30;draw()})});
+  ["f-exp","f-out","f-met","f-tier","f-em","f-new"].forEach(function(id){$(id).addEventListener("change",function(){shown=30;draw()})});
   $("f-q").addEventListener("input",function(){shown=30;draw()});
   $("f-reset").addEventListener("click",function(){["f-exp","f-out","f-met","f-q"].forEach(function(id){$(id).value=""});$("f-tier").checked=false;$("f-em").checked=false;shown=30;draw()});
   $("rd-more").addEventListener("click",function(){shown+=50;draw()});

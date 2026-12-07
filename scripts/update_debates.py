@@ -335,6 +335,62 @@ def toxtw(title: str) -> str:
     return ""
 
 
+def verify_toxtw() -> set[str]:
+    """每次更新時實際連到 tox.tw，確認對照表裡的專頁與首頁錨點都還在。
+    回傳失效的網址；失效的連結不會顯示在頁面上（改標示尚未收錄）。連不上 tox.tw 時不做任何判斷。"""
+    try:
+        with urllib.request.urlopen("https://tox.tw/", timeout=30) as r:
+            home = r.read().decode("utf-8", "replace")
+        with urllib.request.urlopen("https://tox.tw/sitemap.xml", timeout=30) as r:
+            sitemap = r.read().decode("utf-8", "replace")
+    except Exception as exc:
+        print(f"  無法連到 tox.tw（{exc}），本次略過連結驗證", file=sys.stderr)
+        return set()
+    bad = set()
+    for path in set(TOXTW.values()):
+        ok = (f'id="{path[1:]}"' in home) if path.startswith("#") else (f"https://tox.tw/{path}<" in sitemap)
+        if not ok:
+            bad.add("https://tox.tw/" + path)
+            print(f"  tox.tw 連結失效：{path}", file=sys.stderr)
+    return bad
+
+
+def changes(prev: dict, out: list[dict], today: str) -> tuple[str, list[dict]]:
+    """和上一次的資料比對，列出值得注意的變動。同一天重跑時沿用上一次的比較基準。"""
+    if not prev:
+        return "", []
+    if prev.get("generated") == today:
+        return prev.get("changed_since", ""), prev.get("changed", [])
+    old = {t["title"]: t for t in prev.get("topics", [])}
+    ch = []
+    for t in out:
+        o = old.get(t["title"])
+        if not o:
+            ch.append({"title": t["title"], "area": t["area"], "what": "新增的題目"})
+            continue
+        notes = []
+        d_sr = t["m"]["sr5"] - o["m"]["sr5"]
+        d_tx = t["m"]["trinetx"] - o["m"]["trinetx"]
+        d_rct = t["m"]["rct"] - o["m"]["rct"]
+        if d_sr > 0:
+            notes.append(f"多了 {d_sr} 篇系統性回顧")
+        if d_tx > 0:
+            notes.append(f"多了 {d_tx} 篇 TriNetX 論文")
+        if d_rct > 0:
+            notes.append(f"多了 {d_rct} 篇隨機試驗")
+        was, now = {g["k"] for g in o["tags"]}, {g["k"] for g in t["tags"]}
+        if was != now:
+            gained = [g["t"] for g in t["tags"] if g["k"] in now - was]
+            lost = [g["t"] for g in o["tags"] if g["k"] in was - now]
+            if gained:
+                notes.append("建議變為：" + "、".join(gained))
+            elif lost:
+                notes.append("不再是：" + "、".join(lost))
+        if notes:
+            ch.append({"title": t["title"], "area": t["area"], "what": "；".join(notes)})
+    return prev.get("generated", ""), ch
+
+
 def count(term: str, years: float | None = None) -> int:
     params = {"db": "pubmed", "term": term, "retmax": 0, "retmode": "json",
               "tool": "trinetx-radar", "email": "noreply@example.com"}
@@ -395,6 +451,11 @@ def advise(m: dict, tx: str) -> tuple[list[dict], str]:
 
 
 def main() -> None:
+    try:
+        prev = json.loads(OUT.read_text(encoding="utf-8"))
+    except Exception:
+        prev = {}
+    dead = verify_toxtw()
     out = []
     for i, t in enumerate(TOPICS, 1):
         q = "(" + t["q"] + ")"
@@ -407,11 +468,15 @@ def main() -> None:
             "trinetx": count(f"{q} AND TriNetX[tiab]"),
         }
         tags, why = advise(m, t["tx"])
-        out.append({**t, "m": m, "tags": tags, "why": why, "tw": toxtw(t["title"])})
+        out.append({**t, "m": m, "tags": tags, "why": why, "tw": "" if toxtw(t["title"]) in dead else toxtw(t["title"])})
         print(f"[{i}/{len(TOPICS)}] {t['title'][:28]}  {m}")
-    data = {"generated": dt.date.today().isoformat(),
+    today = dt.date.today().isoformat()
+    since, changed = changes(prev, out, today)
+    data = {"generated": today,
             "areas": [{"id": a, "label": l} for a, l in AREAS],
-            "review_filter": REVIEW, "topics": out}
+            "review_filter": REVIEW, "topics": out,
+            "changed_since": since, "changed": changed}
+    print(f"自 {since or '（無前次資料）'} 以來有變動的題目：{len(changed)} 個")
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"完成：{len(out)} 個題目 → {OUT}")
