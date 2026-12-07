@@ -299,7 +299,8 @@ TOPICS = [
 ]
 
 
-# 對應到 https://tox.tw/ 的臨床整理頁（標題關鍵字 → 路徑）。沒有對應者，頁面會標示「tox.tw 尚未收錄」。
+# 對應到 https://tox.tw/ 的臨床整理（標題關鍵字 → 專頁路徑，或首頁卡片／段落的 #錨點）。
+# 比對時專頁與首頁卡片都要看；沒有對應者，頁面會標示「tox.tw 尚未收錄」。
 TOXTW = {
     "Acetaminophen 中毒": "acetaminophen/",
     "有機磷中毒": "organophosphate/",
@@ -312,6 +313,16 @@ TOXTW = {
     "三環抗憂鬱劑中毒": "tca/",
     "Valproic acid 中毒": "valproic-acid/",
     "Bupropion 中毒": "bupropion/",
+    "活性碳": "#decontamination",
+    "一氧化碳中毒": "#card-co",
+    "體外循環（ECMO）": "#ecmo-role",
+    "巴拉刈中毒": "#card-paraquat",
+    "蛇咬傷": "#card-snakebite",
+    "固殺草": "#card-glufosinate",
+    "Fentanyl 時代": "#card-opioid",
+    "酒精戒斷": "#card-alcohol-withdrawal",
+    "Metformin 相關乳酸中毒": "#card-metformin",
+    "大麻劇吐症候群": "#card-chs",
     "Lithium 中毒": "lithium/",
     "Lithium：與 NSAID": "lithium/",
 }
