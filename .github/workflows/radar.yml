@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - scripts/update_radar.py
+      - scripts/update_debates.py
       - .github/workflows/radar.yml
 
 permissions:
@@ -27,14 +28,17 @@ jobs:
           python-version: "3.12"
       - name: 從 PubMed 抓取並分類
         run: python scripts/update_radar.py
+      - name: 爭議題目：PubMed 計數
+        continue-on-error: true
+        run: python scripts/update_debates.py
       - name: 有變動才提交
         run: |
-          if git diff --quiet -- data/radar.json; then
+          git add data/radar.json data/debates.json
+          if git diff --cached --quiet; then
             echo "資料無變動"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/radar.json
             git commit -m "研究雷達：自動更新 $(date -u +%F)"
             git push
           fi

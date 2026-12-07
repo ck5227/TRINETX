@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>爭議題目：寫回顧還是做 TriNetX — TriNetX 研究操作指南</title>
+<meta name="description" content="急重症、毒藥物、GLP-1、lithium 與失智症常有爭議的臨床題目，每週自動統計原著、隨機試驗、系統性回顧與 TriNetX 論文數，提示適合寫系統性回顧、scoping review 或做 TriNetX 研究。">
+<meta property="og:title" content="爭議題目：寫回顧還是做 TriNetX — TriNetX 研究操作指南">
+<meta property="og:description" content="急重症、毒藥物、GLP-1、lithium 與失智症常有爭議的臨床題目，每週自動統計原著、隨機試驗、系統性回顧與 TriNetX 論文數，提示適合寫系統性回顧、scoping review 或做 TriNetX 研究。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>每週自動更新</h4>
+    <a href="13-radar.html">最新期刊研究</a>
+    <a href="14-debates.html" class="active">爭議題目：回顧或 TriNetX</a>
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+  </nav>
+  <main>
+<style>
+.db-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0;align-items:center}
+.db-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:.3rem .85rem;font:inherit;font-size:.9rem;cursor:pointer}
+.db-chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.db-filters select{font:inherit;font-size:.9rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
+.db-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.15rem;margin:.8rem 0}
+.db-card h3{margin:0 0 .35rem;font-size:1.05rem;line-height:1.5}
+.db-card .issue{margin:0 0 .6rem;color:var(--ink-2);font-size:.93rem}
+.db-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:.4rem;margin:.6rem 0}
+.db-num{background:var(--surface-2);border-radius:7px;padding:.4rem .55rem}
+.db-num .v{font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums;line-height:1.3}
+.db-num .l{font-size:.72rem;color:var(--ink-2);line-height:1.35}
+.db-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0 .3rem}
+.db-tag{font-size:.8rem;font-weight:600;border-radius:6px;padding:.15rem .55rem;border:1px solid var(--line);color:var(--ink-2);background:var(--surface-2)}
+.db-tag.sr,.db-tag.scoping{background:var(--brand-soft);border-color:transparent;color:var(--brand-2)}
+.db-tag.tx{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.db-tag.tx2{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.db-why{font-size:.87rem;color:var(--ink-2);margin:.2rem 0 .5rem}
+.db-links{font-size:.85rem;line-height:1.9}
+.db-area{font-size:.72rem;letter-spacing:.08em;color:var(--brand);font-weight:700}
+</style>
+
+<p class="eyebrow">研究雷達 ・ 每週自動更新</p>
+<h1>爭議題目：寫回顧，還是做 TriNetX？</h1>
+<p class="lede">
+有爭議的題目才值得寫。這一頁列出急重症、毒藥物、GLP-1、lithium 與失智症裡<strong>長期沒有定論</strong>的臨床問題，
+每週自動到 PubMed 數一次：原著有多少、隨機試驗有多少、最近有沒有人寫過系統性回顧、TriNetX 有沒有人做過。
+再用這幾個數字提示你：這個題目現在適合<strong>寫系統性回顧</strong>、<strong>寫 scoping review</strong>，還是<strong>做 TriNetX 研究</strong>。
+</p>
+
+<div class="note">
+  <span class="t">為什麼毒物題目常常該寫回顧</span>
+  中毒個案少、劑量與血中濃度又不在 TriNetX 的編碼裡，很多處置問題用資料庫根本回答不了。
+  這類題目的原著往往只有幾十篇病例系列——正是 scoping review 最有價值的地方：把零散證據整理成全貌，並指出缺什麼研究。
+  反過來，「中毒之後的長期結果」或「某類藥物使用者的中毒風險」這種題目，TriNetX 就很適合。
+</div>
+
+<div id="db-status" class="note"><span class="t">載入中</span>正在讀取資料…</div>
+
+<div id="db-app" hidden>
+<p class="small" id="db-stamp"></p>
+
+<div class="db-filters" id="db-areas" role="group" aria-label="領域"></div>
+<div class="db-filters">
+  <select id="db-kind" aria-label="建議類型">
+    <option value="">全部建議</option>
+    <option value="sr">適合系統性回顧</option>
+    <option value="scoping">適合 scoping review</option>
+    <option value="tx">TriNetX 可做，幾乎沒人做</option>
+    <option value="tx2">TriNetX 可做，需區隔或有限制</option>
+  </select>
+  <select id="db-sort" aria-label="排序">
+    <option value="default">依領域排列</option>
+    <option value="primary2">近兩年新原著最多</option>
+    <option value="sr2">近兩年回顧最少</option>
+    <option value="trinetx">TriNetX 論文最少</option>
+  </select>
+</div>
+<p class="small" id="db-count"></p>
+<div id="db-list"></div>
+
+<h2 id="how">數字怎麼算、建議怎麼來</h2>
+<div class="tw"><table>
+<thead><tr><th>數字</th><th>定義</th></tr></thead>
+<tbody>
+<tr><td>原著（10 年）</td><td>PubMed 近十年符合該題目關鍵字、排除回顧／評論／信函的論文數</td></tr>
+<tr><td>原著（近 2 年）</td><td>同上，限近兩年。代表這個題目還有沒有新資料進來</td></tr>
+<tr><td>隨機試驗</td><td>近十年標記為 randomized controlled trial 的論文數</td></tr>
+<tr><td>回顧（5 年／2 年）</td><td>系統性回顧、統合分析或 scoping review</td></tr>
+<tr><td>TriNetX</td><td>標題或摘要提到 TriNetX 的論文數（不限年份）</td></tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead><tr><th>建議</th><th>判斷規則</th></tr></thead>
+<tbody>
+<tr><td>適合 scoping review</td><td>十年內原著少於 60 篇：證據零散，不足以做統合分析</td></tr>
+<tr><td>適合系統性回顧</td><td>近兩年有新原著，但沒有（或極少）新的系統性回顧</td></tr>
+<tr><td>回顧已多</td><td>近兩年已有 6 篇以上系統性回顧</td></tr>
+<tr><td>TriNetX 可做</td><td>暴露與結果都有標準編碼（人工判定），再依現有 TriNetX 論文數分成「幾乎沒人做」與「需與前作區隔」</td></tr>
+</tbody></table></div>
+<div class="note warn">
+  <span class="t">這些只是線索</span>
+  題目清單與「TriNetX 可不可做」是人工整理的；數字來自關鍵字搜尋，會多算也會漏算。
+  規則很粗，目的是幫你在五分鐘內篩出值得深入查的題目。
+  動筆前請點卡片上的連結自己看一遍現有回顧，並到 PROSPERO 查有沒有人已經註冊同題目。
+  爭議點的一句話摘要是為了指路，不是臨床建議。
+</div>
+<p class="small">
+要增刪題目：編輯 <code>scripts/update_debates.py</code> 裡的 <code>TOPICS</code>，推上 GitHub 後會自動重算。
+毒藥物題目的臨床處置整理見 <a href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 tox.tw</a>。
+</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in attrs||{}){if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e;}
+function pubmed(q){return "https://pubmed.ncbi.nlm.nih.gov/?term="+encodeURIComponent(q)+"&sort=date";}
+function ext(href,text){return el("a",{href:href,target:"_blank",rel:"noopener",text:text});}
+
+fetch("data/debates.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(function(e){
+  var s=$("db-status"); s.className="note danger"; s.innerHTML="";
+  s.appendChild(el("span",{class:"t",text:"讀不到資料"}));
+  s.appendChild(document.createTextNode("data/debates.json 尚未產生或載入失敗（"+e.message+"）。"));
+});
+
+function render(D){
+  $("db-status").hidden=true; $("db-app").hidden=false;
+  var A={}; D.areas.forEach(function(a){A[a.id]=a.label});
+  D.topics.forEach(function(t,i){t.i=i});
+  var area="";
+  $("db-stamp").textContent="資料更新日："+D.generated+"　・　共 "+D.topics.length+" 個題目　・　來源：PubMed";
+
+  function chip(id,label){
+    var b=el("button",{class:"db-chip",type:"button","aria-pressed":String(id===area),text:label});
+    b.addEventListener("click",function(){area=id;[].forEach.call($("db-areas").children,function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");draw()});
+    return b;
+  }
+  $("db-areas").appendChild(chip("","全部（"+D.topics.length+"）"));
+  D.areas.forEach(function(a){var n=D.topics.filter(function(t){return t.area===a.id}).length;$("db-areas").appendChild(chip(a.id,a.label+"（"+n+"）"))});
+
+  function has(t,k){return t.tags.some(function(g){return g.k===k})}
+  function draw(){
+    var kind=$("db-kind").value, sort=$("db-sort").value;
+    var hit=D.topics.filter(function(t){return (!area||t.area===area)&&(!kind||has(t,kind))});
+    if(sort==="primary2")hit.sort(function(a,b){return b.m.primary2-a.m.primary2});
+    else if(sort==="sr2")hit.sort(function(a,b){return a.m.sr2-b.m.sr2||b.m.primary2-a.m.primary2});
+    else if(sort==="trinetx")hit.sort(function(a,b){return a.m.trinetx-b.m.trinetx||b.m.primary2-a.m.primary2});
+    else hit.sort(function(a,b){return a.i-b.i});
+    $("db-count").textContent="顯示 "+hit.length+" 個題目";
+    var box=$("db-list"); box.innerHTML="";
+    hit.forEach(function(t){
+      var q="("+t.q+")", m=t.m;
+      var nums=[[m.primary10,"原著（10 年）"],[m.primary2,"原著（近 2 年）"],[m.rct,"隨機試驗"],[m.sr5,"回顧（5 年）"],[m.sr2,"回顧（近 2 年）"],[m.trinetx,"TriNetX"]];
+      var links=[ext(pubmed(q),"全部文獻"),"　・　",ext(pubmed(q+" AND "+D.review_filter),"現有回顧"),"　・　",ext(pubmed(q+" AND TriNetX[tiab]"),"TriNetX 論文"),"　・　",
+        ext("https://www.crd.york.ac.uk/PROSPERO/search","查 PROSPERO 註冊")];
+      if(t.area==="tox"||t.tw){links.push(el("br"));
+        links.push(t.tw?ext(t.tw,"臨床處置整理：tox.tw →"):el("span",{class:"small",text:"tox.tw 尚未收錄這個主題"}));}
+      var card=el("div",{class:"db-card"},[
+        el("div",{class:"db-area",text:A[t.area]}),
+        el("h3",{text:t.title}),
+        el("p",{class:"issue",text:"爭議點："+t.issue}),
+        el("div",{class:"db-nums"},nums.map(function(n){return el("div",{class:"db-num"},[el("div",{class:"v",text:n[0].toLocaleString()}),el("div",{class:"l",text:n[1]})])})),
+        el("div",{class:"db-tags"},t.tags.map(function(g){return el("span",{class:"db-tag "+g.k,text:g.t})})),
+        el("p",{class:"db-why",text:t.why+(t.txnote?"　TriNetX："+t.txnote+"。":"")}),
+        el("div",{class:"db-links"},links)
+      ]);
+      box.appendChild(card);
+    });
+    if(!hit.length)box.appendChild(el("p",{class:"small",text:"沒有符合條件的題目。"}));
+  }
+  $("db-kind").addEventListener("change",draw); $("db-sort").addEventListener("change",draw);
+  draw();
+}
+})();
+</script>
+    <nav class="pagenav">
+    <a class="prev" href="13-radar.html"><div class="d">上一章</div><div class="t">← 最新期刊研究</div></a>
+    <a class="next" href="index.html"><div class="d">下一章</div><div class="t">總覽與學習路徑 →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <p><strong>TriNetX 研究操作指南</strong> — 供臨床研究人員自學使用的非官方整理。</p>
+    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+    <p style="margin-top:.8rem">最後更新：2026-12-07</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

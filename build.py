@@ -24,6 +24,7 @@ SITE_TAGLINE = "REAL-WORLD DATA / 臨床研究"
 NAV = [
     ("每週自動更新", [
         ("13-radar.html", "", "最新期刊研究"),
+        ("14-debates.html", "", "爭議題目：回顧或 TriNetX"),
     ]),
     ("入門", [
         ("index.html", "", "總覽與學習路徑"),
