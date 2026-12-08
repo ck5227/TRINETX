@@ -10,6 +10,7 @@ on:
       - scripts/update_radar.py
       - scripts/update_debates.py
       - scripts/update_consensus.py
+      - scripts/update_emerging.py
       - .github/workflows/radar.yml
 
 permissions:
@@ -35,9 +36,12 @@ jobs:
       - name: 毒物處置共識文件：PubMed 搜尋
         continue-on-error: true
         run: python scripts/update_consensus.py
+      - name: 新出現的爭議：自動找題目
+        continue-on-error: true
+        run: python scripts/update_emerging.py
       - name: 有變動才提交
         run: |
-          git add data/radar.json data/debates.json data/consensus.json
+          git add data/radar.json data/debates.json data/consensus.json data/emerging.json
           if git diff --cached --quiet; then
             echo "資料無變動"
           else

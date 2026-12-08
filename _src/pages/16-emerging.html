@@ -1,0 +1,127 @@
+<!--meta title=新出現的爭議：還沒人用 TriNetX 做的題目|desc=每週自動搜尋急重症、毒藥物、GLP-1 與 lithium 領域近期出現爭議、結果不一致或安全訊號的論文，拆成「暴露 × 結果」，並查有沒有人用 TriNetX 做過。-->
+<style>
+.em-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0;align-items:center}
+.em-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:.3rem .85rem;font:inherit;font-size:.9rem;cursor:pointer}
+.em-chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.em-filters label{font-size:.9rem;color:var(--ink-2);display:inline-flex;gap:.35rem;align-items:center}
+.em-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.15rem;margin:.8rem 0}
+.em-card h3{margin:.1rem 0 .45rem;font-size:1.05rem;line-height:1.5}
+.em-card h3 .x{color:var(--ink-2);font-weight:400;margin:0 .35rem}
+.em-area{font-size:.72rem;letter-spacing:.08em;color:var(--brand);font-weight:700}
+.em-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .55rem}
+.em-tag{font-size:.8rem;font-weight:600;border-radius:6px;padding:.15rem .55rem;border:1px solid var(--line);color:var(--ink-2);background:var(--surface-2)}
+.em-tag.zero{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.em-tag.few{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.em-tag.new{background:var(--brand);border-color:transparent;color:#fff}
+.em-docs{margin:.3rem 0 .5rem;padding-left:1.1rem;font-size:.9rem;line-height:1.6}
+.em-docs .j{color:var(--ink-2);font-size:.82rem}
+.em-links{font-size:.85rem;line-height:1.9}
+</style>
+
+<p class="eyebrow">研究雷達 ・ 每週自動更新</p>
+<h1>新出現的爭議：還沒人用 TriNetX 做的題目</h1>
+<p class="lede">
+這一頁沒有人工挑題目。程式每週到 PubMed 找急重症、毒藥物、GLP-1 與 lithium 領域裡，
+<strong>最近才冒出來</strong>的爭議、結果不一致或安全訊號，自動拆成「暴露 × 結果」，
+再查有沒有人用 TriNetX 做過。<strong>還沒人做、或只有一兩篇的</strong>，就列在這裡當題目線索。
+</p>
+
+<div class="note warn">
+  <span class="t">這是線索，不是結論</span>
+  題目由程式依 MeSH 標目自動拆解，會有不通順或根本不適合資料庫研究的組合（例如需要劑量、濃度、急救時間點的題目）。
+  「TriNetX 0 篇」只代表 PubMed 找不到<strong>標題或摘要</strong>提到 TriNetX 的論文；動手前請點卡片上的連結再查一次全文與 PROSPERO。
+  長期沒有定論、經人工整理的題目在<a href="14-debates.html">爭議題目</a>那一頁。
+</div>
+
+<div id="em-status" class="note"><span class="t">載入中</span>正在讀取資料…</div>
+
+<div id="em-app" hidden>
+<p class="small" id="em-stamp"></p>
+<div class="em-filters" id="em-areas" role="group" aria-label="領域"></div>
+<div class="em-filters">
+  <label><input type="checkbox" id="em-zero"> 只看 TriNetX 0 篇</label>
+  <label><input type="checkbox" id="em-drug" checked> 只看暴露是藥物的（較可能編碼）</label>
+  <label><input type="checkbox" id="em-new"> 只看本週新增</label>
+</div>
+<p class="small" id="em-count"></p>
+<div id="em-list"></div>
+
+<h2 id="how">題目怎麼來的</h2>
+<ol>
+  <li><strong>找訊號論文</strong>：PubMed 近 <span id="em-months"></span>、白名單期刊（與<a href="13-radar.html#scope">最新期刊研究</a>同一份），
+    標題或摘要出現 controversial、conflicting results、remains unclear、safety signal、disproportionality 這類字眼，排除病例報告與動物實驗。</li>
+  <li><strong>拆成暴露 × 結果</strong>：用 MeSH 副標目判斷角色。標成 adverse effects／therapeutic use／poisoning 的當暴露；
+    標成 chemically induced／etiology／prevention &amp; control／mortality 的當結果。GLP-1 類藥物併成一個暴露，lithium 亦同。</li>
+  <li><strong>查 TriNetX</strong>：同一組暴露 × 結果，PubMed 標題或摘要提到 TriNetX 的論文數（不限年份）。超過 3 篇就不列。</li>
+  <li><strong>排序</strong>：訊號論文多的在前。只有一篇訊號論文、暴露又不是藥物的組合不列。</li>
+</ol>
+<p class="small">
+剛發表的論文要等幾週才有 MeSH 標目，所以最新的訊號會晚一點出現。
+搜尋條件與規則在 <code>scripts/update_emerging.py</code> 開頭，可自行調整。
+</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in attrs||{}){if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e;}
+function ext(href,text){return el("a",{href:href,target:"_blank",rel:"noopener",text:text});}
+function pubmed(q){return "https://pubmed.ncbi.nlm.nih.gov/?term="+encodeURIComponent(q)+"&sort=date";}
+function plain(s){var p=s.split(", ");return p.length===2?p[1]+" "+p[0]:s;}
+function ft(s){return s==="GLP-1 RA"?'("GLP-1" OR semaglutide OR tirzepatide OR liraglutide)':'"'+plain(s)+'"';}
+
+fetch("data/emerging.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(function(e){
+  var s=$("em-status"); s.className="note danger"; s.innerHTML="";
+  s.appendChild(el("span",{class:"t",text:"讀不到資料"}));
+  s.appendChild(document.createTextNode("data/emerging.json 尚未產生或載入失敗（"+e.message+"）。"));
+});
+
+function render(D){
+  $("em-status").hidden=true; $("em-app").hidden=false;
+  var A={}; D.areas.forEach(function(a){A[a.id]=a.label});
+  var area="";
+  var nNew=D.topics.filter(function(t){return t.n}).length;
+  $("em-stamp").textContent="資料更新日："+D.generated+"　・　共 "+D.topics.length+" 個候選題目"+(D.new_since?"　・　自 "+D.new_since+" 以來新增 "+nNew+" 個":"")+"　・　來源：PubMed";
+  $("em-months").textContent=D.areas.map(function(a){return a.label+" "+a.months+" 個月"}).join("、");
+  function chip(id,label){
+    var b=el("button",{class:"em-chip",type:"button","aria-pressed":String(id===area),text:label});
+    b.addEventListener("click",function(){area=id;[].forEach.call($("em-areas").children,function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");draw()});
+    return b;
+  }
+  $("em-areas").appendChild(chip("","全部（"+D.topics.length+"）"));
+  D.areas.forEach(function(a){var n=D.topics.filter(function(t){return t.area===a.id}).length;$("em-areas").appendChild(chip(a.id,a.label+"（"+n+"）"))});
+
+  function draw(){
+    var zero=$("em-zero").checked, drug=$("em-drug").checked, nw=$("em-new").checked;
+    var hit=D.topics.filter(function(t){return (!area||t.area===area)&&(!zero||t.tx===0)&&(!drug||t.drug)&&(!nw||t.n)});
+    $("em-count").textContent="顯示 "+hit.length+" 個題目";
+    var box=$("em-list"); box.innerHTML="";
+    hit.forEach(function(t){
+      var tags=[];
+      if(t.n)tags.push(el("span",{class:"em-tag new",text:"本週新增"}));
+      tags.push(el("span",{class:"em-tag "+(t.tx===0?"zero":"few"),text:t.tx===0?"TriNetX 0 篇":"TriNetX 已有 "+t.tx+" 篇"}));
+      tags.push(el("span",{class:"em-tag",text:"訊號論文 "+t.n_sig+" 篇"}));
+      if(!t.drug)tags.push(el("span",{class:"em-tag",text:"暴露非藥物，編碼需確認"}));
+      var docs=el("ul",{class:"em-docs"},t.docs.map(function(d){
+        return el("li",{},[ext("https://pubmed.ncbi.nlm.nih.gov/"+d.p+"/",d.t)," ",el("span",{class:"j",text:d.j+" "+d.y})]);
+      }));
+      var links=[ext(pubmed("TriNetX[tiab] AND "+t.q),"PubMed：TriNetX 論文"),"　・　",
+        ext("https://europepmc.org/search?query="+encodeURIComponent('"TriNetX" AND '+ft(t.x)+' AND "'+t.y+'"'),"Europe PMC：全文提到 TriNetX"),"　・　",
+        ext(pubmed(t.q),"這個題目的全部文獻"),"　・　",
+        ext("https://www.crd.york.ac.uk/PROSPERO/search","查 PROSPERO 註冊")];
+      box.appendChild(el("div",{class:"em-card"},[
+        el("div",{class:"em-area",text:A[t.area]}),
+        el("h3",{},[plain(t.x),el("span",{class:"x",text:"×"}),t.y]),
+        el("div",{class:"em-tags"},tags),
+        docs,
+        el("div",{class:"em-links"},links)
+      ]));
+    });
+    if(!hit.length)box.appendChild(el("p",{class:"small",text:"沒有符合條件的題目。"}));
+  }
+  ["em-zero","em-drug","em-new"].forEach(function(id){$(id).addEventListener("change",draw)});
+  draw();
+}
+})();
+</script>

@@ -26,6 +26,7 @@ NAV = [
         ("13-radar.html", "", "最新期刊研究"),
         ("14-debates.html", "", "爭議題目：回顧或 TriNetX"),
         ("15-consensus.html", "", "毒物處置：爭論與共識"),
+        ("16-emerging.html", "", "新出現的爭議：TriNetX 沒人做"),
     ]),
     ("入門", [
         ("index.html", "", "總覽與學習路徑"),
