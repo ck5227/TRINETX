@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import pathlib
 import datetime
+import hashlib
 
 ROOT = pathlib.Path(__file__).parent
 SRC = ROOT / "_src" / "pages"
@@ -74,7 +75,12 @@ TEMPLATE = """<!doctype html>
 <meta property="og:title" content="{title} — {site}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="article">
-<link rel="stylesheet" href="assets/style.css">
+<meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1015" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v={ver}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
 </head>
 <body>
@@ -82,9 +88,12 @@ TEMPLATE = """<!doctype html>
   <div class="topbar-in">
     <a class="brand" href="index.html">{mark}<span>{site}<small>{tagline}</small></span></a>
     <span class="spacer"></span>
+    <a class="toplink" href="13-radar.html"><span class="dot"></span>每週自動更新</a>
+    <a class="toplink" href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 ↗</a>
     <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
     <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
   </div>
+  <div class="progress" id="progress"></div>
 </header>
 
 <div class="layout">
@@ -99,14 +108,29 @@ TEMPLATE = """<!doctype html>
 
 <footer class="site">
   <div class="in">
-    <p><strong>{site}</strong> — 供臨床研究人員自學使用的非官方整理。</p>
-    <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
-    <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
-    <p style="margin-top:.8rem">最後更新：{date}</p>
+    <div>
+      <div class="fbrand">{mark}{site}</div>
+      <p>供臨床研究人員自學使用的非官方整理。</p>
+      <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+      <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+      <span class="stamp">最後更新 {date}</span>
+    </div>
+    <div>
+      <h5>每週自動更新</h5>
+      <ul>
+        <li><a href="13-radar.html">最新期刊研究</a></li>
+        <li><a href="14-debates.html">爭議題目：回顧或 TriNetX</a></li>
+        <li><a href="15-consensus.html">毒物處置：爭論與共識</a></li>
+        <li><a href="16-emerging.html">新出現的爭議</a></li>
+      </ul>
+      <h5 style="margin-top:1.2rem">相關網站</h5>
+      <ul><li><a href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 tox.tw ↗</a></li></ul>
+    </div>
   </div>
 </footer>
+<button class="totop" id="totop" aria-label="回到頁首">↑</button>
 
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v={ver}"></script>
 </body>
 </html>
 """
@@ -115,7 +139,8 @@ TEMPLATE = """<!doctype html>
 def build_nav(current: str) -> str:
     out = []
     for section, items in NAV:
-        out.append(f'    <h4>{section}</h4>')
+        live = '<span class="live" title="每週自動更新"></span>' if section == "每週自動更新" else ""
+        out.append(f'    <h4>{live}{section}</h4>')
         for fn, num, label in items:
             cls = ' class="active"' if fn == current else ""
             n = f'<span class="n">{num}</span>' if num else ""
@@ -144,6 +169,15 @@ def build_pagenav(current: str) -> str:
     return "    " + "\n    ".join(parts)
 
 
+HERO_RE = re.compile(r'<p class="eyebrow">.*?</p>\s*<h1>.*?</h1>\s*(?:<p class="lede">.*?</p>)?', re.S)
+
+
+def wrap_hero(body: str, num: str) -> str:
+    """把頁首的小標＋大標題＋引言包成 <header class="hero">；章節頁加上大章號浮水印。"""
+    attr = f' data-n="{num}"' if num else ""
+    return HERO_RE.sub(lambda m: f'<header class="hero"{attr}>\n{m.group(0)}\n</header>', body, count=1)
+
+
 META_RE = re.compile(r"^<!--meta\s+(.*?)-->\s*", re.S)
 
 
@@ -162,6 +196,9 @@ def main() -> None:
     date = datetime.date.today().isoformat()
     known = {f for f, _, _ in ORDER}
     built = 0
+    nums = {f: n for f, n, _ in ORDER}
+    # 樣式或程式改了，網址就跟著變，避免讀者看到快取的舊版
+    ver = hashlib.sha1(b"".join((ROOT / "assets" / x).read_bytes() for x in ("style.css", "site.js"))).hexdigest()[:8]
     for fn in sorted(known):
         src = SRC / fn
         if not src.exists():
@@ -175,9 +212,10 @@ def main() -> None:
             tagline=SITE_TAGLINE,
             mark=MARK,
             nav=build_nav(fn),
-            body=body.rstrip(),
+            body=wrap_hero(body.rstrip(), nums[fn]),
             pagenav=build_pagenav(fn),
             date=date,
+            ver=ver,
         )
         (ROOT / fn).write_text(html, encoding="utf-8")
         built += 1

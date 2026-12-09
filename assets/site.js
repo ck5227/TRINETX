@@ -34,6 +34,23 @@
     });
   }
 
+  // --- 閱讀進度條與回到頁首 ---
+  var bar = document.getElementById("progress");
+  var totop = document.getElementById("totop");
+  var ticking = false;
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? Math.min(100, h.scrollTop / max * 100) : 0) + "%";
+    if (totop) totop.classList.toggle("show", h.scrollTop > 600);
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  if (totop) totop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  onScroll();
+
   // --- 自動產生頁內目錄（給有 <div class="toc" data-auto> 的頁面）---
   var toc = document.querySelector(".toc[data-auto]");
   if (toc) {
