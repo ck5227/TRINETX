@@ -141,10 +141,39 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
 </div>
 <p class="small">
 讀法：鋰鹽組十年失智症風險比丙戊酸組低約 14%（HR 0.859），信賴區間上界 0.990 剛好不跨過 1，
-是一個<strong>統計上顯著但相當邊緣</strong>的結果。絕對差距約 0.9 個百分點。
-比例風險假設檢定 p = 0.288，未違反，HR 可以直接解讀。
+是一個<strong>統計上顯著但相當邊緣</strong>的結果。
+比例風險假設檢定 p = 0.288，未見明顯違反，HR 可以當作十年間的平均效應解讀。
+</p>
+<p class="small">
+換成臨床讀者聽得懂的數字：十年無失智機率 96.58% vs 95.67%，
+<strong>絕對風險差 = 0.91 個百分點</strong>，NNT = 1 ÷ 0.0091 ≈ <strong>110</strong>——
+大約每 110 位改用鋰鹽而非丙戊酸的病人追蹤十年，少一位失智症。
+相對風險降低 14% 聽起來不小，換算成絕對數字後就能看出實際影響量有多大。
 這樣的結果在寫作時務必誠實呈現其邊緣性，不要只寫「顯著降低失智風險」。
 </p>
+
+<div class="calc" id="calc-ard">
+  <div class="calc-t">小工具：從存活機率算絕對風險差與 NNT</div>
+  <div class="calc-row">
+    <label>暴露組存活機率（%）<input type="number" step="0.01" min="0" max="100" value="96.58" data-k="a"></label>
+    <label>對照組存活機率（%）<input type="number" step="0.01" min="0" max="100" value="95.67" data-k="b"></label>
+  </div>
+  <div class="calc-out" aria-live="polite"></div>
+  <p class="calc-note">直接填 TriNetX 結果頁的 Survival probability。NNT 為正代表暴露組較少發生事件（NNT to benefit），為負代表較多（NNT to harm）。</p>
+</div>
+<script>
+(function(){
+  var box=document.getElementById("calc-ard"), ins=box.querySelectorAll("input"), out=box.querySelector(".calc-out");
+  function run(){
+    var a=parseFloat(ins[0].value), b=parseFloat(ins[1].value);
+    if(isNaN(a)||isNaN(b)){out.textContent="請填入兩組的存活機率";return;}
+    var ard=a-b, nnt=ard===0?Infinity:100/ard;
+    out.innerHTML="絕對風險差 <b>"+ard.toFixed(2)+"</b> 個百分點　・　"+
+      (isFinite(nnt)?(nnt>0?"NNT（benefit）≈ <b>"+Math.round(nnt)+"</b>":"NNT（harm）≈ <b>"+Math.round(-nnt)+"</b>"):"兩組相同，沒有 NNT");
+  }
+  ins.forEach(function(i){i.addEventListener("input",run)}); run();
+})();
+</script>
 
 <div class="note warn">
   <span class="t">大樣本下 p 值幾乎沒有資訊量</span>

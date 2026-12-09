@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=9dfd05c8">
+<link rel="stylesheet" href="assets/style.css?v=babdeab4">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
 </head>
 <body>
@@ -303,6 +303,35 @@ E = RR + √(RR × (RR − 1))。用本章前面的主分析 HR 0.859（95% CI 0
 解讀：一個同時與暴露和結果關聯約 1.6 倍的未測量因子就足以解釋掉點估計，CI 界限更只需要約 1.1 倍——這個結果對未測量混淆相當敏感。
 HR 直接當 RR 用，前提是結果事件罕見（大約 15% 以下）；事件常見時要先換算，用 R 的 <code>EValue</code> 套件最省事。
 </p>
+<div class="calc" id="calc-evalue">
+  <div class="calc-t">小工具：E-value 計算器</div>
+  <div class="calc-row">
+    <label>HR<input type="number" step="0.001" min="0.001" value="0.859" data-k="hr"></label>
+    <label>95% CI 下界<input type="number" step="0.001" min="0.001" value="0.745" data-k="lo"></label>
+    <label>95% CI 上界<input type="number" step="0.001" min="0.001" value="0.990" data-k="hi"></label>
+  </div>
+  <label class="calc-chk"><input type="checkbox" data-k="common"> 結果事件常見（追蹤期間發生率 ≥ 15%）</label>
+  <div class="calc-out" aria-live="polite"></div>
+  <p class="calc-note">公式依 VanderWeele &amp; Ding（Ann Intern Med 2017）。事件常見時，先以 RR ≈ (1 − 0.5<sup>√HR</sup>) ÷ (1 − 0.5<sup>√(1/HR)</sup>) 換算。投稿前請用 R 的 <code>EValue</code> 套件或官方線上計算器再核對一次。</p>
+</div>
+<script>
+(function(){
+  var box=document.getElementById("calc-evalue"), out=box.querySelector(".calc-out");
+  function v(k){var e=box.querySelector('[data-k="'+k+'"]');return e.type==="checkbox"?e.checked:parseFloat(e.value);}
+  function rr(hr,common){return common?(1-Math.pow(0.5,Math.sqrt(hr)))/(1-Math.pow(0.5,Math.sqrt(1/hr))):hr;}
+  function ev(r){if(r<1)r=1/r;return r+Math.sqrt(r*(r-1));}
+  function run(){
+    var hr=v("hr"),lo=v("lo"),hi=v("hi"),c=v("common");
+    if(!(hr>0&&lo>0&&hi>0)||lo>hr||hi<hr){out.textContent="請確認 HR 介於 CI 下界與上界之間，且都大於 0";return;}
+    var p=ev(rr(hr,c)), bound;
+    if(lo<=1&&hi>=1)bound=1; else bound=ev(rr(hr<1?hi:lo,c));
+    out.innerHTML="點估計 E-value <b>"+p.toFixed(2)+"</b>　・　CI 界限 E-value <b>"+bound.toFixed(2)+"</b>"+
+      (bound===1?"　<span class=\"calc-warn\">（CI 跨過 1）</span>":"")+
+      (hr<0.5||hr>2?"<br><span class=\"calc-warn\">HR 離 1 很遠：E-value 大不代表穩健，先檢查設計（第 11 章陷阱 9）。</span>":"");
+  }
+  box.querySelectorAll("input").forEach(function(i){i.addEventListener("input",run);i.addEventListener("change",run)}); run();
+})();
+</script>
 
 <h2 id="plan">敏感度分析的規劃順序</h2>
 <p>不要等到審稿意見回來才做。建議在主分析跑完的當天就把清單列出來：</p>
@@ -357,6 +386,6 @@ HR 直接當 RR 用，前提是結果事件罕見（大約 15% 以下）；事�
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
 <div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=9dfd05c8"></script>
+<script src="assets/site.js?v=babdeab4"></script>
 </body>
 </html>
