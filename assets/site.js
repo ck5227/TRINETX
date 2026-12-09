@@ -45,6 +45,38 @@
     if (r.bottom > sr.bottom) sidebar.scrollTop += r.bottom - sr.bottom + 60;
   }
 
+  // --- 側邊選單：目前章節底下列出本頁小節，並標示正在閱讀的那一節 ---
+  var heads2 = document.querySelectorAll("main h2[id]");
+  if (act && heads2.length > 1) {
+    var sub = document.createElement("div");
+    sub.className = "subnav";
+    var subLinks = [];
+    Array.prototype.forEach.call(heads2, function (h) {
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent.replace(/#$/, "").trim();
+      sub.appendChild(a);
+      subLinks.push(a);
+    });
+    act.parentNode.insertBefore(sub, act.nextSibling);
+    var spyTick = false;
+    function spy() {
+      var cur = -1, line = 120;
+      Array.prototype.forEach.call(heads2, function (h, i) { if (h.getBoundingClientRect().top < line) cur = i; });
+      subLinks.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+      // 讓標示中的小節留在側邊選單的可視範圍內（只捲選單，不捲頁面）
+      var on = subLinks[cur];
+      if (on && window.innerWidth > 960) {
+        var r = on.getBoundingClientRect(), sr = sidebar.getBoundingClientRect();
+        if (r.bottom > sr.bottom - 20) sidebar.scrollTop += r.bottom - sr.bottom + 40;
+        else if (r.top < sr.top + 20) sidebar.scrollTop -= sr.top - r.top + 40;
+      }
+      spyTick = false;
+    }
+    window.addEventListener("scroll", function () { if (!spyTick) { spyTick = true; requestAnimationFrame(spy); } }, { passive: true });
+    spy();
+  }
+
   // --- 全站搜尋 ---
   var sInput = document.getElementById("searchInput");
   var sBox = document.getElementById("searchResults");

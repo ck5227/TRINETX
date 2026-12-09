@@ -400,3 +400,10 @@ ul.check.live li.done::after{content:"";position:absolute;inset-inline-start:.36
 .calc-warn{color:var(--accent);font-size:.88rem}
 .calc-note{font-size:.8rem;color:var(--ink-3);margin:.6rem 0 0}
 @media print{.calc{display:none}}
+
+/* ---------- 側邊選單：本頁小節 ---------- */
+.subnav{margin:.15rem 0 .5rem .95rem;padding-left:.7rem;border-left:1px solid var(--line)}
+.sidebar .subnav a{font-size:.83rem;padding:.2rem .6rem;color:var(--ink-3);border-radius:7px;line-height:1.45}
+.sidebar .subnav a:hover{color:var(--ink);background:var(--surface-2)}
+.sidebar .subnav a.on{color:var(--brand);font-weight:600}
+.sidebar .subnav a.on::before{content:"";position:absolute;left:calc(-.7rem - 1px);top:25%;bottom:25%;width:2px;border-radius:2px;background:var(--brand)}
