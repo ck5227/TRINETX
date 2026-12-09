@@ -77,6 +77,14 @@
     spy();
   }
 
+  // --- 寬圖在手機上改為可左右滑動，維持可讀的字級 ---
+  Array.prototype.forEach.call(document.querySelectorAll("main figure > svg"), function (svg) {
+    var wrap = document.createElement("div");
+    wrap.className = "figscroll";
+    svg.parentNode.insertBefore(wrap, svg);
+    wrap.appendChild(svg);
+  });
+
   // --- 全站搜尋 ---
   var sInput = document.getElementById("searchInput");
   var sBox = document.getElementById("searchResults");

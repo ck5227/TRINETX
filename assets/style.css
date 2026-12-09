@@ -407,3 +407,12 @@ ul.check.live li.done::after{content:"";position:absolute;inset-inline-start:.36
 .sidebar .subnav a:hover{color:var(--ink);background:var(--surface-2)}
 .sidebar .subnav a.on{color:var(--brand);font-weight:600}
 .sidebar .subnav a.on::before{content:"";position:absolute;left:calc(-.7rem - 1px);top:25%;bottom:25%;width:2px;border-radius:2px;background:var(--brand)}
+
+/* ---------- 手機版寬圖：左右滑動 ---------- */
+@media(max-width:700px){
+  figure{padding:.8rem}
+  .figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -.2rem;padding-bottom:.3rem}
+  .figscroll svg{min-width:640px}
+  .figscroll::before{content:"← 左右滑動看完整圖 →";display:block;position:sticky;left:0;
+    font-size:.72rem;color:var(--ink-3);text-align:center;margin-bottom:.4rem}
+}
