@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=d3603999">
+<link rel="stylesheet" href="assets/style.css?v=22c15966">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
 </head>
 <body>
@@ -21,9 +21,14 @@
   <div class="topbar-in">
     <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
     <span class="spacer"></span>
+    <div class="search" id="search">
+      <input type="search" id="searchInput" placeholder="搜尋全站…" aria-label="搜尋全站" autocomplete="off">
+      <kbd>/</kbd>
+      <div class="search-results" id="searchResults" role="listbox" hidden></div>
+    </div>
     <a class="toplink" href="13-radar.html"><span class="dot"></span>每週自動更新</a>
     <a class="toplink" href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 ↗</a>
-    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單" aria-expanded="false">☰ 目錄</button>
     <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
   </div>
   <div class="progress" id="progress"></div>
@@ -362,7 +367,8 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
   </div>
 </footer>
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
+<div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=d3603999"></script>
+<script src="assets/site.js?v=22c15966"></script>
 </body>
 </html>

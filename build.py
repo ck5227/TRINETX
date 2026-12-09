@@ -14,6 +14,8 @@ import re
 import pathlib
 import datetime
 import hashlib
+import html as htmllib
+import json
 
 ROOT = pathlib.Path(__file__).parent
 SRC = ROOT / "_src" / "pages"
@@ -88,9 +90,14 @@ TEMPLATE = """<!doctype html>
   <div class="topbar-in">
     <a class="brand" href="index.html">{mark}<span>{site}<small>{tagline}</small></span></a>
     <span class="spacer"></span>
+    <div class="search" id="search">
+      <input type="search" id="searchInput" placeholder="搜尋全站…" aria-label="搜尋全站" autocomplete="off">
+      <kbd>/</kbd>
+      <div class="search-results" id="searchResults" role="listbox" hidden></div>
+    </div>
     <a class="toplink" href="13-radar.html"><span class="dot"></span>每週自動更新</a>
     <a class="toplink" href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 ↗</a>
-    <button class="iconbtn" id="navToggle" aria-label="開關選單">☰ 目錄</button>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單" aria-expanded="false">☰ 目錄</button>
     <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
   </div>
   <div class="progress" id="progress"></div>
@@ -129,6 +136,7 @@ TEMPLATE = """<!doctype html>
   </div>
 </footer>
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
+<div class="scrim" id="scrim" hidden></div>
 
 <script src="assets/site.js?v={ver}"></script>
 </body>
@@ -178,6 +186,29 @@ def wrap_hero(body: str, num: str) -> str:
     return HERO_RE.sub(lambda m: f'<header class="hero"{attr}>\n{m.group(0)}\n</header>', body, count=1)
 
 
+TAG_RE = re.compile(r"<[^>]+>")
+DROP_RE = re.compile(r"<(script|style|svg).*?</>", re.S | re.I)
+SECTION_RE = re.compile(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', re.S)
+
+
+def plain(fragment: str) -> str:
+    text = TAG_RE.sub(" ", DROP_RE.sub(" ", fragment))
+    return re.sub(r"\s+", " ", htmllib.unescape(text)).strip()
+
+
+def search_entries(fn: str, title: str, body: str) -> list[dict]:
+    """每頁切成「頁首」與各個 h2 小節，供全站搜尋。"""
+    body = DROP_RE.sub(" ", body)
+    marks = list(SECTION_RE.finditer(body))
+    first = marks[0].start() if marks else len(body)
+    out = [{"u": fn, "p": title, "h": "", "t": plain(body[:first])[:600]}]
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
+        out.append({"u": f"{fn}#{m.group(1)}", "p": title, "h": plain(m.group(2)),
+                    "t": plain(body[m.end():end])[:1500]})
+    return out
+
+
 META_RE = re.compile(r"^<!--meta\s+(.*?)-->\s*", re.S)
 
 
@@ -199,6 +230,7 @@ def main() -> None:
     nums = {f: n for f, n, _ in ORDER}
     # 樣式或程式改了，網址就跟著變，避免讀者看到快取的舊版
     ver = hashlib.sha1(b"".join((ROOT / "assets" / x).read_bytes() for x in ("style.css", "site.js"))).hexdigest()[:8]
+    index = []
     for fn in sorted(known):
         src = SRC / fn
         if not src.exists():
@@ -218,9 +250,12 @@ def main() -> None:
             ver=ver,
         )
         (ROOT / fn).write_text(html, encoding="utf-8")
+        index += search_entries(fn, meta.get("title", fn), body)
         built += 1
         print(f"  產生：{fn}")
-    print(f"完成，共 {built} 頁。")
+    (ROOT / "assets" / "search.json").write_text(
+        json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"完成，共 {built} 頁；搜尋索引 {len(index)} 段。")
 
 
 if __name__ == "__main__":

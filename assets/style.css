@@ -329,3 +329,57 @@ footer.site .stamp{margin-top:1rem;display:inline-block;font-family:var(--mono);
   .brand small{display:none}
   .brand .mark{width:28px;height:28px}
 }
+
+/* ---------- 全站搜尋 ---------- */
+.search{position:relative;width:min(300px,34vw)}
+.search input{width:100%;padding:.4rem 2.2rem .4rem .95rem;border-radius:999px;font-size:.88rem;
+  background:var(--surface);-webkit-appearance:none;appearance:none}
+.search kbd{position:absolute;right:.6rem;top:50%;transform:translateY(-50%);font-family:var(--mono);
+  font-size:.7rem;color:var(--ink-3);border:1px solid var(--line);border-radius:5px;padding:0 .35rem;
+  background:var(--surface-2);pointer-events:none}
+.search input:focus+kbd{display:none}
+.search-results{position:absolute;top:calc(100% + .5rem);right:0;width:min(520px,92vw);max-height:70vh;overflow:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-md);
+  padding:.35rem;z-index:60}
+.search-results a{display:block;padding:.55rem .75rem;border-radius:9px;text-decoration:none;color:var(--ink)}
+.search-results a:hover,.search-results a.sel{background:var(--brand-soft)}
+.search-results .sp{font-size:.72rem;color:var(--ink-3);letter-spacing:.04em}
+.search-results .sh{font-weight:600;font-size:.93rem;line-height:1.45}
+.search-results .sx{font-size:.82rem;color:var(--ink-2);line-height:1.6;margin-top:.1rem}
+.search-results mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;border-radius:3px;padding:0 .1em}
+.search-results .empty{padding:.8rem;font-size:.88rem;color:var(--ink-3)}
+@media(max-width:960px){.search{width:auto;flex:1;min-width:0}.search kbd{display:none}
+  .topbar .spacer{display:none}}
+@media(max-width:560px){.brand>span{display:none}}
+
+/* ---------- 標題錨點 ---------- */
+main h2[id],main h3[id]{position:relative}
+.anchor{margin-inline-start:.45rem;font-family:var(--sans);font-size:.8em;font-weight:400;color:var(--ink-3);
+  text-decoration:none;opacity:0;transition:opacity .15s}
+main h2:hover .anchor,main h3:hover .anchor,.anchor:focus{opacity:1}
+.anchor.copied::after{content:"已複製連結";font-size:.7rem;margin-inline-start:.4rem;color:var(--ok)}
+
+/* ---------- 互動檢查清單 ---------- */
+ul.check.live li{cursor:pointer;border-radius:7px;padding-block:.15rem;transition:background .12s,color .12s}
+ul.check.live li:hover{background:var(--surface-2)}
+ul.check.live li.done{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line)}
+ul.check.live li.done::before{background:var(--brand);border-color:var(--brand)}
+ul.check.live li.done::after{content:"";position:absolute;inset-inline-start:.36rem;top:.6em;width:.3rem;height:.55rem;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.check-meta{display:flex;align-items:center;gap:.8rem;font-size:.82rem;color:var(--ink-3);margin:-.6rem 0 1.2rem}
+.check-meta .bar{flex:0 0 120px;height:5px;border-radius:5px;background:var(--surface-3);overflow:hidden}
+.check-meta .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--ok));transition:width .2s}
+.check-meta button{font:inherit;font-size:.78rem;background:none;border:1px solid var(--line);border-radius:999px;
+  padding:.05rem .6rem;color:var(--ink-2);cursor:pointer}
+.check-meta button:hover{border-color:var(--brand);color:var(--brand)}
+
+/* ---------- 行動版抽屜選單 ---------- */
+@media(max-width:960px){
+  .sidebar{display:block!important;position:fixed;top:0;bottom:0;left:0;z-index:70;width:min(300px,84vw);
+    max-height:none;margin:0;padding:1.2rem 1rem 2rem;background:var(--bg);border:0;border-right:1px solid var(--line);
+    box-shadow:var(--shadow-md);transform:translateX(-105%);transition:transform .22s ease;visibility:hidden}
+  .sidebar.open{transform:none;visibility:visible}
+  .scrim{position:fixed;inset:0;z-index:65;background:rgba(10,16,22,.38);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+}
+@media(min-width:961px){.scrim{display:none!important}}
+@media print{.search,.anchor,.check-meta{display:none}}
