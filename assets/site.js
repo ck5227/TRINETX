@@ -90,7 +90,8 @@
   }
   function loadIndex(cb) {
     if (sIndex) return cb();
-    fetch("assets/search.json").then(function (r) { return r.json(); })
+    var me = document.querySelector("script[src*=\"site.js\"]");
+    fetch(me ? new URL("search.json", me.src).href : "assets/search.json").then(function (r) { return r.json(); })
       .then(function (d) { sIndex = d; cb(); }).catch(function () { sIndex = []; cb(); });
   }
   if (sInput && sBox) {

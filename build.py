@@ -22,6 +22,7 @@ SRC = ROOT / "_src" / "pages"
 
 SITE_TITLE = "TriNetX 研究操作指南"
 SITE_TAGLINE = "REAL-WORLD DATA / 臨床研究"
+SITE_URL = "https://trinetx.tox.tw/"
 
 # 側邊選單結構：(章節標題, [(檔名, 編號, 顯示名稱), ...])
 NAV = [
@@ -77,6 +78,8 @@ TEMPLATE = """<!doctype html>
 <meta property="og:title" content="{title} — {site}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="article">
+<meta property="og:url" content="{url}">
+<link rel="canonical" href="{url}">
 <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1015" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -248,11 +251,35 @@ def main() -> None:
             pagenav=build_pagenav(fn),
             date=date,
             ver=ver,
+            url=SITE_URL + ("" if fn == "index.html" else fn),
         )
         (ROOT / fn).write_text(html, encoding="utf-8")
         index += search_entries(fn, meta.get("title", fn), body)
         built += 1
         print(f"  產生：{fn}")
+    # 網站地圖與 404 頁
+    urls = "".join(f"<url><loc>{SITE_URL}{'' if f == 'index.html' else f}</loc><lastmod>{date}</lastmod></url>"
+                   for f, _, _ in ORDER if (ROOT / f).exists())
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
+    nf_body = (
+        '<p class="eyebrow">404</p>\n<h1>找不到這一頁</h1>\n'
+        '<p class="lede">網址可能打錯了，或這一頁已經改名。可以用右上角的搜尋框找找看，或從左側目錄挑一章開始。</p>'
+    )
+    nf_tiles = (
+        '\n<div class="grid c2">\n'
+        '<a class="tile" href="index.html"><div class="k">START</div><h3>總覽與學習路徑</h3><p>從頭開始讀</p></a>\n'
+        '<a class="tile" href="13-radar.html"><div class="k">WEEKLY</div><h3>最新期刊研究</h3>'
+        '<p>每週自動更新的 TriNetX 高分論文</p></a>\n</div>'
+    )
+    notfound = TEMPLATE.format(
+        title="找不到這一頁", desc="", site=SITE_TITLE, tagline=SITE_TAGLINE, mark=MARK, nav=build_nav(""),
+        body=wrap_hero(nf_body, "") + nf_tiles, pagenav="", date=date, ver=ver, url=SITE_URL + "404.html")
+    # 404 頁可能出現在任何路徑下，相對連結一律改成從網站根目錄起算
+    notfound = re.sub(r'(href|src)="(?!https?:|/|#|data:)([^"]+)"', r'\1="/\2"', notfound)
+    (ROOT / "404.html").write_text(notfound, encoding="utf-8")
     (ROOT / "assets" / "search.json").write_text(
         json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"完成，共 {built} 頁；搜尋索引 {len(index)} 段。")
