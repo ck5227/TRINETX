@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=159bd88e">
+<link rel="stylesheet" href="assets/style.css?v=9dfd05c8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
 </head>
 <body>
@@ -218,7 +218,11 @@
   因為對照組的定義是「用生活型態介入而<strong>不用藥</strong>」，
   必須確保這群人整個相關期間都沒有接觸過 GLP-1，否則兩組的暴露定義就會互相污染。
   暴露組本身就是用藥者，不需要這一層。
-  <strong>這種不對稱是設計上的必要，不是疏漏</strong>，但一定要在論文的方法段落交代清楚。
+  這是原論文的作法，用意可以理解，但要知道它的代價：E 排除的是「index 之後才開始用 GLP-1」的人，
+  等於<strong>用未來才發生的事情決定誰能進對照組</strong>，可能引入選擇偏差。
+  較嚴謹的作法是兩組都只排除 index <strong>之前</strong>的對方暴露；
+  追蹤期間換藥的人，在 LUCID 或下載資料時可以在換藥當天設為設限（censoring at crossover），
+  只有 LIVE 做不到時則在 Limitation 說明。無論採哪一種，都要在方法段落交代清楚。
 </div>
 
 <h2 id="build">實際操作：對照組 B → E</h2>
@@ -373,6 +377,6 @@
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
 <div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=159bd88e"></script>
+<script src="assets/site.js?v=9dfd05c8"></script>
 </body>
 </html>

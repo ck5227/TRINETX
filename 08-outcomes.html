@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=159bd88e">
+<link rel="stylesheet" href="assets/style.css?v=9dfd05c8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
 </head>
 <body>
@@ -99,8 +99,10 @@ Outcome 設定畫面會自動帶入你在 baseline 階段設定的 index date �
   研究長潛伏期的結果（例如癌症、失智症）時，index date 之後很快發生的事件，
   往往是「本來就已經在發病、只是還沒被診斷」的<strong>反向因果</strong>。
   <br><br>
-  標準的處理方式是設一段 <strong>lag period</strong>：例如 index date 後 30 天內發生的事件不算，
-  從第 31 天才開始計算追蹤。這會是審稿人常要求的敏感度分析（見<a href="09-advanced.html">第 09 章</a>）。
+  標準的處理方式是設一段 <strong>lag period</strong>：index date 後一段時間內發生的事件不算。
+  急性結果可以短到 30 天（從第 31 天起算）；<strong>癌症、失智這類長潛伏期結果，
+  建議 6 個月與 12 個月各跑一次</strong>（outcome 時間窗起點設在第 181 天與第 366 天）。
+  這是審稿人常要求的敏感度分析（見<a href="09-advanced.html#sensitivity">第 09 章</a>）。
 </div>
 
 <h2 id="define">定義結果事件</h2>
@@ -161,7 +163,7 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
 <tr>
   <td><strong>Hazard Ratio（95% CI）</strong></td>
   <td>暴露組相對於對照組的風險倍率</td>
-  <td><strong>這才是主角。</strong>HR = 0.81 代表風險降低約 19%。
+  <td><strong>這才是主角。</strong>HR = 0.81 代表風險率（hazard）降低約 19%。
       重點看信賴區間：CI 有沒有跨過 1、以及區間有多寬。
       區間很寬代表估計不精確，即使不跨 1 也要保守解讀。</td>
 </tr>
@@ -169,7 +171,7 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
   <td><strong>Cox PH assumption p value</strong></td>
   <td>比例風險假設是否成立</td>
   <td>這是 Cox 模型的前提檢定（Schoenfeld 殘差）。
-      <strong>p 值不顯著（例如 p = 0.288）代表假設成立，HR 可以直接解讀。</strong>
+      <strong>p 值不顯著（例如 p = 0.288）代表沒有看到明顯違反，HR 可以當作整段追蹤期的平均效應來解讀。</strong>但不顯著不等於證明成立：樣本很大時檢定過於敏感，事件很少時又檢力不足，最好再看一眼 KM 曲線有沒有交叉。
       若顯著違反，代表 HR 隨時間變動，單一 HR 會誤導，需要改用分段分析或報告限制平均存活時間。</td>
 </tr>
 <tr>
@@ -198,7 +200,7 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
 <tr><td>Survival probability at 10 years</td><td>96.58%</td><td>95.67%</td></tr>
 <tr><td>Log-rank test p value</td><td colspan="2">0.035</td></tr>
 <tr><td>Hazard Ratio (95% CI)</td><td>0.859 (0.745 – 0.990)</td><td>Reference (1.00)</td></tr>
-<tr><td>Cox PH assumption (Schoenfeld) p value</td><td colspan="2">0.288　<span class="tag b">假設成立</span></td></tr>
+<tr><td>Cox PH assumption (Schoenfeld) p value</td><td colspan="2">0.288　<span class="tag b">未見明顯違反</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -282,6 +284,6 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
 <div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=159bd88e"></script>
+<script src="assets/site.js?v=9dfd05c8"></script>
 </body>
 </html>

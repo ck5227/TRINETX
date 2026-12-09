@@ -103,8 +103,9 @@
 
 <h3>2. Lag period（起算空窗期）</h3>
 <p>
-針對反向因果。設定 index date 後一段期間內發生的事件不計入，例如 30 天。
-研究長潛伏期結果（癌症、失智症）時幾乎是必備。
+針對反向因果。設定 index date 後一段期間內發生的事件不計入。
+研究長潛伏期結果（癌症、失智症）時幾乎是必備，<strong>建議 6 個月與 12 個月各跑一次</strong>；
+操作上就是把 outcome 時間窗的起點設在第 181 天與第 366 天。30 天只適合急性結果。
 </p>
 <div class="note">
   <span class="t">操作上要注意的一件事</span>
@@ -124,6 +125,10 @@
 最直接的檢查方式是<strong>把全因死亡也當成一個 outcome 跑一次</strong>。
 若兩組的死亡率有顯著差異，就必須在討論裡處理競爭風險的影響。
 </p>
+<p class="small">
+正式的競爭風險模型（Fine–Gray subdistribution hazard）在 LIVE 網頁介面做不到，需要 LUCID 或下載資料
+（見<a href="02-network.html#access">三層存取環境</a>）。只有 LIVE 時，全因死亡這一步就是你的替代方案。
+</p>
 <div class="tw">
 <table>
 <thead><tr><th style="width:44%">Characteristic</th><th style="width:28%">Lithium</th><th>Valproate</th></tr></thead>
@@ -133,7 +138,7 @@
 <tr><td>Survival probability at 5 years</td><td>96.02%</td><td>95.13%</td></tr>
 <tr><td>Log-rank test p value</td><td colspan="2">&lt; 0.0001</td></tr>
 <tr><td>Hazard Ratio (95% CI)</td><td>0.788 (0.720 – 0.862)</td><td>Reference (1.00)</td></tr>
-<tr><td>Cox PH assumption p value</td><td colspan="2">0.0545　<span class="tag b">假設成立</span></td></tr>
+<tr><td>Cox PH assumption p value</td><td colspan="2">0.0545　<span class="tag b">未見明顯違反（接近邊界）</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -149,6 +154,12 @@
 而 IPTW 估計的是<strong>全體族群的平均效應（ATE）</strong>，而且不會丟掉配不上的人。
 兩種方法結果一致，是很有說服力的穩健性證據。
 </p>
+<div class="note warn">
+  <span class="t">IPTW 在 LIVE 網頁介面做不到</span>
+  需要 LUCID 或下載資料（見<a href="02-network.html#access">三層存取環境</a>）。
+  只有 LIVE 時，改用下一節的<strong>負對照結果</strong>，加上多個 lag period、全因死亡、重新配對與分層，
+  並在 Limitation 寫明沒有做 IPTW。
+</div>
 <div class="tw">
 <table>
 <thead><tr><th style="width:30%">方法</th><th style="width:22%">估計目標</th><th>樣本</th></tr></thead>
@@ -157,6 +168,28 @@
 <tr><td><strong>IPTW</strong>（逆機率加權）</td><td>ATE</td><td>保留全體，以權重調整；極端權重需檢查</td></tr>
 </tbody>
 </table>
+</div>
+
+<h2 id="nco">負對照與陽性對照結果</h2>
+<p>
+PSM 和 IPTW 用的是同一組已測量的共變項，控制的是同一批混淆。
+<strong>負對照結果（negative control outcome）</strong>直接檢驗你沒測到的偏差：
+挑一個理論上和暴露<strong>毫無關係</strong>的結果，用完全相同的世代與配對再跑一次。
+</p>
+<ul>
+  <li><strong>負對照也出現「保護效果」</strong>：代表兩組本質上就不一樣（通常是 healthy-user bias），主結果要大打折扣。</li>
+  <li><strong>負對照 HR 接近 1</strong>：主結果比較可信。這是審稿人最買單的一招，而且 LIVE 就做得到。</li>
+</ul>
+<p>
+<strong>陽性對照結果</strong>則反過來：挑一個已知<strong>一定會</strong>和暴露有關的結果，
+確認你的暴露定義真的抓到「有在用藥的人」。例如 GLP-1 受體促效劑必然增加腸胃道症狀；
+若你的資料也看到腸胃道症狀上升，就證明暴露分類沒有抓錯人。
+</p>
+<div class="note">
+  <span class="t">怎麼挑負對照</span>
+  原則是：與暴露沒有生物學關聯、但和主結果有類似的就醫與記錄管道。
+  常見選擇如上呼吸道感染、外傷、白內障手術等；要依研究族群判斷，並在方法段落寫出挑選理由。
+  負對照要在看到主結果<strong>之前</strong>就預先決定，不能事後挑一個「剛好沒差」的。
 </div>
 
 <h2 id="evalue">E-value：量化未測量混淆的脆弱度</h2>
@@ -187,8 +220,23 @@ E-value 愈大，結果愈穩健。它可以從 HR 直接計算，不需要平�
 <p class="small">
 判讀：Breast cancer 的 CI bound E-value = 1.00，代表信賴區間已經跨過無效值，
 只要極微弱的混淆就能解釋掉——這個結果不穩健。
-反之 Liver cancer 的 E-value 高達 17.49，要有一個關聯強度達 17 倍的未測量混淆因子才能推翻，
-在臨床上幾乎不可能存在，因此這個結果相當穩健。
+Liver cancer 的 E-value 高達 17.49，表示需要關聯強度約 17 倍的未測量混淆因子才能推翻。
+但要小心：E-value 這麼大，代表 HR 約只有 0.1——藥物幾乎不可能把風險降九成，
+這種效應量本身就該先懷疑設計（healthy-user bias、immortal time bias）。
+<strong>E-value 只量化未測量混淆，擋不住設計上的偏差</strong>；數字很大時，先檢查設計，再談穩健。
+</p>
+<h3>自己算一次</h3>
+<p>
+以保護效應（HR &lt; 1）為例，先取倒數 RR = 1／HR，再代入
+E = RR + √(RR × (RR − 1))。用本章前面的主分析 HR 0.859（95% CI 0.745–0.990）：
+</p>
+<ul>
+  <li>點估計：RR = 1／0.859 = 1.164，E = 1.164 + √(1.164 × 0.164) ≈ <strong>1.60</strong></li>
+  <li>CI 界限（取最靠近 1 的那一端 0.990）：RR = 1.010，E ≈ <strong>1.11</strong></li>
+</ul>
+<p class="small">
+解讀：一個同時與暴露和結果關聯約 1.6 倍的未測量因子就足以解釋掉點估計，CI 界限更只需要約 1.1 倍——這個結果對未測量混淆相當敏感。
+HR 直接當 RR 用，前提是結果事件罕見（大約 15% 以下）；事件常見時要先換算，用 R 的 <code>EValue</code> 套件最省事。
 </p>
 
 <h2 id="plan">敏感度分析的規劃順序</h2>
@@ -196,10 +244,11 @@ E-value 愈大，結果愈穩健。它可以從 HR 直接計算，不需要平�
 <ul class="check">
   <li>主分析：PSM + 主要追蹤期</li>
   <li>不同追蹤期（例如 1 年與 5 年都跑）</li>
-  <li>加 lag period（長潛伏期結果必做）</li>
+  <li>加 lag period（長潛伏期結果必做，6 個月與 12 個月各一次）</li>
   <li>完整個案分析（連續型共變項缺值率高時必做）</li>
   <li>全因死亡當 outcome（檢查競爭風險）</li>
-  <li>IPTW（檢查配對方法的影響）</li>
+  <li>負對照結果（預先決定；LIVE 就做得到）</li>
+  <li>IPTW（檢查配對方法的影響；需要 LUCID 或下載資料）</li>
   <li>分層：性別、族群、疾病嚴重度、個別藥物</li>
   <li>E-value（用主分析的 HR 計算，點估計與 CI 界限都算）</li>
   <li>每一項都下載結果並依日期命名存檔</li>

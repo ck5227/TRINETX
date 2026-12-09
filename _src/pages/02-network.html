@@ -56,6 +56,28 @@ Network 決定資料來源母體。同一組查詢條件，換一個 Network，�
     n = 500 萬時，<code>p &lt; 0.001</code> 幾乎沒有資訊量；要看的是效應量與信賴區間。</li>
 </ul>
 
+<h2 id="access">三層存取環境：先問有沒有 LUCID</h2>
+<p>
+同樣叫「用 TriNetX 做研究」，能做哪些分析取決於貴院合約開到哪一層。
+<strong>動手設計研究之前，先問清楚這一題</strong>——它決定了方法學的天花板，也決定能投什麼等級的期刊。
+</p>
+<div class="tw">
+<table>
+<thead><tr><th style="width:30%">層級</th><th>環境</th><th style="width:22%">IPTW／Fine–Gray</th></tr></thead>
+<tbody>
+<tr><td><strong>1. LIVE 網頁介面</strong></td><td>本站第 03–09 章教的點選式 Query 與 Analytics</td><td>做不到</td></tr>
+<tr><td><strong>2. LUCID</strong></td><td>平台內的分析環境，可在 TriNetX 裡跑 R／Python／SQL，資料不出站</td><td>可以</td></tr>
+<tr><td><strong>3. 資料下載（Dataworks 等）</strong></td><td>去識別化的病人層級資料下載到本機，需另有合約與 IRB</td><td>可以</td></tr>
+</tbody>
+</table>
+</div>
+<div class="note">
+  <span class="t">只有 LIVE 也能做出好研究</span>
+  JAMA Network Open、eClinicalMedicine 這一級期刊有相當多 TriNetX 論文是純平台分析。
+  做不到 IPTW 時，用<a href="09-advanced.html#nco">負對照結果</a>、多個 lag period、全因死亡、重新配對與分層補強，
+  並在 Limitation 誠實寫出沒有做 IPTW——<strong>不要假裝有做</strong>。
+</div>
+
 <h2 id="model">七大類資料與編碼系統</h2>
 <p>
 TriNetX 把各院電子病歷映射（map）到一個統一的資料模型。你在 Query Builder 裡能問的問題，

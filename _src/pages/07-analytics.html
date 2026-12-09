@@ -109,7 +109,7 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 <tr><td>新使用者設計（new-user design）</td><td>第一次領到研究藥物的日期</td></tr>
 <tr><td>主動比較組設計</td><td>兩組各自的第一次治療日（暴露組 ＝ 用藥日，對照組 ＝ 介入日）</td></tr>
 <tr><td>疾病後的預後研究</td><td>第一次符合疾病定義的診斷日</td></tr>
-<tr><td>暴露 vs 非暴露</td><td>非暴露組較難定義，通常要用配對或抽樣方式指派一個對應日期</td></tr>
+<tr><td>暴露 vs 非暴露</td><td>非暴露組較難定義，通常要用配對或抽樣方式指派一個對應日期。<strong>盡量避免</strong>：「有用藥 vs 沒用藥」會引入 healthy-user bias 與適應症干擾，審稿人幾乎一定會要求改成主動比較組</td></tr>
 </tbody>
 </table>
 </div>
@@ -134,6 +134,9 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 <p>
 決定共變項要往前看多久。慣例是 <strong>index date 前 1 年內的最新值</strong>，
 但可依研究調整——研究慢性病共病可能往前看更久，研究急性事件可能只看前 30 天。
+</p>
+<p class="small">
+只看 30 天會嚴重低估共病（很多慢性病一年只記錄一兩次）。若主分析採 30 天，務必另跑 1 年當敏感度分析。
 </p>
 
 <div class="note warn">
@@ -186,6 +189,14 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 注意第 10、11 項：把「既往自殺意念／企圖」放進共變項，是因為它同時預測了治療選擇與結果事件。
 研究結果事件的既往病史，幾乎一定要當共變項。
 </p>
+<div class="note">
+  <span class="t">別漏掉「健康意識」的代理變項</span>
+  有在做癌症篩檢、定期回診的人，本來就比較健康，也比較可能被開新藥。
+  這些行為抓不到，PSM 就擋不住 healthy-user bias。高分論文常加入：
+  癌症篩檢史 <code>Z12</code>、個人／家族癌症史 <code>Z85</code>／<code>Z80</code>、
+  長期用藥 <code>Z79.8</code>、吸菸 <code>Z72.0</code>／<code>F17</code>、飲酒 <code>F10.9</code>、
+  社經與心理社會風險 <code>Z55–Z65</code>。
+</div>
 
 <h3 id="limit">關鍵限制：無法自行建立新變項</h3>
 <div class="note danger">

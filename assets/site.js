@@ -172,6 +172,21 @@
     save();
   });
 
+  // --- 網址帶 #小節 時，等字體與版面穩定後再定位一次（避免字體載入造成位移） ---
+  function goHash() {
+    if (!location.hash) return;
+    var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) el.scrollIntoView({ block: "start", behavior: "auto" });
+  }
+  if (location.hash) {
+    goHash();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(goHash, 30); });
+  }
+  // 平滑捲動只在頁面載入完成後才開啟，否則會干擾帶 # 網址的初始定位
+  window.addEventListener("load", function () {
+    setTimeout(function () { root.classList.add("smooth"); }, 300);
+  });
+
   // --- 閱讀進度條與回到頁首 ---
   var bar = document.getElementById("progress");
   var totop = document.getElementById("totop");
