@@ -52,6 +52,7 @@ NAV = [
         ("10-protocol.html", "10", "研究計畫與 Code List"),
         ("11-pitfalls.html", "11", "常見陷阱與檢查清單"),
         ("12-resources.html", "12", "資源與延伸閱讀"),
+        ("17-glossary.html", "附", "名詞速查"),
     ]),
 ]
 

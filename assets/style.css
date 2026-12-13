@@ -416,3 +416,21 @@ ul.check.live li.done::after{content:"";position:absolute;inset-inline-start:.36
   .figscroll::before{content:"← 左右滑動看完整圖 →";display:block;position:sticky;left:0;
     font-size:.72rem;color:var(--ink-3);text-align:center;margin-bottom:.4rem}
 }
+
+/* ---------- 名詞速查 ---------- */
+.gl-filter{display:flex;align-items:center;gap:.8rem;margin:1.2rem 0 .4rem;flex-wrap:wrap}
+.gl-filter input{flex:1;min-width:220px;font:inherit;padding:.6rem .9rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.gl-filter input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.gl-filter span{font-size:.85rem;color:var(--ink-3)}
+table.gl td:first-child strong{font-family:var(--serif)}
+@media print{.gl-filter{display:none}}
+@media(max-width:700px){
+  table.gl thead{display:none}
+  table.gl,table.gl tbody,table.gl tr,table.gl td{display:block;width:auto!important}
+  table.gl tr{padding:.75rem .9rem;border-bottom:1px solid var(--line)}
+  table.gl tr[hidden]{display:none}
+  table.gl td{border:0;padding:.1rem 0}
+  table.gl td:first-child{font-size:1.02rem;margin-bottom:.2rem}
+  table.gl td:last-child{font-size:.85rem;margin-top:.3rem}
+  table.gl td:last-child:not(:empty)::before{content:"詳見：";color:var(--ink-3)}
+}

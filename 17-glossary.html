@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名詞速查 — TriNetX 研究操作指南</title>
+<meta name="description" content="TriNetX 研究常用的設計、配對、統計與偏差名詞，一句話中文解釋，並連到本站詳細說明的章節。">
+<meta property="og:title" content="名詞速查 — TriNetX 研究操作指南">
+<meta property="og:description" content="TriNetX 研究常用的設計、配對、統計與偏差名詞，一句話中文解釋，並連到本站詳細說明的章節。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://trinetx.tox.tw/17-glossary.html">
+<link rel="canonical" href="https://trinetx.tox.tw/17-glossary.html">
+<meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1015" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=ef96c5fd">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <div class="search" id="search">
+      <input type="search" id="searchInput" placeholder="搜尋全站…" aria-label="搜尋全站" autocomplete="off">
+      <kbd>/</kbd>
+      <div class="search-results" id="searchResults" role="listbox" hidden></div>
+    </div>
+    <a class="toplink" href="13-radar.html"><span class="dot"></span>每週自動更新</a>
+    <a class="toplink" href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 ↗</a>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單" aria-expanded="false">☰ 目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4><span class="live" title="每週自動更新"></span>每週自動更新</h4>
+    <a href="13-radar.html">最新期刊研究</a>
+    <a href="14-debates.html">爭議題目：回顧或 TriNetX</a>
+    <a href="15-consensus.html">毒物處置：爭論與共識</a>
+    <a href="16-emerging.html">新出現的爭議：TriNetX 沒人做</a>
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+    <a href="17-glossary.html" class="active"><span class="n">附</span>名詞速查</a>
+  </nav>
+  <main>
+<header class="hero" data-n="附">
+<p class="eyebrow">附錄</p>
+<h1>名詞速查</h1>
+<p class="lede">
+看論文、填平台、回審稿意見時常碰到的英文名詞，每個用一兩句話講清楚，
+右欄連到本站詳細說明的地方。上方可以直接篩選。
+</p>
+</header>
+
+<div class="gl-filter"><input type="search" id="glFilter" placeholder="篩選名詞，例如 caliper、偏差、E-value…" aria-label="篩選名詞"><span id="glCount"></span></div>
+
+<h2 id="design">研究設計</h2>
+<div class="tw"><table class="gl">
+<thead><tr><th style="width:24%">名詞</th><th>意思</th><th style="width:16%">詳見</th></tr></thead>
+<tbody>
+<tr><td><strong>Target trial emulation</strong>（TTE）</td><td>先寫出「如果做隨機試驗會怎麼設計」（收案條件、治療策略、時間零點、追蹤、結果、比較方式），再用觀察性資料逐項模仿。高分期刊 TriNetX 論文的共同框架。</td><td><a href="10-protocol.html">第 10 章</a></td></tr>
+<tr><td><strong>Active comparator</strong></td><td>對照組是「接受另一種治療的人」，不是「沒用藥的人」。兩組都有同樣的就醫與處方情境，混淆小很多。</td><td><a href="07-analytics.html#covariates">第 7 章</a></td></tr>
+<tr><td><strong>New-user design</strong></td><td>只收「第一次開始用藥」的人，排除之前已在用的人（prevalent user）。避免只留下耐受得住、活得下來的人。</td><td><a href="07-analytics.html#index">第 7 章</a></td></tr>
+<tr><td><strong>Washout</strong></td><td>index 之前一段期間（常用 12 個月）不能有該藥的處方，用來確認是「新使用者」。對照藥也要同樣 washout。</td><td><a href="07-analytics.html#index">第 7 章</a></td></tr>
+<tr><td><strong>Index event／index date</strong></td><td>時間零點：開始追蹤的那一天。兩組的 index 必須是可比較的臨床決策點。</td><td><a href="07-analytics.html#index">第 7 章</a></td></tr>
+<tr><td><strong>Baseline window</strong></td><td>index 之前用來抓共變項的時間窗，慣例為 1 年。TriNetX 所有共變項共用同一個窗口。</td><td><a href="07-analytics.html#baseline">第 7 章</a></td></tr>
+<tr><td><strong>ITT</strong>（intention-to-treat）</td><td>依 index 當下的分組分析到底，不管之後有沒有停藥或換藥。TriNetX 平台預設就是這種比較。</td><td><a href="08-outcomes.html">第 8 章</a></td></tr>
+<tr><td><strong>Lag period</strong></td><td>index 後一段時間（例如 6 或 12 個月）內發生的事件不算，處理「其實病早就開始了」的反向因果。長潛伏期結果必做。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
+<tr><td><strong>Landmark analysis</strong></td><td>從某個固定時間點（例如 index 後 1 年仍存活者）才開始比較，或把追蹤期分段各自比較。</td><td>—</td></tr>
+<tr><td><strong>Code List</strong></td><td>研究用到的所有編碼（ICD-10-CM、RxNorm、LOINC 等）、時間窗與是否含當天的完整清單。投稿與跨院重建都靠它。</td><td><a href="10-protocol.html">第 10 章</a></td></tr>
+</tbody></table></div>
+
+<h2 id="matching">配對與平衡</h2>
+<div class="tw"><table class="gl">
+<thead><tr><th style="width:24%">名詞</th><th>意思</th><th style="width:16%">詳見</th></tr></thead>
+<tbody>
+<tr><td><strong>Propensity score</strong>（傾向分數）</td><td>根據基線共變項，估計每個人「被分到暴露組」的機率。分數相近的人在已測量的特徵上相近。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
+<tr><td><strong>PSM</strong>（傾向分數配對）</td><td>依傾向分數把兩組的人一對一配起來，配不到的捨棄。TriNetX 內建：1:1、greedy nearest-neighbor、不放回。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
+<tr><td><strong>Caliper</strong></td><td>配對時允許的最大分數差距。TriNetX 預設為 logit 傾向分數標準差的 0.1 倍，超過就不配。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
+<tr><td><strong>SMD</strong>（standardized mean difference）</td><td>標準化平均差，衡量兩組某個共變項差多少，不受樣本數影響。配對後每一項都 &lt; 0.1 才算平衡。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
+<tr><td><strong>IPTW</strong></td><td>逆機率加權：不捨棄人，而是依傾向分數給每個人權重。估的是全體的效果（ATE）。TriNetX 網頁介面做不到，需 LUCID 或下載資料。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
+<tr><td><strong>ATT／ATE</strong></td><td>ATT：在「實際接受治療的那種人」身上的效果（PSM 估的）。ATE：如果全體都接受 vs 都不接受的效果（IPTW 估的）。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
+</tbody></table></div>
+
+<h2 id="stats">結果與統計</h2>
+<div class="tw"><table class="gl">
+<thead><tr><th style="width:24%">名詞</th><th>意思</th><th style="width:16%">詳見</th></tr></thead>
+<tbody>
+<tr><td><strong>Kaplan–Meier</strong>（KM）</td><td>逐時間點估計「還沒發生事件」比例的方法，可處理追蹤長短不一的人。平台結果頁的存活曲線就是它。</td><td><a href="08-outcomes.html#read">第 8 章</a></td></tr>
+<tr><td><strong>Hazard ratio</strong>（HR）</td><td>兩組在任一時點發生事件的瞬間速率比。HR 0.8 是「風險率低約 20%」，不是絕對風險少 20%。</td><td><a href="08-outcomes.html#read">第 8 章</a></td></tr>
+<tr><td><strong>Risk ratio／Odds ratio</strong></td><td>平台 Measures of Association 給的兩組累積發生比例之比（RR）與勝算比（OR），不考慮事件發生的時間點。</td><td><a href="08-outcomes.html#read">第 8 章</a></td></tr>
+<tr><td><strong>比例風險假設</strong>（PH）</td><td>Cox 模型假設 HR 在整個追蹤期大致固定。平台給 Schoenfeld 殘差檢定的 p 值；明顯違反時要分段報告。</td><td><a href="08-outcomes.html#read">第 8 章</a></td></tr>
+<tr><td><strong>ARD／NNT</strong></td><td>絕對風險差：兩組發生率直接相減。NNT＝1 ÷ ARD，要治療幾個人才多避免一件事件。相對效果大不代表絕對效果大。</td><td><a href="08-outcomes.html#calc-ard">第 8 章計算器</a></td></tr>
+<tr><td><strong>Competing risk</strong>（競爭風險）</td><td>另一個事件（最常是死亡）先發生，就再也看不到你要的結果。Fine–Gray 模型處理它；平台介面做不到，可改把全因死亡當獨立結果跑一次。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
+<tr><td><strong>E-value</strong></td><td>未測量的混淆因子要同時和暴露、結果都有多強的關聯（RR），才能把觀察到的效果完全解釋掉。點估計與 CI 界限各算一個。</td><td><a href="09-advanced.html#evalue">第 9 章計算器</a></td></tr>
+<tr><td><strong>多重比較</strong></td><td>一次看很多個結果，總會有幾個「剛好顯著」。要預先指定主要結果，或做校正並在討論中說明。</td><td>—</td></tr>
+</tbody></table></div>
+
+<h2 id="bias">偏差</h2>
+<div class="tw"><table class="gl">
+<thead><tr><th style="width:24%">名詞</th><th>意思</th><th style="width:16%">詳見</th></tr></thead>
+<tbody>
+<tr><td><strong>Confounding by indication</strong></td><td>會被開這個藥的人，本來就和不會被開的人不一樣（病比較重或比較輕），差異被誤當成藥的效果。</td><td><a href="07-analytics.html#covariates">第 7 章</a></td></tr>
+<tr><td><strong>Healthy-user bias</strong></td><td>願意開始並持續用藥的人通常也比較注重健康、比較常做篩檢，結果看起來就比較好。用非使用者當對照時最嚴重。</td><td><a href="07-analytics.html#covariates">第 7 章</a></td></tr>
+<tr><td><strong>Immortal time bias</strong></td><td>暴露組在「確定成為暴露組」之前必須先活著，這段不可能發生事件的時間若算進暴露組，會造成假的保護效果。時間零點要和分組同一天。</td><td><a href="11-pitfalls.html#design">第 11 章</a></td></tr>
+<tr><td><strong>Reverse causation</strong>（反向因果）</td><td>結果的早期症狀改變了用藥行為（例如失智早期就少用某藥），而不是藥造成結果。靠 lag period 處理。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
+<tr><td><strong>Negative control outcome</strong>（負對照結果）</td><td>理論上不會受暴露影響的結果。若它也顯示「保護效果」，代表主結果很可能也是偏差。只用平台就做得到，最能說服審稿人。</td><td><a href="09-advanced.html#nco">第 9 章</a></td></tr>
+<tr><td><strong>Positive control outcome</strong>（陽性對照結果）</td><td>已知一定會受暴露影響的結果（例如 GLP-1 的腸胃症狀）。看得到它，證明暴露分類有抓對人。</td><td><a href="09-advanced.html#nco">第 9 章</a></td></tr>
+<tr><td><strong>Misclassification</strong>（錯誤分類）</td><td>暴露或結果被分錯組，例如只開過一次處方就算用藥。要求 ≥2 次處方可以減少。</td><td><a href="04-criteria.html">第 4 章</a></td></tr>
+</tbody></table></div>
+
+<h2 id="platform">平台與報告</h2>
+<div class="tw"><table class="gl">
+<thead><tr><th style="width:24%">名詞</th><th>意思</th><th style="width:16%">詳見</th></tr></thead>
+<tbody>
+<tr><td><strong>HCO</strong></td><td>Healthcare organization，TriNetX 網絡中提供資料的醫療機構。結果頁會列出貢獻資料的 HCO 數。</td><td><a href="02-network.html">第 2 章</a></td></tr>
+<tr><td><strong>LIVE／LUCID</strong></td><td>LIVE 是一般點選式網頁介面；LUCID 是平台內可跑 R／Python／SQL 的環境，資料不出站，IPTW、Fine–Gray 要靠它。</td><td><a href="02-network.html#access">第 2 章</a></td></tr>
+<tr><td><strong>RxNorm／ATC</strong></td><td>藥物編碼。RxNorm 是美國標準藥物詞彙，ATC 是依作用部位與藥理分類的階層碼；平台兩種都可以搜尋。</td><td><a href="03-query.html">第 3 章</a></td></tr>
+<tr><td><strong>LOINC</strong></td><td>檢驗項目的國際編碼，用來指定「哪一種檢驗」再設定數值範圍。</td><td><a href="02-network.html">第 2 章</a></td></tr>
+<tr><td><strong>STROBE／RECORD／TARGET</strong></td><td>觀察性研究的報告指引：STROBE 是通用版，RECORD 是常規蒐集健康資料的延伸，TARGET 是 target trial emulation 專用（2025 年發表）。</td><td><a href="12-resources.html">第 12 章</a></td></tr>
+</tbody></table></div>
+    <nav class="pagenav">
+    <a class="prev" href="12-resources.html"><div class="d">上一章</div><div class="t">← 資源與延伸閱讀</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <div>
+      <div class="fbrand"><svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/><circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/><circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/><circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/><path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg>TriNetX 研究操作指南</div>
+      <p>供臨床研究人員自學使用的非官方整理。</p>
+      <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+      <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+      <span class="stamp">最後更新 2026-12-14</span>
+    </div>
+    <div>
+      <h5>每週自動更新</h5>
+      <ul>
+        <li><a href="13-radar.html">最新期刊研究</a></li>
+        <li><a href="14-debates.html">爭議題目：回顧或 TriNetX</a></li>
+        <li><a href="15-consensus.html">毒物處置：爭論與共識</a></li>
+        <li><a href="16-emerging.html">新出現的爭議</a></li>
+      </ul>
+      <h5 style="margin-top:1.2rem">相關網站</h5>
+      <ul><li><a href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 tox.tw ↗</a></li></ul>
+    </div>
+  </div>
+</footer>
+<button class="totop" id="totop" aria-label="回到頁首">↑</button>
+<div class="scrim" id="scrim" hidden></div>
+
+<script src="assets/site.js?v=ef96c5fd"></script>
+</body>
+</html>

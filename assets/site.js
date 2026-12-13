@@ -85,6 +85,30 @@
     wrap.appendChild(svg);
   });
 
+  // --- 名詞速查：即時篩選 ---
+  var glIn = document.getElementById("glFilter");
+  if (glIn) {
+    var glRows = document.querySelectorAll("table.gl tbody tr"), glCount = document.getElementById("glCount");
+    var glFilter = function () {
+      var q = glIn.value.trim().toLowerCase(), n = 0;
+      Array.prototype.forEach.call(glRows, function (tr) {
+        // 也比對所屬段落標題，輸入「偏差」就列出整段
+        var box = tr.closest(".tw"), h = box && box.previousElementSibling;
+        var sec = h && h.tagName === "H2" ? h.textContent : "";
+        var hit = !q || (tr.textContent + " " + sec).toLowerCase().indexOf(q) !== -1;
+        tr.hidden = !hit; if (hit) n++;
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("table.gl"), function (tb) {
+        var any = tb.querySelector("tbody tr:not([hidden])");
+        var box = tb.closest(".tw"), h = box && box.previousElementSibling;
+        if (box) box.hidden = !any;
+        if (h && h.tagName === "H2") h.hidden = !any;
+      });
+      glCount.textContent = q ? n + " 個符合" : glRows.length + " 個名詞";
+    };
+    glIn.addEventListener("input", glFilter); glFilter();
+  }
+
   // --- 全站搜尋 ---
   var sInput = document.getElementById("searchInput");
   var sBox = document.getElementById("searchResults");
