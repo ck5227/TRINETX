@@ -30,7 +30,7 @@ NAV = [
         ("13-radar.html", "", "最新期刊研究"),
         ("14-debates.html", "", "爭議題目：回顧或 TriNetX"),
         ("15-consensus.html", "", "毒物處置：爭論與共識"),
-        ("16-emerging.html", "", "新出現的爭議：TriNetX 沒人做"),
+        ("16-emerging.html", "", "文獻缺口：TriNetX 沒人做"),
     ]),
     ("入門", [
         ("index.html", "", "總覽與學習路徑"),
@@ -132,7 +132,7 @@ TEMPLATE = """<!doctype html>
         <li><a href="13-radar.html">最新期刊研究</a></li>
         <li><a href="14-debates.html">爭議題目：回顧或 TriNetX</a></li>
         <li><a href="15-consensus.html">毒物處置：爭論與共識</a></li>
-        <li><a href="16-emerging.html">新出現的爭議</a></li>
+        <li><a href="16-emerging.html">文獻缺口</a></li>
       </ul>
       <h5 style="margin-top:1.2rem">相關網站</h5>
       <ul><li><a href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 tox.tw ↗</a></li></ul>

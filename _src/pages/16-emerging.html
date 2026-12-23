@@ -1,4 +1,4 @@
-<!--meta title=新出現的爭議：還沒人用 TriNetX 做的題目|desc=每週自動搜尋急重症、毒藥物、GLP-1 與 lithium 領域近期出現爭議、結果不一致或安全訊號的論文，拆成「暴露 × 結果」，並查有沒有人用 TriNetX 做過。-->
+<!--meta title=文獻缺口：還沒人用 TriNetX 做的題目|desc=每週自動搜尋急重症、毒藥物、GLP-1、lithium、失智症與藥物安全領域的爭議、安全訊號與證據不足，查有沒有人用 TriNetX 做過，並判斷是哪一種文獻缺口。-->
 <style>
 .em-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0;align-items:center}
 .em-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:.3rem .85rem;font:inherit;font-size:.9rem;cursor:pointer}
@@ -15,22 +15,29 @@
 .em-tag.new{background:var(--brand);border-color:transparent;color:#fff}
 .em-docs{margin:.3rem 0 .5rem;padding-left:1.1rem;font-size:.9rem;line-height:1.6}
 .em-docs .j{color:var(--ink-2);font-size:.82rem}
+.em-tag.gap{background:color-mix(in srgb,var(--brand) 14%,transparent);border-color:transparent;color:var(--brand)}
+.em-tag.hard{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.em-nums{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-size:.86rem;color:var(--ink-2);margin:.1rem 0 .5rem}
+.em-nums b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.em-do{font-size:.9rem;margin:.2rem 0 .5rem}
+.em-filters select{font:inherit;font-size:.9rem;padding:.3rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.em-more{display:block;margin:1rem auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.5rem 1.3rem;font:inherit;cursor:pointer}
 .em-links{font-size:.85rem;line-height:1.9}
 </style>
 
 <p class="eyebrow">研究雷達 ・ 每週自動更新</p>
-<h1>新出現的爭議：還沒人用 TriNetX 做的題目</h1>
+<h1>文獻缺口：還沒人用 TriNetX 做的題目</h1>
 <p class="lede">
-這一頁沒有人工挑題目。程式每週到 PubMed 找急重症、毒藥物、GLP-1 與 lithium 領域裡，
-<strong>最近才冒出來</strong>的爭議、結果不一致或安全訊號，自動拆成「暴露 × 結果」，
-再查有沒有人用 TriNetX 做過。<strong>還沒人做、或只有一兩篇的</strong>，就列在這裡當題目線索。
+程式每週到 PubMed 找急重症、毒藥物、GLP-1、lithium、失智症與藥物安全領域裡，
+近期出現<strong>爭議、安全訊號，或作者自己說證據不足</strong>的論文，拆成「暴露 × 結果」，
+再數現有的研究，判斷是<strong>哪一種缺口</strong>。TriNetX 已經超過 3 篇的不列。
 </p>
 
 <div class="note warn">
   <span class="t">這是線索，不是結論</span>
-  題目由程式依 MeSH 標目自動拆解，會有不通順或根本不適合資料庫研究的組合（例如需要劑量、濃度、急救時間點的題目）。
-  「TriNetX 0 篇」只代表 PubMed 找不到<strong>標題或摘要</strong>提到 TriNetX 的論文；動手前請點卡片上的連結再查一次全文與 PROSPERO。
-  長期沒有定論、經人工整理的題目在<a href="14-debates.html">爭議題目</a>那一頁。
+  題目與篇數都由程式依 MeSH 標目自動產生，會有不通順的組合；篇數是「同時提到兩者」的論文，不一定真的在研究兩者的關係；同義詞沒收齊時也會少算。
+  動手前請點卡片上的連結，自己再查一次文獻與 PROSPERO，並先在 TriNetX 看人數夠不夠。
+  經人工整理的題目在<a href="14-debates.html">爭議題目</a>那一頁。
 </div>
 
 <div id="em-status" class="note"><span class="t">載入中</span>正在讀取資料…</div>
@@ -39,24 +46,46 @@
 <p class="small" id="em-stamp"></p>
 <div class="em-filters" id="em-areas" role="group" aria-label="領域"></div>
 <div class="em-filters">
+  <select id="em-gap" aria-label="缺口類型"></select>
+  <select id="em-sort" aria-label="排序">
+    <option value="score">依推薦順序</option>
+    <option value="sig">依訊號論文數</option>
+    <option value="co">世代研究少的在前</option>
+  </select>
+</div>
+<div class="em-filters">
   <label><input type="checkbox" id="em-zero"> 只看 TriNetX 0 篇</label>
-  <label><input type="checkbox" id="em-drug" checked> 只看暴露是藥物的（較可能編碼）</label>
+  <label><input type="checkbox" id="em-hard" checked> 隱藏 TriNetX 不容易做的</label>
   <label><input type="checkbox" id="em-new"> 只看本週新增</label>
 </div>
 <p class="small" id="em-count"></p>
 <div id="em-list"></div>
 
+<h2 id="gaps">四種缺口，做法不同</h2>
+<div class="tw"><table>
+<thead><tr><th style="width:24%">缺口</th><th style="width:34%">判斷方式</th><th>建議做法</th></tr></thead>
+<tbody>
+<tr><td><strong>有安全訊號，世代研究少</strong></td><td>有通報資料庫或安全疑慮的論文，近 10 年世代研究 ≤3 篇</td>
+  <td>最適合 TriNetX：通報資料沒有分母，用 active comparator、新使用者世代去驗證。</td></tr>
+<tr><td><strong>幾乎沒有世代研究</strong></td><td>近 10 年世代研究 ≤3 篇，也沒有安全訊號</td>
+  <td>先在 TriNetX 看人數與事件數。沒人做有時是因為事件太少，或臨床上不重要。</td></tr>
+<tr><td><strong>有研究，沒有系統性回顧</strong></td><td>世代研究 &gt;3 篇，近 5 年沒有系統性回顧</td>
+  <td>可以寫系統性回顧；要做 TriNetX，就選前人沒用過的對照組或族群。</td></tr>
+<tr><td><strong>有回顧，仍有爭議</strong></td><td>世代研究與系統性回顧都有，近期論文仍說沒有定論</td>
+  <td>先讀回顧，看分歧出在哪裡（對照組、族群、追蹤期），針對那一點設計。</td></tr>
+</tbody></table></div>
+
 <h2 id="how">題目怎麼來的</h2>
 <ol>
   <li><strong>找訊號論文</strong>：PubMed 近 <span id="em-months"></span>、白名單期刊（與<a href="13-radar.html#scope">最新期刊研究</a>同一份），
-    標題或摘要出現 controversial、conflicting results、remains unclear、safety signal、disproportionality 這類字眼，排除病例報告與動物實驗。</li>
-  <li><strong>拆成暴露 × 結果</strong>：用 MeSH 副標目判斷角色。標成 adverse effects／therapeutic use／poisoning 的當暴露；
-    標成 chemically induced／etiology／prevention &amp; control／mortality 的當結果。GLP-1 類藥物併成一個暴露，lithium 亦同。</li>
-  <li><strong>查 TriNetX</strong>：同一組暴露 × 結果，PubMed 標題或摘要提到 TriNetX 的論文數（不限年份）。超過 3 篇就不列。</li>
-  <li><strong>排序</strong>：訊號論文多的在前。只有一篇訊號論文、暴露又不是藥物的組合不列。</li>
+    標題或摘要出現 controversial、conflicting results、safety signal、disproportionality、knowledge gap、little is known 這類字眼，排除病例報告與動物實驗。</li>
+  <li><strong>拆成暴露 × 結果</strong>：用 MeSH 副標目判斷角色。同一批論文拆出多個組合時，只留最貼近標題的一個。</li>
+  <li><strong>查 TriNetX</strong>：PubMed 標題或摘要提到 TriNetX 的論文（不限年份），加上 Europe PMC 全文提到 TriNetX 的論文，後者包含預印本。世代研究超過 100 篇、系統性回顧又超過 5 篇的，視為研究已經很多，不列。</li>
+  <li><strong>數現有研究</strong>：世代研究與隨機試驗看近 10 年，系統性回顧看近 5 年。</li>
+  <li><strong>推薦順序</strong>：安全訊號缺世代研究、TriNetX 0 篇、訊號論文多、期刊好、今年發表的在前；TriNetX 不容易做的往後排。</li>
 </ol>
 <p class="small">
-剛發表的論文要等幾週才有 MeSH 標目，所以最新的訊號會晚一點出現。
+每個領域先挑最有希望的 50 組去查，所以不是全部。剛發表的論文要等幾週才有 MeSH 標目，最新的訊號會晚一點出現。
 搜尋條件與規則在 <code>scripts/update_emerging.py</code> 開頭，可自行調整。
 </p>
 </div>
@@ -80,29 +109,45 @@ fetch("data/emerging.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw n
 function render(D){
   $("em-status").hidden=true; $("em-app").hidden=false;
   var A={}; D.areas.forEach(function(a){A[a.id]=a.label});
-  var area="";
+  var area="", LIMIT=20, shown=LIMIT;
+  var GAP={signal:["有安全訊號，世代研究少","用 active comparator、新使用者世代驗證這個訊號。"],
+    blank:["幾乎沒有世代研究","先在 TriNetX 查人數與事件數，再決定值不值得做。"],
+    nosr:["有研究，沒有系統性回顧","可寫系統性回顧，或用前人沒用過的對照組做 TriNetX。"],
+    mixed:["有回顧，仍有爭議","先讀最近的回顧，找出分歧點再設計。"]};
   var nNew=D.topics.filter(function(t){return t.n}).length;
   $("em-stamp").textContent="資料更新日："+D.generated+"　・　共 "+D.topics.length+" 個候選題目"+(D.new_since?"　・　自 "+D.new_since+" 以來新增 "+nNew+" 個":"")+"　・　來源：PubMed";
   $("em-months").textContent=D.areas.map(function(a){return a.label+" "+a.months+" 個月"}).join("、");
+  $("em-gap").appendChild(el("option",{value:"",text:"全部缺口類型"}));
+  Object.keys(GAP).forEach(function(k){var n=D.topics.filter(function(t){return t.gap===k}).length;
+    $("em-gap").appendChild(el("option",{value:k,text:GAP[k][0]+"（"+n+"）"}))});
   function chip(id,label){
     var b=el("button",{class:"em-chip",type:"button","aria-pressed":String(id===area),text:label});
-    b.addEventListener("click",function(){area=id;[].forEach.call($("em-areas").children,function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");draw()});
+    b.addEventListener("click",function(){area=id;shown=LIMIT;[].forEach.call($("em-areas").children,function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");draw()});
     return b;
   }
   $("em-areas").appendChild(chip("","全部（"+D.topics.length+"）"));
   D.areas.forEach(function(a){var n=D.topics.filter(function(t){return t.area===a.id}).length;$("em-areas").appendChild(chip(a.id,a.label+"（"+n+"）"))});
 
   function draw(){
-    var zero=$("em-zero").checked, drug=$("em-drug").checked, nw=$("em-new").checked;
-    var hit=D.topics.filter(function(t){return (!area||t.area===area)&&(!zero||t.tx===0)&&(!drug||t.drug)&&(!nw||t.n)});
-    $("em-count").textContent="顯示 "+hit.length+" 個題目";
+    var zero=$("em-zero").checked, noHard=$("em-hard").checked, nw=$("em-new").checked, gap=$("em-gap").value, by=$("em-sort").value;
+    var hit=D.topics.filter(function(t){return (!area||t.area===area)&&(!zero||(t.tx===0&&!t.ft))&&(!noHard||!t.hard)&&(!nw||t.n)&&(!gap||t.gap===gap)});
+    hit.sort(function(a,b){
+      if(by==="sig"&&b.n_sig!==a.n_sig)return b.n_sig-a.n_sig;
+      if(by==="co"&&a.co!==b.co)return a.co-b.co;
+      return b.score-a.score;
+    });
+    var total=hit.length; hit=hit.slice(0,shown);
+    $("em-count").textContent="符合 "+total+" 個題目"+(total>hit.length?"，先顯示前 "+hit.length+" 個":"");
     var box=$("em-list"); box.innerHTML="";
     hit.forEach(function(t){
       var tags=[];
       if(t.n)tags.push(el("span",{class:"em-tag new",text:"本週新增"}));
-      tags.push(el("span",{class:"em-tag "+(t.tx===0?"zero":"few"),text:t.tx===0?"TriNetX 0 篇":"TriNetX 已有 "+t.tx+" 篇"}));
-      tags.push(el("span",{class:"em-tag",text:"訊號論文 "+t.n_sig+" 篇"}));
-      if(!t.drug)tags.push(el("span",{class:"em-tag",text:"暴露非藥物，編碼需確認"}));
+      if(GAP[t.gap])tags.push(el("span",{class:"em-tag gap",text:GAP[t.gap][0]}));
+      var none=t.tx===0&&!t.ft;
+      tags.push(el("span",{class:"em-tag "+(none?"zero":"few"),text:none?"TriNetX 0 篇":"TriNetX："+t.tx+" 篇"+(t.ft?"，全文提到 "+t.ft+" 篇":"")}));
+      if(t.hard)tags.push(el("span",{class:"em-tag hard",text:"不容易做："+t.hard}));
+      function num(label,n){return el("span",{},[label+" ",el("b",{text:String(n)})])}
+      var nums=el("div",{class:"em-nums"},[num("訊號論文",t.n_sig),num("世代研究",t.co),num("隨機試驗",t.rct),num("系統性回顧",t.sr)]);
       var docs=el("ul",{class:"em-docs"},t.docs.map(function(d){
         return el("li",{},[ext("https://pubmed.ncbi.nlm.nih.gov/"+d.p+"/",d.t)," ",el("span",{class:"j",text:d.j+" "+d.y})]);
       }));
@@ -114,13 +159,19 @@ function render(D){
         el("div",{class:"em-area",text:A[t.area]}),
         el("h3",{},[plain(t.x),el("span",{class:"x",text:"×"}),t.y]),
         el("div",{class:"em-tags"},tags),
+        nums,
+        GAP[t.gap]?el("p",{class:"em-do"},[el("strong",{text:"建議："}),GAP[t.gap][1]]):"",
         docs,
         el("div",{class:"em-links"},links)
       ]));
     });
+    if(total>hit.length){
+      var more=el("button",{class:"em-more",type:"button",text:"再顯示 "+Math.min(LIMIT,total-hit.length)+" 個"});
+      more.addEventListener("click",function(){shown+=LIMIT;draw()}); box.appendChild(more);
+    }
     if(!hit.length)box.appendChild(el("p",{class:"small",text:"沒有符合條件的題目。"}));
   }
-  ["em-zero","em-drug","em-new"].forEach(function(id){$(id).addEventListener("change",draw)});
+  ["em-zero","em-hard","em-new","em-gap","em-sort"].forEach(function(id){$(id).addEventListener("change",function(){shown=LIMIT;draw()})});
   draw();
 }
 })();

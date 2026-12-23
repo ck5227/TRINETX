@@ -36,7 +36,7 @@ jobs:
       - name: 毒物處置共識文件：PubMed 搜尋
         continue-on-error: true
         run: python scripts/update_consensus.py
-      - name: 新出現的爭議：自動找題目
+      - name: 文獻缺口：自動找題目
         continue-on-error: true
         run: python scripts/update_emerging.py
       - name: 有變動才提交

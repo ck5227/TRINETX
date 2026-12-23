@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-新出現的爭議 — 自動找題目
+文獻缺口 — 自動找題目
 
 和 update_debates.py（人工整理的固定題目）不同，這支程式完全自動：
-  1. 到 PubMed 找近 18 個月、急重症／毒藥物／GLP-1／lithium 領域裡，
-     標題或摘要出現「爭議、結果不一致、安全訊號」字眼的論文（只留白名單期刊）。
+  1. 到 PubMed 找急重症／毒藥物／GLP-1／lithium／失智症／藥物安全領域裡，標題或摘要出現
+     「爭議、結果不一致、安全訊號、證據不足」字眼的近期論文（只留白名單期刊）。
   2. 用每篇論文的 MeSH 標目與副標目，拆出「暴露（藥物／處置）× 結果（疾病）」。
-  3. 同一組「暴露 × 結果」的論文歸成一個題目，再查 PubMed
-     有沒有標題或摘要提到 TriNetX 的論文。
+     同一批論文拆出的多個組合只留最貼近標題的一個。
+  3. 查有沒有人用 TriNetX 做過（PubMed 標題摘要＋Europe PMC，後者含預印本）。
+  4. 再數世代研究、隨機試驗、系統性回顧各有幾篇，判斷是哪一種缺口。
 結果寫成 data/emerging.json 給 16-emerging.html 讀取。只用 Python 標準函式庫。
 
 這是線索產生器，不是判決：MeSH 拆解會出錯、TriNetX 論文可能漏查，頁面上有說明。
@@ -33,10 +34,18 @@ EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 
 MONTHS = 18          # 往回看多久
 MONTHS_BY_AREA = {"tox": 36, "lithium": 36}   # 論文少的領域看久一點
+SCHEMA = 2           # 資料格式或選題規則大改時加一：那一次不標「本週新增」
 PER_AREA = 3000      # 每個領域最多看幾篇訊號論文（先看期刊，白名單內才抓全文資料）
-MAX_TOPICS = 40      # 每個領域最多列幾個題目
-MAX_CHECKS = 90      # 每個領域最多查幾組（控制執行時間）
+MAX_TOPICS = 30      # 每個領域最多列幾個題目
+MAX_CHECKS = 50      # 每個領域最多查幾組（控制執行時間）
+FEW_COHORTS = 3      # 世代研究不超過這個數，視為「幾乎沒人做」
 MAX_TRINETX = 3      # TriNetX 論文超過這個數就不列（已經有人做了）
+
+SATURATED = (100, 5)  # 世代研究與系統性回顧都超過這兩個數：研究已經很多，不算缺口
+# 這兩個領域另外收的專科期刊（不在共用白名單內，但藥物安全訊號多半發表在這裡）
+EXTRA_JOURNALS = {"tox": {"J Med Toxicol", "J Clin Psychopharmacol", "CNS Drugs", "Int J Neuropsychopharmacol"},
+                  "drug": {"Expert Opin Drug Saf", "Eur J Clin Pharmacol", "J Clin Psychopharmacol", "CNS Drugs", "Drugs Aging",
+                           "Pharmacotherapy", "Int J Neuropsychopharmacol", "J Clin Pharmacol"}}
 
 # 什麼算「爭議訊號」
 SIGNAL = ('(controversy[ti] OR controversies[ti] OR controversial[tiab] OR debate[ti] OR debated[tiab]'
@@ -44,7 +53,16 @@ SIGNAL = ('(controversy[ti] OR controversies[ti] OR controversial[tiab] OR debat
           ' OR "inconsistent results"[tiab] OR "inconsistent findings"[tiab] OR "mixed results"[tiab]'
           ' OR "remains unclear"[tiab] OR "remain unclear"[tiab] OR "remains uncertain"[tiab] OR "remain uncertain"[tiab]'
           ' OR "safety signal"[tiab] OR "safety signals"[tiab] OR disproportionality[tiab] OR pharmacovigilance[ti]'
-          ' OR "safety concern"[tiab] OR "safety concerns"[tiab])')
+          ' OR "safety concern"[tiab] OR "safety concerns"[tiab]'
+          # 作者自己說證據不足（PubMed 的片語索引只收這幾種寫法）
+          ' OR "knowledge gap"[tiab] OR "knowledge gaps"[tiab] OR "evidence gap"[tiab] OR "evidence gaps"[tiab]'
+          ' OR "data are lacking"[tiab] OR "data are limited"[tiab] OR "little is known"[tiab])')
+# 每篇訊號論文屬於哪一種訊號（在標題＋摘要上比對）
+KINDS = [
+    ("safety", re.compile(r"disproportionality|pharmacovigilance|FAERS|adverse event reporting|safety (?:signal|concern)", re.I)),
+    ("conflict", re.compile(r"controvers|debate|conflicting|inconsistent|mixed results|pro-con", re.I)),
+    ("gap", re.compile(r"remains? (?:unclear|uncertain|unknown)|(?:knowledge|evidence) gaps?|data are (?:lacking|limited)|little is known", re.I)),
+]
 LIMITS = ('AND english[la] NOT ("case reports"[pt] OR "published erratum"[pt] OR "retracted publication"[pt])'
           ' NOT (animals[mh] NOT humans[mh])')
 
@@ -63,7 +81,32 @@ AREAS = [
      ' OR "snake bites"[majr] OR poisoning[ti] OR overdose[ti] OR intoxication[ti] OR envenomation[ti] OR antidote[ti])'),
     ("glp1", "GLP-1", GLP1),
     ("lithium", "Lithium", LITHIUM),
+    ("dementia", "失智症",
+     '(dementia[majr] OR dementia[ti] OR alzheimer*[ti]) AND ("pharmaceutical preparations"[mh] OR "chemicals and drugs category"[mh])'
+     ' AND ("risk factors"[mh] OR "cohort studies"[mh] OR risk[ti] OR incident[tiab] OR pharmacovigilance[tiab])'),
+    ("drug", "藥物安全",
+     '("drug interactions"[majr] OR "drug-related side effects and adverse reactions"[majr]'
+     ' OR "adverse drug reaction reporting systems"[mh])'),
 ]
+
+# TriNetX 不容易做的題目：頁面預設收起來，並寫出原因
+HARD = [
+    (re.compile(r"cardiac arrest|resuscitation", re.I), "急救過程的時間點與先後順序沒有編碼"),
+    (re.compile(r"respiration, artificial|artificial respiration|ventilator weaning|oxygen inhalation|extracorporeal", re.I),
+     "呼吸器與管路設定不在資料裡"),
+    (re.compile(r"fluid therapy|parenteral nutrition|enteral nutrition|amino acids|crystalloid|diet", re.I), "輸液量與營養量記錄不完整"),
+    (re.compile(r"antiven|snake|envenom|cadmium|arsen|mercury|\blead\b|organophosph|paraquat|fomepizole|hydroxocobalamin", re.I),
+     "個案太少或暴露沒有可靠編碼"),
+    (re.compile(r"neonat|preterm|premature|newborn|infant", re.I), "新生兒：母嬰資料無法連結、日齡不夠細"),
+    (re.compile(r"pharmacokinetic|concentration|dose-|dosing|healthy volunteers|phase 1|polymorphism|genotype|mendelian", re.I),
+     "需要濃度、劑量或基因資料"),
+]
+# 藥物「類別」標目：同一批論文同時有單一藥物時，優先用單一藥物
+CLASS_RX = re.compile(r"\b(agents?|antagonists?|agonists?|inhibitors?|drugs|preparations|hormones|compounds|derivatives|therapy|combinations?)\b", re.I)
+
+COHORT = ('("cohort studies"[mh] OR cohort[tiab] OR retrospective[tiab] OR "case-control"[tiab] OR "propensity score"[tiab])'
+          ' NOT (review[pt] OR "case reports"[pt])')
+REVIEW = '(systematic[sb] OR "meta-analysis"[pt])'
 
 # MeSH 副標目 → 這個標目在論文裡扮演的角色
 X_QUAL = {"adverse effects", "therapeutic use", "administration & dosage", "poisoning", "toxicity"}
@@ -76,16 +119,21 @@ CANON = [
      "GLP-1 RA", GLP1.replace("[ti]", "[tiab]")),
     (re.compile(r"^lithium", re.I), "Lithium", "lithium[tiab]"),
 ]
+Y_CANON = [(re.compile(r"^dementia|^alzheimer", re.I), "Dementia", "dementia[mh] OR dementia[tiab] OR alzheimer*[tiab]")]
 # 太籠統、當結果沒有意義的標目
 Y_STOP = {
     "glp1": {"Diabetes Mellitus, Type 2", "Obesity", "Overweight", "Diabetes Mellitus", "Weight Loss", "Obesity, Morbid"},
     "lithium": {"Bipolar Disorder", "Mood Disorders", "Bipolar and Related Disorders"},
     "crit": {"Critical Illness", "Emergency Service, Hospital", "Critical Care", "Intensive Care Units"},
     "tox": {"Poisoning", "Drug Overdose"},
+    "drug": {"Neoplasms", "Syndrome"},
 }
+# 失智症領域：治療失智症本身的藥不是「風險」題目
+X_STOP = {"dementia": re.compile(r"cholinesterase|donepezil|memantine|galantamine|rivastigmine|antibodies|amyloid|nootropic|tau protein", re.I)}
 ANY_STOP = {"Drug-Related Side Effects and Adverse Reactions", "Adverse Drug Reaction Reporting Systems",
             "Pharmacovigilance", "Hypoglycemic Agents", "Product Surveillance, Postmarketing", "Randomized Controlled Trials as Topic",
             "Practice Guidelines as Topic", "Research Design", "Hospital Mortality", "Treatment Outcome", "Risk Factors",
+            "Drug Interactions", "Drug Monitoring", "Polypharmacy", "Pharmaceutical Preparations", "Prescription Drugs",
             "Biomarkers", "Dietary Supplements", "Occupational Exposure", "Environmental Exposure"}
 
 
@@ -127,8 +175,12 @@ def efetch(ids: list[str]) -> list[dict]:
                 heads.append({"d": d.text or "", "major": major, "q": {q.lower() for q, _ in quals}})
             year = (a.findtext("Journal/JournalIssue/PubDate/Year")
                     or (a.findtext("Journal/JournalIssue/PubDate/MedlineDate") or "")[:4])
+            title = "".join(a.find("ArticleTitle").itertext())
+            text = title + " " + " ".join("".join(x.itertext()) for x in a.iter("AbstractText"))
             out.append({
                 "p": mc.findtext("PMID"),
+                "kinds": [k for k, rx in KINDS if rx.search(text)],
+                "human": any(h["d"] == "Humans" for h in heads),
                 "t": "".join(a.find("ArticleTitle").itertext()).strip().rstrip("."),
                 "j": mc.findtext("MedlineJournalInfo/MedlineTA") or "",
                 "y": year,
@@ -138,14 +190,14 @@ def efetch(ids: list[str]) -> list[dict]:
     return out
 
 
-def whitelisted(ids: list[str]) -> list[str]:
+def whitelisted(ids: list[str], extra: frozenset | set = frozenset()) -> list[str]:
     """用 esummary 先看期刊，只留白名單期刊的 PMID（比直接抓全部 XML 輕得多）。"""
     keep = []
     for i in range(0, len(ids), 300):
         p = {"db": "pubmed", "id": ",".join(ids[i:i + 300]), "retmode": "json", "tool": "trinetx-radar",
              "email": "noreply@example.com"}
         r = json.loads(http(EUTILS + "esummary.fcgi", urllib.parse.urlencode(p).encode()))["result"]
-        keep += [pid for pid in r.get("uids", []) if journal_tier(r[pid].get("source", "")) > 0]
+        keep += [pid for pid in r.get("uids", []) if journal_tier(r[pid].get("source", "")) > 0 or r[pid].get("source") in extra]
     return keep
 
 
@@ -166,7 +218,58 @@ def term_query(name: str) -> str:
     label, q = canon(name)
     if q:
         return q
+    for rx, _, yq in Y_CANON:
+        if rx.search(name):
+            return yq
     return f'"{name}"[mh] OR "{text_form(name)}"[tiab]'
+
+
+def in_title(name: str, title: str) -> bool:
+    """標目的主要字根有沒有出現在標題（用來挑最貼近論文主題的組合）。"""
+    t = title.lower()
+    if canon(name)[1]:
+        return any(rx.search(title) for rx, label, _ in CANON if label == canon(name)[0])
+    words = [w for w in re.findall(r"[a-z]{5,}", name.lower())
+             if w not in {"agents", "disease", "diseases", "disorder", "disorders", "syndrome", "acute", "chronic", "inhibitors"}]
+    return any(w[:7] in t for w in words)
+
+
+def count(term: str, years: int = 0) -> int:
+    extra = {"reldate": 365 * years, "datetype": "pdat"} if years else {}
+    return int(esearch(term, retmax=0, **extra)["count"])
+
+
+def epmc_trinetx(x: str, y: str) -> int | None:
+    """Europe PMC：全文提到 TriNetX、標題或摘要同時有暴露與結果（含預印本）。查不到就回 None，不中斷。"""
+    def clause(name: str) -> str:
+        if canon(name)[0] == "GLP-1 RA":
+            words = ["GLP-1", "semaglutide", "tirzepatide", "liraglutide"]
+        elif Y_CANON[0][0].search(name):
+            words = ["dementia", "Alzheimer"]
+        else:
+            words = [text_form(name)]
+        return "(" + " OR ".join(f'TITLE:"{w}" OR ABSTRACT:"{w}"' for w in words) + ")"
+    q = urllib.parse.urlencode({"query": f'"TriNetX" AND {clause(x)} AND {clause(y)}', "format": "json", "pageSize": 1})
+    try:
+        with urllib.request.urlopen("https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + q, timeout=30) as r:
+            return int(json.loads(r.read())["hitCount"])
+    except Exception as exc:
+        print(f"  Europe PMC 略過（{exc}）", file=sys.stderr)
+        return None
+
+
+def hard_reason(x: str, y: str, docs: list[dict]) -> str:
+    for rx, why in HARD:
+        if rx.search(x) or rx.search(y) or all(rx.search(d["t"]) for d in docs):
+            return why
+    return ""
+
+
+def gap_type(kinds: dict, cohorts: int, reviews: int) -> str:
+    """signal＝有安全訊號、世代研究少；blank＝幾乎沒有世代研究；nosr＝有研究沒回顧；mixed＝有回顧仍有爭議。"""
+    if cohorts <= FEW_COHORTS:
+        return "signal" if kinds.get("safety") else "blank"
+    return "nosr" if reviews == 0 else "mixed"
 
 
 def split_xy(paper: dict, area: str) -> tuple[list[str], list[str], bool]:
@@ -182,10 +285,15 @@ def split_xy(paper: dict, area: str) -> tuple[list[str], list[str], bool]:
             # 暴露：固定的藥物類別，或副標目標明是「使用／不良反應／中毒」者（檢驗項目、酵素不算）
             if canon(d)[1] is not None or (h["q"] & X_QUAL and not h["q"] & {"chemically induced", "etiology", "drug therapy", "therapy"}):
                 xs.append(d)
-            elif h["q"] & Y_QUAL and d not in Y_STOP.get(area, ()):
+            elif h["q"] & (Y_QUAL if area != "drug" else Y_QUAL - {"drug therapy", "therapy"}) and d not in Y_STOP.get(area, ()):
                 ys.append(d)
         if xs and ys:
             break
+    if area == "dementia":            # 結果固定是失智症，暴露必須是藥物
+        stop = X_STOP["dementia"]
+        xs = [x for x in xs if x.lower() in paper["chem"] or CLASS_RX.search(x) or canon(x)[1]]
+        xs = [x for x in xs if not stop.search(x)]
+        ys = ["Dementia"]
     if area in ("glp1", "lithium"):   # 這兩個領域暴露是固定的
         want = "GLP-1 RA" if area == "glp1" else "Lithium"
         xs = [x for x in xs if canon(x)[0] == want][:1] or [want]
@@ -199,62 +307,107 @@ def main() -> None:
     except Exception:
         prev = {}
     today = dt.date.today().isoformat()
-    same_day = prev.get("generated") == today
-    prev_keys = {t["k"] for t in prev.get("topics", [])}
-    prev_new = {t["k"] for t in prev.get("topics", []) if t.get("n")}
+    comparable = prev.get("schema") == SCHEMA      # 規則改版後第一次跑，不把全部都標成新增
+    first_seen = {t["k"]: t.get("f", "") for t in prev.get("topics", [])} if comparable else {}
 
-    topics, stats = [], {}
+    only = set(sys.argv[1:])                       # 例：python update_emerging.py drug tox（只重跑這幾區，其餘沿用）
+    topics, stats, used = [], {}, set()
     for area, label, aq in AREAS:
+        if only and area not in only:
+            keep = [t for t in prev.get("topics", []) if t["area"] == area]
+            topics += [t for t in keep if not (t["co"] > SATURATED[0] and t["sr"] > SATURATED[1])]
+            used |= {(t["k"].split("|")[1], t["k"].split("|")[2]) for t in keep}
+            stats[area] = prev.get("stats", {}).get(area, {})
+            continue
         res = esearch(f"({aq}) AND {SIGNAL} {LIMITS}", retmax=PER_AREA, sort="pub_date",
                       reldate=int(30.5 * MONTHS_BY_AREA.get(area, MONTHS)), datetype="pdat")
-        ids = whitelisted(res.get("idlist", []))
+        ids = whitelisted(res.get("idlist", []), EXTRA_JOURNALS.get(area, set()))
         papers = efetch(ids) if ids else []
         groups: dict[tuple[str, str], dict] = {}
-        unindexed = 0
         for p in papers:
-            if not p["heads"]:
-                unindexed += 1
+            if not p["human"]:                     # 尚無 MeSH，或純細胞／動物研究
                 continue
             xs, ys, drug = split_xy(p, area)
             for x in xs:
                 for y in ys:
                     xl = canon(x)[0]
-                    if xl == y:
+                    if xl == y or (xl, y) in used:
                         continue
-                    g = groups.setdefault((xl, y), {"x": x, "drug": False, "papers": {}})
+                    g = groups.setdefault((xl, y), {"x": x, "drug": False, "papers": {}, "kinds": {}})
                     g["drug"] = g["drug"] or drug
                     g["papers"][p["p"]] = {"p": p["p"], "t": p["t"], "j": p["j"], "y": p["y"]}
-        print(f"[{label}] 訊號論文 {res.get('count')} 篇，白名單期刊 {len(papers)} 篇（{unindexed} 篇尚無 MeSH），"
-              f"拆出 {len(groups)} 組", flush=True)
-        stats[area] = {"found": int(res.get("count", 0)), "kept": len(papers), "pairs": len(groups)}
+                    for k in p["kinds"]:
+                        g["kinds"][k] = g["kinds"].get(k, 0) + 1
 
-        # 訊號論文多、越新的排前面；逐一查 TriNetX
-        # 只有一篇訊號論文、暴露又不是藥物的組合多半是雜訊，不列
-        cand = [kv for kv in groups.items() if len(kv[1]["papers"]) >= 2 or kv[1]["drug"]]
-        ranked = sorted(cand, key=lambda kv: (-len(kv[1]["papers"]),
-                                              -max(int(d["y"] or 0) for d in kv[1]["papers"].values()), kv[0]))
-        kept = 0
-        for (xl, y), g in ranked[:MAX_CHECKS]:
-            if kept >= MAX_TOPICS:
-                break
+        # 同一批論文拆出的多個組合，只留最貼近標題、最具體的一個
+        def fit(kv) -> float:
+            (xl, y), g = kv
+            titles = [d["t"] for d in g["papers"].values()]
+            return (2 * sum(in_title(g["x"], t) for t in titles) / len(titles)
+                    + 2 * sum(in_title(y, t) for t in titles) / len(titles) - 0.5 * bool(CLASS_RX.search(xl)))
+        best: dict[frozenset, tuple] = {}
+        for kv in groups.items():
+            key = frozenset(kv[1]["papers"])
+            if key not in best or fit(kv) > fit(best[key]):
+                best[key] = kv
+        # 只有一篇訊號論文時，暴露要是藥物，而且標題至少對得上一邊，否則多半是雜訊
+        cand = [kv for kv in best.values() if len(kv[1]["papers"]) >= 2 or (kv[1]["drug"] and fit(kv) >= 1.5)]
+
+        def pre(kv) -> float:
+            docs = list(kv[1]["papers"].values())
+            return (2 * min(len(docs), 4) + fit(kv) + any(journal_tier(d["j"]) == 1 for d in docs)
+                    + (max(int(d["y"] or 0) for d in docs) >= dt.date.today().year)
+                    + 2 * bool(kv[1]["kinds"].get("safety")) - 4 * bool(hard_reason(kv[1]["x"], kv[0][1], docs)))
+        cand.sort(key=lambda kv: (-pre(kv), kv[0]))
+        print(f"[{label}] 訊號論文 {res.get('count')} 篇，白名單期刊 {len(papers)} 篇，"
+              f"拆出 {len(groups)} 組，合併後 {len(cand)} 組", flush=True)
+
+        found = []
+        done = full = 0
+        for (xl, y), g in cand[:MAX_CHECKS]:
             xq, yq = term_query(g["x"]), term_query(y)
-            n_tx = int(esearch(f"TriNetX[tiab] AND ({xq}) AND ({yq})", retmax=0)["count"])
+            both = f"({xq}) AND ({yq})"
+            n_tx = count(f"TriNetX[tiab] AND {both}")
             if n_tx > MAX_TRINETX:
+                done += 1
                 continue
-            key = f"{area}|{xl}|{y}"
+            n_ft = epmc_trinetx(g["x"], y)
+            if n_ft is not None and n_ft > 2 * MAX_TRINETX:
+                done += 1
+                continue
+            n_co = count(f"{both} AND {COHORT}", 10)
+            n_rct = count(f'{both} AND "randomized controlled trial"[pt]', 10)
+            n_sr = count(f"{both} AND {REVIEW}", 5)
+            if n_co > SATURATED[0] and n_sr > SATURATED[1]:
+                full += 1
+                continue
             docs = sorted(g["papers"].values(), key=lambda d: (d["y"], d["p"]), reverse=True)
-            t = {"k": key, "area": area, "x": xl, "y": text_form(y), "drug": g["drug"],
-                 "tx": n_tx, "n_sig": len(docs), "docs": docs[:5],
-                 "q": f"({xq}) AND ({yq})"}
-            if prev and ((key in prev_new) if same_day else (key not in prev_keys)):
+            why = hard_reason(g["x"], y, docs)
+            gap = gap_type(g["kinds"], n_co, n_sr)
+            score = (pre(((xl, y), g)) + {"signal": 4, "blank": 3, "nosr": 2, "mixed": 0}[gap]
+                     + 2 * (n_tx == 0 and not n_ft))
+            key = f"{area}|{xl}|{y}"
+            seen = first_seen.get(key) or today
+            t = {"k": key, "area": area, "x": xl, "y": text_form(y), "drug": g["drug"], "tx": n_tx, "ft": n_ft,
+                 "n_sig": len(docs), "kinds": g["kinds"], "co": n_co, "rct": n_rct, "sr": n_sr, "gap": gap,
+                 "score": round(score, 1), "f": seen, "docs": docs[:5], "q": both}
+            if why:
+                t["hard"] = why
+            if comparable and seen == today:
                 t["n"] = 1
-            topics.append(t)
-            print(f"  {xl} × {y}：訊號 {len(docs)}、TriNetX {n_tx}", flush=True)
-            kept += 1
+            found.append(t)
+            print(f"  {xl} × {y}：訊號 {len(docs)}、TriNetX {n_tx}/{n_ft}、世代 {n_co}、RCT {n_rct}、回顧 {n_sr} → {gap}"
+                  + (f"（{why}）" if why else ""), flush=True)
+        found.sort(key=lambda t: (-t["score"], t["k"]))
+        topics += found[:MAX_TOPICS]
+        used |= set(groups)                        # 同一組合不在後面的領域重複出現
+        stats[area] = {"found": int(res.get("count", 0)), "kept": len(papers), "pairs": len(cand),
+                       "checked": min(len(cand), MAX_CHECKS), "done": done, "full": full}
 
-    data = {"generated": today, "months": MONTHS, "signal": SIGNAL,
-            "new_since": (prev.get("new_since") if same_day else prev.get("generated")) or "",
-            "areas": [{"id": a, "label": l, "months": MONTHS_BY_AREA.get(a, MONTHS)} for a, l, _ in AREAS], "stats": stats, "topics": topics}
+    data = {"schema": SCHEMA, "generated": today, "months": MONTHS, "signal": SIGNAL,
+            "new_since": ((prev.get("new_since") if prev.get("generated") == today else prev.get("generated")) or "") if comparable else "",
+            "areas": [{"id": a, "label": l, "months": MONTHS_BY_AREA.get(a, MONTHS)} for a, l, _ in AREAS],
+            "stats": stats, "topics": topics}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"完成：{len(topics)} 個題目 → {OUT}")
