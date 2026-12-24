@@ -191,6 +191,59 @@ Query Builder 只會告訴你一個數字：符合條件的人有幾個。
   現在抄下來，投稿時直接用。
 </div>
 
+<h2 id="enough">事件數夠不夠？配對前先算</h2>
+<p>
+存活分析的檢定力看的是<strong>事件數</strong>，不是人數。十萬人裡只有 30 件事件，和一千人裡有 30 件差不多。
+題目做不下去，常常就是卡在這裡，所以花時間配對之前先算一次。
+</p>
+<div class="tw"><table>
+<thead><tr><th>真正的 HR</th><th>兩組合計需要的事件數（檢定力 80%）</th></tr></thead>
+<tbody>
+<tr><td>0.50 或 2.00</td><td>約 66</td></tr>
+<tr><td>0.60 或 1.67</td><td>約 121</td></tr>
+<tr><td>0.70 或 1.43</td><td>約 247</td></tr>
+<tr><td>0.80 或 1.25</td><td>約 631</td></tr>
+<tr><td>0.90 或 1.11</td><td>約 2,829</td></tr>
+</tbody></table></div>
+<p class="small">1:1 配對、雙尾 α = 0.05，依 Schoenfeld 公式（<a href="https://pubmed.ncbi.nlm.nih.gov/6354290/">PMID 6354290</a>）：事件數 = 4 ×（1.96 + 0.84）² ÷（ln HR）²。</p>
+
+<div class="calc" id="calc-events">
+  <div class="calc-t">小工具：這個題目看得到多大的差異？</div>
+  <div class="calc-row">
+    <label>A 組人數<input type="number" min="1" step="1" value="8000" data-k="a"></label>
+    <label>B 組人數<input type="number" min="1" step="1" value="12000" data-k="b"></label>
+    <label>兩組合計事件數<input type="number" min="0" step="1" value="300" data-k="e"></label>
+    <label>較小組配對成功（%）<input type="number" min="1" max="100" step="1" value="80" data-k="k"></label>
+  </div>
+  <label class="calc-chk"><input type="checkbox" data-k="p90"> 改用 90% 檢定力</label>
+  <div class="calc-out" aria-live="polite"></div>
+  <p class="calc-note">假設配對後的發生率和配對前兩組合計相同，實際會有出入，尤其是兩組病情差很多時。結果是粗估，只用來決定要不要往下做；寫進計畫書的樣本數請和統計師確認。</p>
+</div>
+<script>
+(function(){
+  var box=document.getElementById("calc-events"), out=box.querySelector(".calc-out");
+  function v(k){var e=box.querySelector('[data-k="'+k+'"]');return e.type==="checkbox"?e.checked:parseFloat(e.value);}
+  function run(){
+    var a=v("a"),b=v("b"),e=v("e"),k=v("k");
+    if(!(a>0&&b>0&&e>=0&&k>0&&k<=100)||e>a+b){out.textContent="請確認人數大於 0、事件數不超過總人數、配對比例在 1–100";return;}
+    var n=Math.floor(Math.min(a,b)*k/100), d=e/(a+b)*2*n;
+    var head="配對後約 <b>"+n.toLocaleString()+"</b> 對，預期兩組合計約 <b>"+Math.round(d).toLocaleString()+"</b> 件事件";
+    if(d<20){out.innerHTML=head+"<br><span class=\"calc-warn\">事件太少，HR 會非常不穩定。先考慮放寬結果定義、拉長追蹤或換題目。</span>";return;}
+    var h=Math.exp(2*(1.959964+(v("p90")?1.281552:0.841621))/Math.sqrt(d));
+    out.innerHTML=head+"<br>看得出的差異：HR ≤ <b>"+(1/h).toFixed(2)+"</b> 或 ≥ <b>"+h.toFixed(2)+"</b>"+
+      (h>2?"<br><span class=\"calc-warn\">只看得出兩倍以上的差異。結果不顯著時，不能說「沒有差別」。</span>":"");
+  }
+  box.querySelectorAll("input").forEach(function(i){i.addEventListener("input",run);i.addEventListener("change",run)}); run();
+})();
+</script>
+
+<div class="note warn">
+  <span class="t">查件數時的三個規矩</span>
+  <strong>一、先寫好停止標準再查</strong>，例如「合計不到 200 件就不做」，免得看到數字才找理由。<br>
+  <strong>二、只看兩組合計</strong>。配對前就比較兩組誰高誰低，容易變成看著答案選題目。<br>
+  <strong>三、看到 10 要小心</strong>。平台為了保護隱私，1–10 人都會顯示成 10，兩組各顯示 10 件時，實際可能各只有 1 件。
+</div>
+
 <h2 id="checklist">Explore 階段的檢查清單</h2>
 <ul class="check">
   <li>年齡分布的形狀符合設定的區間嗎？</li>
@@ -200,6 +253,7 @@ Query Builder 只會告訴你一個數字：符合條件的人有幾個。
   <li>打算當共變項的檢驗值，缺值率各是多少？記錄下來。</li>
   <li>HCO 數量是多少？會不會被單一機構主導？</li>
   <li>每一條條件的排除人數都抄進流程圖了嗎？</li>
+  <li>兩組合計的事件數，看得出你預期的差異嗎？（用上面的小工具算）</li>
 </ul>
     <nav class="pagenav">
     <a class="prev" href="05-cohort.html"><div class="d">上一章</div><div class="t">← 世代建構實戰</div></a>

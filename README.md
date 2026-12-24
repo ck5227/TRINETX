@@ -21,19 +21,27 @@ Explore Cohort 檢視 → Analytics 配對與存活分析 → 敏感度分析 �
 | `09-advanced.html` | 分層分析、CCA、lag period、競爭風險、IPTW、E-value |
 | `10-protocol.html` | Protocol Summary 與 Code List 範本 |
 | `11-pitfalls.html` | 常見陷阱與完整檢查清單 |
-| `12-resources.html` | 官方資源、統計教材、內容來源說明 |
+| `12-resources.html` | 官方資源、統計教材、方法學新證據、內容來源說明 |
+| `13-radar.html` | 最新期刊研究（每週自動更新） |
+| `14-debates.html` | 爭議題目：回顧或 TriNetX（每週自動更新） |
+| `15-consensus.html` | 毒物處置：爭論與共識（每週自動更新） |
+| `16-emerging.html` | 文獻缺口：TriNetX 沒人做的題目（每週自動更新） |
+| `17-glossary.html` | 名詞對照 |
 
 ## 檔案配置
 
 ```
 .
-├── index.html, 01-*.html … 12-*.html   ← 產生出來的網頁（GitHub Pages 直接服務這些）
+├── index.html, 01-*.html … 17-*.html   ← 產生出來的網頁（GitHub Pages 直接服務這些）
 ├── assets/
 │   ├── style.css                       ← 樣式表（含深色模式）
 │   └── site.js                         ← 深色模式切換、行動版選單、頁內目錄
 ├── _src/
 │   ├── pages/*.html                    ← 內容原始檔（只有內文，沒有頁首頁尾）
 │   └── fixfonts.py                     ← 把 SVG 內的字型變數展開成字面值
+├── data/*.json                         ← 13–16 頁讀的資料，由 scripts/ 產生，不要手改
+├── scripts/update_*.py                 ← 到 PubMed 抓資料；.github/workflows/radar.yml 每週一早上執行
+├── trinetx-methods.md                  ← 方法學知識庫（給 AI 助理讀）
 └── build.py                            ← 產生器：內容片段 + 版型 → 完整網頁
 ```
 
