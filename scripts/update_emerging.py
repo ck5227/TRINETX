@@ -34,10 +34,10 @@ EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 
 MONTHS = 18          # 往回看多久
 MONTHS_BY_AREA = {"tox": 36, "lithium": 36}   # 論文少的領域看久一點
-SCHEMA = 2           # 資料格式或選題規則大改時加一：那一次不標「本週新增」
-PER_AREA = 3000      # 每個領域最多看幾篇訊號論文（先看期刊，白名單內才抓全文資料）
+SCHEMA = 3           # 資料格式或選題規則大改時加一：那一次不標「本週新增」
+PER_AREA = 4000      # 每個領域最多看幾篇訊號論文（先看期刊，白名單內才抓全文資料）
 MAX_TOPICS = 30      # 每個領域最多列幾個題目
-MAX_CHECKS = 50      # 每個領域最多查幾組（控制執行時間）
+MAX_CHECKS = 60      # 每個領域最多查幾組（控制執行時間）
 FEW_COHORTS = 3      # 世代研究不超過這個數，視為「幾乎沒人做」
 MAX_TRINETX = 3      # TriNetX 論文超過這個數就不列（已經有人做了）
 
@@ -56,12 +56,15 @@ SIGNAL = ('(controversy[ti] OR controversies[ti] OR controversial[tiab] OR debat
           ' OR "safety concern"[tiab] OR "safety concerns"[tiab]'
           # 作者自己說證據不足（PubMed 的片語索引只收這幾種寫法）
           ' OR "knowledge gap"[tiab] OR "knowledge gaps"[tiab] OR "evidence gap"[tiab] OR "evidence gaps"[tiab]'
-          ' OR "data are lacking"[tiab] OR "data are limited"[tiab] OR "little is known"[tiab])')
+          ' OR "data are lacking"[tiab] OR "data are limited"[tiab] OR "little is known"[tiab]'
+          # 系統性回顧自己評為證據確定性低
+          ' OR "low certainty"[tiab] OR "very low certainty"[tiab])')
 # 每篇訊號論文屬於哪一種訊號（在標題＋摘要上比對）
 KINDS = [
     ("safety", re.compile(r"disproportionality|pharmacovigilance|FAERS|adverse event reporting|safety (?:signal|concern)", re.I)),
     ("conflict", re.compile(r"controvers|debate|conflicting|inconsistent|mixed results|pro-con", re.I)),
     ("gap", re.compile(r"remains? (?:unclear|uncertain|unknown)|(?:knowledge|evidence) gaps?|data are (?:lacking|limited)|little is known", re.I)),
+    ("lowcert", re.compile(r"low[- ]certainty|certainty of (?:the )?(?:available )?evidence (?:was|is|were|remains) (?:very |generally |mostly )?low", re.I)),
 ]
 LIMITS = ('AND english[la] NOT ("case reports"[pt] OR "published erratum"[pt] OR "retracted publication"[pt])'
           ' NOT (animals[mh] NOT humans[mh])')
@@ -100,6 +103,44 @@ HARD = [
     (re.compile(r"neonat|preterm|premature|newborn|infant", re.I), "新生兒：母嬰資料無法連結、日齡不夠細"),
     (re.compile(r"pharmacokinetic|concentration|dose-|dosing|healthy volunteers|phase 1|polymorphism|genotype|mendelian", re.I),
      "需要濃度、劑量或基因資料"),
+    (re.compile(r"xylazine|medetomidine|nitrous oxide|bromazolam|nitazene", re.I), "街頭或休閒使用沒有專屬代碼，暴露抓不完整"),
+    (re.compile(r"malaria|ebola|cholera", re.I), "TriNetX 的醫院多在美國，這類病人很少"),
+]
+# 標題看得出是實驗室、模型或基因研究的，不是臨床上的缺口
+LAB_RX = re.compile(r"\b(mice|mouse|murine|rats?|in vitro|neuronal|synaptic|mitochondri\w*|methylation|organoids?|iPSC|toxicology model|"
+                    r"transcriptom\w*|proteom\w*|mendelian|network toxicology|molecular docking)\b", re.I)
+
+# 可考慮的對照：同適應症、另一種藥。由上往下第一個符合的為準；只是設計起點
+COMPARATORS = [
+    (r"glucagon-like peptide|semaglutide|tirzepatide|liraglutide", "糖尿病用 SGLT2i；非糖尿病肥胖用其他減重藥"),
+    (r"sodium-glucose|glucosides|gliflozin", "GLP-1RA 或 DPP-4i"),
+    (r"^metformin", "DPP-4i 或 sulfonylurea（注意腎功能）"),
+    (r"pioglitazone|thiazolidinedione", "DPP-4i 或 sulfonylurea"),
+    (r"dipeptidyl", "SGLT2i 或 sulfonylurea"),
+    (r"^lithium", "valproate、lamotrigine 或 quetiapine（同為雙相情緒障礙症）"),
+    (r"quetiapine|olanzapine|clozapine|risperidone|haloperidol|antipsychotic", "同適應症的另一種抗精神病藥，例如 aripiprazole"),
+    (r"serotonin uptake|antidepressi", "不同機轉的抗憂鬱藥，例如 SSRI 對 SNRI 或 mirtazapine"),
+    (r"proton pump", "H2 blocker（例如 famotidine）"),
+    (r"hydroxymethylglutaryl|statin", "另一種 statin；跟未用藥者比容易有健康使用者偏差"),
+    (r"angiotensin receptor|sartan", "ACE inhibitor 或另一種 ARB"),
+    (r"angiotensin-converting", "ARB"),
+    (r"calcium channel|amlodipine|diltiazem|verapamil", "ARB 或 thiazide（同為高血壓）"),
+    (r"factor xa|anticoagulant|warfarin|apixaban|rivaroxaban", "DOAC 對 warfarin，或 DOAC 之間互比（同適應症）"),
+    (r"pregabalin|gabapentin", "pregabalin 對 gabapentin，或 duloxetine（同為神經痛）"),
+    (r"denosumab", "zoledronic acid 或口服雙磷酸鹽"),
+    (r"teriparatide|romosozumab|diphosphonate", "另一種骨鬆藥（注意骨折風險不同）"),
+    (r"calcitonin gene-related", "onabotulinumtoxinA 或 topiramate（同為偏頭痛預防）"),
+    (r"valproic|levetiracetam|carbamazepine|lamotrigine|phenytoin|anticonvulsant", "同適應症的另一種抗癲癇藥"),
+    (r"tacrolimus|cyclosporine|calcineurin", "tacrolimus 對 cyclosporine（同一種移植）"),
+    (r"checkpoint|taxoid|angiogenesis inhib|protein kinase inhib|antineoplastic", "同癌別、同期別的另一種標準治療"),
+    (r"linezolid|daptomycin|vancomycin", "vancomycin、daptomycin 或 linezolid 互比（同感染部位）"),
+    (r"etomidate|ketamine", "etomidate 對 ketamine（同為插管誘導）"),
+    (r"methadone|buprenorphine", "methadone 對 buprenorphine（同為鴉片類使用疾患）"),
+    (r"opioid|hydrocodone|oxycodone|tramadol|morphine|fentanyl", "另一種鴉片類，劑量與適應症相近者"),
+    (r"histamine h1", "第一代對第二代抗組織胺"),
+    (r"contracepti|progestin|estrogen", "另一種避孕方式或黃體素種類"),
+    (r"celecoxib|cyclooxygenase|anti-inflammatory agents, non-steroidal|ibuprofen", "celecoxib 對 naproxen 或 ibuprofen"),
+    (r"phenobarbital|benzodiazepine|lorazepam", "phenobarbital 對 benzodiazepine（同為戒斷治療）"),
 ]
 # 藥物「類別」標目：同一批論文同時有單一藥物時，優先用單一藥物
 CLASS_RX = re.compile(r"\b(agents?|antagonists?|agonists?|inhibitors?|drugs|preparations|hormones|compounds|derivatives|therapy|combinations?)\b", re.I)
@@ -118,6 +159,8 @@ CANON = [
     (re.compile(r"glucagon-like peptide|semaglutide|tirzepatide|liraglutide|dulaglutide|exenatide|incretin", re.I),
      "GLP-1 RA", GLP1.replace("[ti]", "[tiab]")),
     (re.compile(r"^lithium", re.I), "Lithium", "lithium[tiab]"),
+    (re.compile(r"sodium-glucose transporter 2|^glucosides$|(?:empa|dapa|cana)gliflozin", re.I), "SGLT2 inhibitors",
+     '"sodium-glucose transporter 2 inhibitors"[mh] OR SGLT2[tiab] OR empagliflozin[tiab] OR dapagliflozin[tiab] OR canagliflozin[tiab]'),
 ]
 Y_CANON = [(re.compile(r"^dementia|^alzheimer", re.I), "Dementia", "dementia[mh] OR dementia[tiab] OR alzheimer*[tiab]")]
 # 太籠統、當結果沒有意義的標目
@@ -180,6 +223,7 @@ def efetch(ids: list[str]) -> list[dict]:
             out.append({
                 "p": mc.findtext("PMID"),
                 "kinds": [k for k, rx in KINDS if rx.search(text)],
+                "text": text,
                 "human": any(h["d"] == "Humans" for h in heads),
                 "t": "".join(a.find("ArticleTitle").itertext()).strip().rstrip("."),
                 "j": mc.findtext("MedlineJournalInfo/MedlineTA") or "",
@@ -230,7 +274,7 @@ def in_title(name: str, title: str) -> bool:
     if canon(name)[1]:
         return any(rx.search(title) for rx, label, _ in CANON if label == canon(name)[0])
     words = [w for w in re.findall(r"[a-z]{5,}", name.lower())
-             if w not in {"agents", "disease", "diseases", "disorder", "disorders", "syndrome", "acute", "chronic", "inhibitors"}]
+             if w not in {"agents", "disease", "diseases", "disorder", "disorders", "syndrome", "acute", "chronic", "inhibitors", "pegol", "sodium", "chloride"}]
     return any(w[:7] in t for w in words)
 
 
@@ -244,6 +288,8 @@ def epmc_trinetx(x: str, y: str) -> int | None:
     def clause(name: str) -> str:
         if canon(name)[0] == "GLP-1 RA":
             words = ["GLP-1", "semaglutide", "tirzepatide", "liraglutide"]
+        elif canon(name)[0] == "SGLT2 inhibitors":
+            words = ["SGLT2", "empagliflozin", "dapagliflozin"]
         elif Y_CANON[0][0].search(name):
             words = ["dementia", "Alzheimer"]
         else:
@@ -265,11 +311,15 @@ def hard_reason(x: str, y: str, docs: list[dict]) -> str:
     return ""
 
 
+def comparator(x: str) -> str:
+    return next((why for rx, why in COMPARATORS if re.search(rx, x, re.I)), "")
+
+
 def gap_type(kinds: dict, cohorts: int, reviews: int) -> str:
-    """signal＝有安全訊號、世代研究少；blank＝幾乎沒有世代研究；nosr＝有研究沒回顧；mixed＝有回顧仍有爭議。"""
+    """signal＝有安全訊號、世代研究少；blank＝幾乎沒有世代研究；nosr＝有研究沒回顧；lowcert＝有回顧但自評證據確定性低；mixed＝有回顧仍有爭議。"""
     if cohorts <= FEW_COHORTS:
         return "signal" if kinds.get("safety") else "blank"
-    return "nosr" if reviews == 0 else "mixed"
+    return "nosr" if reviews == 0 else "lowcert" if kinds.get("lowcert") else "mixed"
 
 
 def split_xy(paper: dict, area: str) -> tuple[list[str], list[str], bool]:
@@ -325,13 +375,16 @@ def main() -> None:
         papers = efetch(ids) if ids else []
         groups: dict[tuple[str, str], dict] = {}
         for p in papers:
-            if not p["human"]:                     # 尚無 MeSH，或純細胞／動物研究
+            if not p["human"] or LAB_RX.search(p["t"]):   # 尚無 MeSH，或細胞／動物／模型研究
                 continue
             xs, ys, drug = split_xy(p, area)
             for x in xs:
                 for y in ys:
                     xl = canon(x)[0]
                     if xl == y or (xl, y) in used:
+                        continue
+                    # 單一藥物的標目若在標題摘要都找不到，多半是標目對應錯誤
+                    if area not in ("glp1", "lithium") and not CLASS_RX.search(x) and not in_title(x, p["text"]):
                         continue
                     g = groups.setdefault((xl, y), {"x": x, "drug": False, "papers": {}, "kinds": {}})
                     g["drug"] = g["drug"] or drug
@@ -384,13 +437,15 @@ def main() -> None:
             docs = sorted(g["papers"].values(), key=lambda d: (d["y"], d["p"]), reverse=True)
             why = hard_reason(g["x"], y, docs)
             gap = gap_type(g["kinds"], n_co, n_sr)
-            score = (pre(((xl, y), g)) + {"signal": 4, "blank": 3, "nosr": 2, "mixed": 0}[gap]
+            score = (pre(((xl, y), g)) + {"signal": 4, "blank": 3, "nosr": 2, "lowcert": 2, "mixed": 0}[gap]
                      + 2 * (n_tx == 0 and not n_ft))
             key = f"{area}|{xl}|{y}"
             seen = first_seen.get(key) or today
             t = {"k": key, "area": area, "x": xl, "y": text_form(y), "drug": g["drug"], "tx": n_tx, "ft": n_ft,
                  "n_sig": len(docs), "kinds": g["kinds"], "co": n_co, "rct": n_rct, "sr": n_sr, "gap": gap,
                  "score": round(score, 1), "f": seen, "docs": docs[:5], "q": both}
+            if comparator(g["x"]):
+                t["cmp"] = comparator(g["x"])
             if why:
                 t["hard"] = why
             if comparable and seen == today:

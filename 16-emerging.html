@@ -127,7 +127,7 @@
 <p class="small" id="em-count"></p>
 <div id="em-list"></div>
 
-<h2 id="gaps">四種缺口，做法不同</h2>
+<h2 id="gaps">五種缺口，做法不同</h2>
 <div class="tw"><table>
 <thead><tr><th style="width:24%">缺口</th><th style="width:34%">判斷方式</th><th>建議做法</th></tr></thead>
 <tbody>
@@ -137,6 +137,8 @@
   <td>先在 TriNetX 看人數與事件數。沒人做有時是因為事件太少，或臨床上不重要。</td></tr>
 <tr><td><strong>有研究，沒有系統性回顧</strong></td><td>世代研究 &gt;3 篇，近 5 年沒有系統性回顧</td>
   <td>可以寫系統性回顧；要做 TriNetX，就選前人沒用過的對照組或族群。</td></tr>
+<tr><td><strong>有回顧，但證據確定性低</strong></td><td>世代研究與系統性回顧都有，回顧的作者自評證據確定性低（low certainty）</td>
+  <td>先看回顧為什麼降級。如果是研究太小、事件太少，大型世代補得上；如果是混淆或偏差，換資料庫也補不了。</td></tr>
 <tr><td><strong>有回顧，仍有爭議</strong></td><td>世代研究與系統性回顧都有，近期論文仍說沒有定論</td>
   <td>先讀回顧，看分歧出在哪裡（對照組、族群、追蹤期），針對那一點設計。</td></tr>
 </tbody></table></div>
@@ -144,14 +146,15 @@
 <h2 id="how">題目怎麼來的</h2>
 <ol>
   <li><strong>找訊號論文</strong>：PubMed 近 <span id="em-months"></span>、白名單期刊（與<a href="13-radar.html#scope">最新期刊研究</a>同一份），
-    標題或摘要出現 controversial、conflicting results、safety signal、disproportionality、knowledge gap、little is known 這類字眼，排除病例報告與動物實驗。</li>
-  <li><strong>拆成暴露 × 結果</strong>：用 MeSH 副標目判斷角色。同一批論文拆出多個組合時，只留最貼近標題的一個。</li>
+    標題或摘要出現 controversial、conflicting results、safety signal、disproportionality、knowledge gap、low certainty 這類字眼，排除病例報告、動物與實驗室研究。</li>
+  <li><strong>拆成暴露 × 結果</strong>：用 MeSH 副標目判斷角色。同一批論文拆出多個組合時，只留最貼近標題的一個；藥名在標題和摘要都找不到的組合會刪掉。</li>
   <li><strong>查 TriNetX</strong>：PubMed 標題或摘要提到 TriNetX 的論文（不限年份），加上 Europe PMC 全文提到 TriNetX 的論文，後者包含預印本。世代研究超過 100 篇、系統性回顧又超過 5 篇的，視為研究已經很多，不列。</li>
   <li><strong>數現有研究</strong>：世代研究與隨機試驗看近 10 年，系統性回顧看近 5 年。</li>
+  <li><strong>可考慮的對照</strong>：依藥物類別給同適應症的另一種藥，是設計的起點。適應症、上市時間和病人嚴重度是否相近，仍要自己判斷。</li>
   <li><strong>推薦順序</strong>：安全訊號缺世代研究、TriNetX 0 篇、訊號論文多、期刊好、今年發表的在前；TriNetX 不容易做的往後排。</li>
 </ol>
 <p class="small">
-每個領域先挑最有希望的 50 組去查，所以不是全部。剛發表的論文要等幾週才有 MeSH 標目，最新的訊號會晚一點出現。
+每個領域先挑最有希望的 60 組去查，所以不是全部。剛發表的論文要等幾週才有 MeSH 標目，最新的訊號會晚一點出現。
 搜尋條件與規則在 <code>scripts/update_emerging.py</code> 開頭，可自行調整。
 </p>
 </div>
@@ -179,6 +182,7 @@ function render(D){
   var GAP={signal:["有安全訊號，世代研究少","用 active comparator、新使用者世代驗證這個訊號。"],
     blank:["幾乎沒有世代研究","先在 TriNetX 查人數與事件數，再決定值不值得做。"],
     nosr:["有研究，沒有系統性回顧","可寫系統性回顧，或用前人沒用過的對照組做 TriNetX。"],
+    lowcert:["有回顧，但證據確定性低","先看回顧為什麼降級；樣本或事件太少造成的，大型世代才補得上。"],
     mixed:["有回顧，仍有爭議","先讀最近的回顧，找出分歧點再設計。"]};
   var nNew=D.topics.filter(function(t){return t.n}).length;
   $("em-stamp").textContent="資料更新日："+D.generated+"　・　共 "+D.topics.length+" 個候選題目"+(D.new_since?"　・　自 "+D.new_since+" 以來新增 "+nNew+" 個":"")+"　・　來源：PubMed";
@@ -227,6 +231,7 @@ function render(D){
         el("div",{class:"em-tags"},tags),
         nums,
         GAP[t.gap]?el("p",{class:"em-do"},[el("strong",{text:"建議："}),GAP[t.gap][1]]):"",
+        t.cmp?el("p",{class:"em-do"},[el("strong",{text:"可考慮的對照："}),t.cmp]):"",
         docs,
         el("div",{class:"em-links"},links)
       ]));
