@@ -109,7 +109,7 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 <tr><td>新使用者設計（new-user design）</td><td>第一次領到研究藥物的日期</td></tr>
 <tr><td>主動比較組設計</td><td>兩組各自的第一次治療日（暴露組 ＝ 用藥日，對照組 ＝ 介入日）</td></tr>
 <tr><td>疾病後的預後研究</td><td>第一次符合疾病定義的診斷日</td></tr>
-<tr><td>暴露 vs 非暴露</td><td>非暴露組較難定義，通常要用配對或抽樣方式指派一個對應日期。<strong>盡量避免</strong>：「有用藥 vs 沒用藥」會引入 healthy-user bias 與適應症干擾，審稿人幾乎一定會要求改成主動比較組</td></tr>
+<tr><td>暴露 vs 非暴露</td><td>非暴露組沒有自然的時間零點。其他資料庫可以用抽樣指派一個假想日期（pseudo-index date），<strong>TriNetX 平台做不到</strong>（見下方說明）。<strong>盡量避免</strong>：「有用藥 vs 沒用藥」會引入 healthy-user bias 與適應症干擾，審稿人幾乎一定會要求改成主動比較組</td></tr>
 </tbody>
 </table>
 </div>
@@ -117,6 +117,19 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 平台在設定畫面提供多種 index event 的定義方式，並附有 <span class="path">Learn more</span> 連結說明各選項的意義。
 設定方式依研究而異，遇到不確定時務必點進去看清楚。
 </p>
+
+<div class="note danger" id="pseudo-index">
+  <span class="t">不要寫「為對照組指派假想的 index date」</span>
+  在 LIVE 平台上，index date 只能是病人<strong>真的發生過</strong>的事件（用藥、診斷、處置、就醫）。
+  平台不能隨機抽一個日期，也不能把用藥組的日期複製給配對到的對照。
+  <br><br>
+  2026 年一篇研究找到 13 篇宣稱用了這種設計的 TriNetX 論文，其中 8 篇寫明只用平台分析，
+  等於寫了一個不可能做到的方法。作者又問了 7 個生成式 AI 怎麼在 TriNetX 設定 index event，
+  <strong>有 6 個至少給了一種平台做不到的做法</strong>（<a href="https://pubmed.ncbi.nlm.nih.gov/41721987/">PMID 41721987</a>；另有投書回應，<a href="https://pubmed.ncbi.nlm.nih.gov/41721994/">PMID 41721994</a>）。
+  <br><br>
+  <strong>怎麼做：</strong>改用主動比較組。真的需要未用藥的對照時，選一個兩組都有的真實事件當起點，
+  例如同一種門診或同一項檢查。AI 給的平台操作步驟，務必先在畫面上試過再寫進論文。
+</div>
 
 <div class="note danger">
   <span class="t">兩組的 index date 必須是「可比較的時間點」</span>

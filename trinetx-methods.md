@@ -2,7 +2,7 @@
 
 > 單一真實來源。給 AI 助理（Claude Code / Claude Pro / Gemini Antigravity）載入，
 > 作為設計與審查 TriNetX 研究時的方法學基準。
-> 最後更新：2026-11-15 ・ 文獻範圍：2024-01 至 2026-11（第 8 節 GLP-1 專章另含 2024 年）
+> 最後更新：2026-12-24 ・ 文獻範圍：2024-01 至 2026-12（第 8 節 GLP-1 專章另含 2024 年）
 
 ---
 
@@ -49,7 +49,11 @@ Target trial emulation 框架
   例：GLP-1RA vs 飲食／運動衛教；Lithium vs Valproate；SGLT2i vs Metformin。
 - ⬛ **3. New-user design**——index date ＝ 首次處方日，排除既往使用者。
 - **4. 暴露需 ≥2 次處方**（降低暴露錯分類）。TriNetX 介面：number of instances ≥ 2。
+  ⚠️ index 定在第 1 次處方時，要求第 2 次會造成 **immortal time bias**。預設放敏感度分析；
+  若放主分析，兩組要求必須相同，且結果從 landmark（涵蓋第 2 次處方期限）之後起算。
 - ⬛ **5. 兩組 index date 必須是可比較的臨床決策點**，不可一組用「開始用藥」另一組用「首次診斷」。
+  **LIVE 平台不能指派 pseudo-index date**（隨機抽日期、或把用藥組日期複製給對照都做不到）；
+  2026 年已有論文點名 8 篇這樣寫的 TriNetX 研究，並指出多數 AI 工具會給錯誤建議（PMID 41721987）。
 - **6. 收案起點對齊藥物可得時間**（例：GLP-1RA 減重適應症 2014-12-23 FDA 核准）。
 - **7. 排除同時具備兩種暴露者。**
 
@@ -203,6 +207,16 @@ PSM 主分析 ＋ 分層 ＋ 各別 outcome ＋ lag period ＋ **負對照結果
 | GLP-1 RAs and risk of tuberculosis in T2D | Nat Commun 2026 | 42768061 | 感染症結果、免疫相關混淆處理 |
 | Valproate and infertility in men with epilepsy or bipolar disorder | Nat Commun 2025 | 40954165 | 精神科用藥 active comparator |
 
+**方法學新證據（2026-12-24 補，摘要皆已讀）**
+| 主題 | 期刊 | PMID | 重點 |
+| --- | --- | --- | --- |
+| TriNetX 論文中不可能的 index event | Eur J Epidemiol 2026 | 41721987 | 13 篇宣稱 pseudo-index，8 篇僅用平台；7 個 AI 工具中 6 個給錯誤建議（投書回應 41721994，未讀到全文） |
+| TTE 與 RCT 一致性統合分析 | BMJ 2026 | 42156120 | 更正後：106 對，r 0.58（0.43–0.69），ROR 0.97（0.92–1.03）；貼近設計 62 對 r 0.83。PubMed 摘要仍是更正前數字 |
+| 心衰竭 TTE 偏差評估 | Nat Commun 2026 | 42443168 | PSM、IPTW、TMLE、Transformer 都未重現 RCT；適應症干擾強時方法救不了設計 |
+| CKD ICD-10 驗證（TriNetX US） | BMJ Health Care Inform 2026 | 42869612 | ≥3 期：敏感度 64.1%、特異度 95.6%、PPV 73.8%；限定時間 PPV 約 96% |
+| 急診就診 TriNetX vs NHAMCS | Am J Emerg Med 2026 | 43072056 | 住院 8.8% vs 11.5%；床邊處置記錄較少、藥物記錄較多 |
+| TriNetX 衰弱指數 | Arch Gerontol Geriatr 2026 | 43223085 | 30 組診斷碼；≥65 歲研究可納入配對 |
+
 **方法學綜論（非原著，但值得先讀）**
 A comprehensive review of methodologies and application to use the real-world data and
 analytics platform TriNetX — PMC11931024。系統整理 TriNetX 的資料結構、分析選項與方法學陷阱。
@@ -255,6 +269,7 @@ OR "Alzheimers Dement"[ta] OR "Mol Psychiatry"[ta])
 - 被要求寫方法段落時，用第 3 節句型，不要自創寫法。
 - 提到 IPTW / Fine–Gray 時，**先問使用者是哪一層存取環境（特別是有沒有 LUCID）**，
   不要直接假設「做不到」或「要下載資料」。只有第 1 層時，給第 4 節的五項補強。
+- **給平台操作步驟時**：不確定介面做不做得到就直說，並請使用者在畫面上試過。絕不可建議在 LIVE 指派 pseudo-index date。
 - 引用本文第 5 節的 PMID 前，若使用者要細節，請實際查證該篇內容，不要憑 PMID 臆測。
 - 本文列出的平台限制（共變項窗口、outcome 只能 OR、BMI≥50、易受傷害族群）會隨版本變動，
   重要決策前提醒使用者在平台上再確認一次。

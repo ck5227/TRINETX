@@ -197,6 +197,19 @@ Count 的時候不要只看 Patients，也要看 HCOs。
 兩組的收案期間要對齊上市時間，論文裡也要<strong>分別報告兩組的追蹤時間</strong>；差太多時改用固定追蹤期。
 </p>
 
+<h3>11. 寫了平台做不到的方法</h3>
+<p>
+最常見的是「為未用藥組指派假想的 index date」。LIVE 平台只能用真實事件當 index。
+已有研究點名 8 篇這樣寫的論文，也發現多數生成式 AI 會給出錯誤的操作建議（見<a href="07-analytics.html#pseudo-index">第 07 章</a>）。
+<strong>方法段落只寫你在畫面上真的做過的步驟。</strong>
+</p>
+
+<h3>12. 用「後來發生的事」決定誰能收案</h3>
+<p>
+例如要求用藥後還有第 2 次處方，或用藥後 3 個月仍有就醫紀錄。能滿足條件的人一定活到了那時候，
+這就是不死時間偏差。兩組的要求要相同，結果也要從那個時間點之後才開始算（見<a href="04-criteria.html#instances">第 04 章</a>）。
+</p>
+
 <h2 id="limits">平台本身的硬性限制</h2>
 <div class="tw">
 <table>
@@ -278,6 +291,8 @@ Count 的時候不要只看 Patients，也要看 HCOs。
 <ul class="check">
   <li>用的是 Compare Outcomes（除非有特殊理由）</li>
   <li>兩組的 index date 定義是可比較的臨床決策點</li>
+  <li>Index event 是真實發生過的事件，沒有寫「假想的 index date」</li>
+  <li>若收案條件用到 index 之後的事件，兩組要求相同，且結果從該時間點之後起算</li>
   <li>Baseline time window 長度已決定並記錄</li>
   <li>共變項清單寫下來了，每一項都說得出為什麼在清單裡</li>
   <li>共變項全部來自 index date 之前，沒有中介變項</li>
@@ -321,7 +336,7 @@ Count 的時候不要只看 Patients，也要看 HCOs。
       <p>供臨床研究人員自學使用的非官方整理。</p>
       <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
       <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
-      <span class="stamp">最後更新 2026-12-23</span>
+      <span class="stamp">最後更新 2026-12-24</span>
     </div>
     <div>
       <h5>每週自動更新</h5>

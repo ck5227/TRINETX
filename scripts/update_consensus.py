@@ -49,7 +49,7 @@ T = lambda title, issue, cq, tw, aha=False: dict(title=title, issue=issue, cq=cq
 
 TOPICS = [
     T("腸胃道除污：活性碳、洗胃、全腸道灌洗",
-      "超過一小時後是否仍有益、哪些中毒值得多劑活性碳、洗胃還有沒有角色，證據多來自志願者研究與觀察性資料。",
+      "2026 年國際共識把活性碳的時間放寬：許多毒物在服用後 6 小時內經個別評估仍適合，持續吸收時可以更晚；鋰、鐵、鉛、甲醇、乙二醇、metformin 等則不適用。仍有爭論的是證據多為志願者與觀察性資料、是否為了給活性碳而插管，以及洗胃還有沒有角色。",
       '"activated charcoal"[ti] OR "gastrointestinal decontamination"[ti] OR "gastric lavage"[ti] OR "whole bowel irrigation"[ti]',
       "#decontamination"),
     T("Acetaminophen 中毒",
@@ -73,7 +73,7 @@ TOPICS = [
       f'(digoxin[ti] OR digitalis[ti] OR "cardiac glycoside"[ti] OR "cardiac glycosides"[ti]) AND {P}',
       "digoxin/", True),
     T("三環抗憂鬱劑／鈉通道阻斷劑中毒",
-      "碳酸氫鈉的目標與終點、何時改用高張食鹽水、lipid emulsion 或體外循環。",
+      "碳酸氫鈉的起始門檻與終點、何時改用高張食鹽水、lipid emulsion 或體外循環。美國毒物中心主任的調查（30 人回覆）中，建議給碳酸氫鈉的 QRS 門檻中位數是 120 毫秒，1997 年是 100 毫秒。",
       f'("tricyclic antidepressant"[ti] OR "tricyclic antidepressants"[ti] OR "sodium channel"[ti]) AND {P}',
       "tca/", True),
     T("Lipid emulsion（脂肪乳劑）",
@@ -81,7 +81,7 @@ TOPICS = [
       f'(("lipid emulsion"[ti] OR "lipid resuscitation"[ti] OR "intravenous lipid"[ti]) AND ({P} OR "local anesthetic"[ti] OR "local anaesthetic"[ti])) OR "local anesthetic systemic toxicity"[ti]',
       "local-anesthetics/", True),
     T("Lithium 中毒",
-      "以血中濃度、腎功能還是神經症狀決定透析；急性與慢性中毒的門檻是否該不同。",
+      "以血中濃度、腎功能還是神經症狀決定透析；急性與慢性中毒的門檻是否該不同。2026 年 23 家醫院的觀察性研究（548 次中毒）發現，有沒有照 EXTRIP 建議透析，60 天神經後遺症與住院死亡沒有顯著差異，但病情較重的人較常透析，不能當成透析無效。",
       f'lithium[ti] AND {P} NOT (marine[ti] OR organisms[ti] OR reproductive[ti] OR aquatic[ti] OR batteries[ti])',
       "lithium/"),
     T("Valproic acid 中毒",
