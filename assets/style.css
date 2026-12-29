@@ -1,57 +1,57 @@
 /* TriNetX 教學網站 — 樣式表
-   設計方向：期刊式排版（宋體標題＋黑體內文）、暖色紙張底、柔和陰影。
+   設計方向：印刷品式排版。宋體標題、黑體內文、細線分隔；不用漸層、陰影、圓角膠囊與懸浮動畫。
    顏色全部走 CSS 變數，各頁自帶的 <style> 也沿用這些變數。 */
 :root{
-  --bg:#f6f5f0; --surface:#ffffff; --surface-2:#f2f1eb; --surface-3:#e9e7df;
-  --ink:#13202b; --ink-2:#45515e; --ink-3:#7a838e;
-  --line:#e2dfd6; --line-2:#ecebe4;
-  --brand:#0b6a80; --brand-2:#075062; --brand-soft:#e1eff1; --brand-glow:rgba(11,106,128,.14);
-  --accent:#b4531a; --accent-soft:#f9ebe0;
-  --gold:#a8822f;
-  --ok:#1b6c48; --ok-soft:#e2f2ea;
-  --warn:#8a6100; --warn-soft:#faf0d6;
-  --danger:#a32a2a; --danger-soft:#fbe8e8;
-  --hero-a:#ffffff; --hero-b:#e6f1f2; --hero-dot:rgba(11,106,128,.12);
-  --topbar:rgba(246,245,240,.82);
-  --shadow-sm:0 1px 2px rgba(19,32,43,.04),0 2px 6px rgba(19,32,43,.04);
-  --shadow-md:0 2px 4px rgba(19,32,43,.04),0 12px 28px rgba(19,32,43,.09);
-  --radius:12px; --radius-lg:18px;
+  --bg:#fbfaf7; --surface:#ffffff; --surface-2:#f3f1ec; --surface-3:#e8e5de;
+  --ink:#1c1b19; --ink-2:#4a4844; --ink-3:#817d76;
+  --line:#dcd8cf; --line-2:#ebe8e1;
+  --brand:#1f4a78; --brand-2:#163657; --brand-soft:#eef2f6; --brand-glow:rgba(31,74,120,.18);
+  --accent:#96381c; --accent-soft:#f7efe9;
+  --gold:#8a6d2c;
+  --ok:#2b6148; --ok-soft:#eef4f0;
+  --warn:#7a5a0c; --warn-soft:#f8f3e4;
+  --danger:#952f2f; --danger-soft:#f8eded;
+  --hero-a:transparent; --hero-b:transparent; --hero-dot:transparent;
+  --topbar:#fbfaf7;
+  --shadow-sm:none;
+  --shadow-md:0 6px 20px rgba(28,27,25,.10);
+  --radius:3px; --radius-lg:3px;
   --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Cascadia Mono","Liberation Mono",Menlo,monospace;
-  --sans:"Inter","Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+  --sans:"Noto Sans TC","Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,"Times New Roman",serif;
   --maxw:860px;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0c1015; --surface:#131920; --surface-2:#19212a; --surface-3:#212b36;
-    --ink:#e9edf2; --ink-2:#a8b3c1; --ink-3:#78849a;
-    --line:#242e39; --line-2:#1c242e;
-    --brand:#5ebdd5; --brand-2:#94d5e6; --brand-soft:#10303a; --brand-glow:rgba(94,189,213,.16);
-    --accent:#e39c66; --accent-soft:#33241a; --gold:#d4b064;
-    --ok:#63c396; --ok-soft:#14291f;
-    --warn:#d9b25a; --warn-soft:#2b2517;
-    --danger:#e58585; --danger-soft:#2e1a1a;
-    --hero-a:#131920; --hero-b:#0f2b33; --hero-dot:rgba(94,189,213,.13);
-    --topbar:rgba(12,16,21,.78);
-    --shadow-sm:0 1px 2px rgba(0,0,0,.3);
-    --shadow-md:0 2px 4px rgba(0,0,0,.3),0 12px 28px rgba(0,0,0,.35);
-    color-scheme:dark;
+    --bg:#171615; --surface:#1d1c1a; --surface-2:#242321; --surface-3:#2e2c29;
+    --ink:#e9e5dd; --ink-2:#b3aea4; --ink-3:#857f75;
+    --line:#35322e; --line-2:#292725;
+    --brand:#a3bedb; --brand-2:#c4d6ea; --brand-soft:#212a34; --brand-glow:rgba(163,190,219,.22);
+    --accent:#dc9d7f; --accent-soft:#2f2520; --gold:#cdb06c;
+    --ok:#8cc0a4; --ok-soft:#1e2823;
+    --warn:#d6b566; --warn-soft:#2a261b;
+    --danger:#e09090; --danger-soft:#2d2020;
+    --hero-a:transparent; --hero-b:transparent; --hero-dot:transparent;
+    --topbar:#171615;
+    --shadow-sm:none;
+    --shadow-md:0 6px 20px rgba(0,0,0,.45);
+  color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0c1015; --surface:#131920; --surface-2:#19212a; --surface-3:#212b36;
-  --ink:#e9edf2; --ink-2:#a8b3c1; --ink-3:#78849a;
-  --line:#242e39; --line-2:#1c242e;
-  --brand:#5ebdd5; --brand-2:#94d5e6; --brand-soft:#10303a; --brand-glow:rgba(94,189,213,.16);
-  --accent:#e39c66; --accent-soft:#33241a; --gold:#d4b064;
-  --ok:#63c396; --ok-soft:#14291f;
-  --warn:#d9b25a; --warn-soft:#2b2517;
-  --danger:#e58585; --danger-soft:#2e1a1a;
-  --hero-a:#131920; --hero-b:#0f2b33; --hero-dot:rgba(94,189,213,.13);
-  --topbar:rgba(12,16,21,.78);
-  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
-  --shadow-md:0 2px 4px rgba(0,0,0,.3),0 12px 28px rgba(0,0,0,.35);
+  --bg:#171615; --surface:#1d1c1a; --surface-2:#242321; --surface-3:#2e2c29;
+    --ink:#e9e5dd; --ink-2:#b3aea4; --ink-3:#857f75;
+    --line:#35322e; --line-2:#292725;
+    --brand:#a3bedb; --brand-2:#c4d6ea; --brand-soft:#212a34; --brand-glow:rgba(163,190,219,.22);
+    --accent:#dc9d7f; --accent-soft:#2f2520; --gold:#cdb06c;
+    --ok:#8cc0a4; --ok-soft:#1e2823;
+    --warn:#d6b566; --warn-soft:#2a261b;
+    --danger:#e09090; --danger-soft:#2d2020;
+    --hero-a:transparent; --hero-b:transparent; --hero-dot:transparent;
+    --topbar:#171615;
+    --shadow-sm:none;
+    --shadow-md:0 6px 20px rgba(0,0,0,.45);
   color-scheme:dark;
 }
 
@@ -60,7 +60,7 @@ html{scroll-padding-top:84px}
 html.smooth{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
   font-size:16.5px;line-height:1.85;-webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;font-feature-settings:"cv11","ss01"}
+  text-rendering:optimizeLegibility;font-kerning:normal}
 ::selection{background:var(--brand-glow);color:var(--ink)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -434,3 +434,113 @@ table.gl td:first-child strong{font-family:var(--serif)}
   table.gl td:last-child{font-size:.85rem;margin-top:.3rem}
   table.gl td:last-child:not(:empty)::before{content:"詳見：";color:var(--ink-3)}
 }
+
+
+/* ==========================================================================
+   印刷品式排版（2026-12 改版）
+   以下規則蓋過前面的卡片式外觀：平面、細線、少裝飾。
+   ========================================================================== */
+/* 頂欄：實色、細線，不用毛玻璃 */
+.topbar{-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--ink)}
+.brand .mark{filter:none;width:26px;height:26px}
+.brand small{letter-spacing:.06em}
+.toplink{border-radius:0;padding:.3rem .2rem;margin:0 .45rem}
+.toplink:hover{background:none;text-decoration:underline;text-underline-offset:4px}
+.toplink .dot,.sidebar h4 .live{display:none}
+.iconbtn{border-radius:var(--radius)}
+.iconbtn:hover{box-shadow:none}
+.progress{background:var(--ink);height:2px}
+.search input{border-radius:var(--radius)}
+.search kbd{border-radius:2px}
+.search-results a{border-radius:2px}
+
+/* 側欄：文字清單，作用中項目只用左側線 */
+.sidebar h4{letter-spacing:.08em;text-transform:none;font-size:.76rem;color:var(--ink-2);margin-left:.75rem}
+.sidebar h4::after{display:none}
+.sidebar a{border-radius:0}
+.sidebar a:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+.sidebar a.active{background:none;box-shadow:none;outline:0;color:var(--ink);font-weight:700}
+.sidebar a.active::before{left:0;top:0;bottom:0;width:2px;border-radius:0;background:var(--accent)}
+.sidebar a.active .n{color:var(--accent)}
+.sidebar .subnav a{border-radius:0}
+.sidebar .subnav a:hover{background:none}
+.sidebar .subnav a.on{color:var(--ink)}
+.sidebar .subnav a.on::before{background:var(--accent);border-radius:0}
+
+/* 頁首：不用色塊，只留章號、標題、引言與一條線 */
+.hero{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;
+  overflow:visible;padding:.6rem 0 1.7rem;margin-bottom:2.2rem}
+.hero::after{display:none}
+.hero[data-n]::before{content:"第 " attr(data-n) " 章";position:static;display:block;opacity:1;
+  font-family:var(--sans);font-size:.8rem;font-weight:500;letter-spacing:.12em;color:var(--accent);
+  line-height:1.6;margin-bottom:.5rem}
+.hero[data-n] .eyebrow{display:none}
+@media(max-width:640px){.hero{padding:.3rem 0 1.3rem;border-radius:0}.hero[data-n]::before{font-size:.76rem}}
+.eyebrow{display:block;background:none;padding:0;border-radius:0;letter-spacing:.12em;text-transform:none;
+  font-weight:500;font-size:.8rem;color:var(--accent);margin-bottom:.5rem}
+.eyebrow::before{display:none}
+h1{font-size:2.15rem;line-height:1.35;letter-spacing:0}
+.lede{font-size:1.04rem}
+
+/* 小節標題：上方一條細線，取代漸層色條 */
+h2{border-top:1px solid var(--line);padding-top:1.5rem;margin-top:3rem}
+h2::before{display:none}
+hr{background:var(--line)}
+a{text-decoration-color:color-mix(in srgb,var(--brand) 55%,transparent)}
+code{border-radius:2px;color:var(--ink);border-color:var(--line)}
+.path{border-radius:2px;box-shadow:none}
+.tag{border-radius:2px}
+::selection{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+
+/* 提示框：只留左側線與很淡的底色 */
+.note{border:0;border-inline-start:2px solid var(--brand);border-radius:0;padding:.85rem 1.15rem}
+.note.warn{border-inline-start-color:var(--warn)}
+.note.danger{border-inline-start-color:var(--danger)}
+.note.ok{border-inline-start-color:var(--ok)}
+.note .t{font-family:var(--sans);font-size:.86rem;letter-spacing:.04em}
+
+/* 步驟：純數字，不用漸層圓球 */
+ol.steps>li{border-inline-start:1px solid var(--line);padding-left:2.3rem}
+ol.steps>li::before{background:var(--bg);color:var(--ink);border:1px solid var(--ink);box-shadow:0 0 0 5px var(--bg);
+  font-family:var(--serif);font-size:.9rem;width:1.8rem;height:1.8rem;inset-inline-start:-.92rem}
+
+/* 表格：三線表 */
+.tw{border:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);border-radius:0;background:none}
+table{background:none}
+thead th{background:none;text-transform:none;letter-spacing:.02em;font-size:.84rem;color:var(--ink);
+  border-bottom:1px solid var(--ink)}
+tbody tr:hover{background:var(--surface-2)}
+
+/* 圖與卡片：細框、不浮起 */
+figure{border-radius:var(--radius);padding:1.1rem}
+figcaption{font-size:.84rem}
+.tile{transition:border-color .15s}
+a.tile:hover{transform:none;box-shadow:none;border-color:var(--ink)}
+a.tile:hover::after{transform:none;color:var(--ink)}
+.tile .k{background:none;padding:0;border-radius:0;color:var(--accent);letter-spacing:.08em;font-family:var(--sans);font-weight:500}
+.db-card:hover,.cs-card:hover,.em-card:hover{box-shadow:none;border-color:var(--ink-3)!important}
+.pagenav a{transition:border-color .15s}
+.pagenav a:hover{transform:none;box-shadow:none;border-color:var(--ink)}
+.pagenav .d{text-transform:none;letter-spacing:.08em}
+.pagenav .t{color:var(--ink)}
+.toc{border:0;border-left:2px solid var(--line);border-radius:0;background:none;padding:.2rem 0 .2rem 1.2rem}
+.toc .t{text-transform:none;letter-spacing:.08em}
+.calc{border-top:2px solid var(--ink)}
+.calc input[type="number"],.gl-filter input,select,input[type="search"],input[type="text"]{border-radius:var(--radius)}
+.calc-out{border-radius:0;background:var(--surface-2);border-left:2px solid var(--brand)}
+.calc-out b{color:var(--ink)}
+.check-meta .bar{border-radius:0;height:3px}
+.check-meta .bar i{background:var(--brand)}
+.check-meta button{border-radius:var(--radius)}
+ul.check li::before{border-radius:2px;border-width:1.4px;border-color:var(--ink-2)}
+ul.check.live li{border-radius:0}
+
+/* 頁尾與回頂鈕 */
+footer.site{background:none;border-top:1px solid var(--ink)}
+footer.site h5{text-transform:none;letter-spacing:.08em}
+footer.site .stamp{background:none;border:0;padding:0;border-radius:0}
+.totop{border-radius:var(--radius);box-shadow:none}
+.scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* 各頁自帶的膠囊形標籤、按鈕一律改成方角 */
+main [class*="-tag"],main [class*="-chip"],main [class*="-pill"],main [class*="-more"],main [class*="-btn"]{border-radius:2px!important}

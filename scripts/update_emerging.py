@@ -324,6 +324,7 @@ REVIEWED = {
     "GLP-1 RA|Wet Macular Degeneration": ("40471562", "加拿大安大略省世代", "2026-12-30"),
     "GLP-1 RA|Intestinal Obstruction": ("42572004", "日本保險資料世代，對照 SGLT2i", "2026-12-30"),
     "Angiotensin Receptor Antagonists|Chemical and Drug Induced Liver Injury": ("38512445", "世代研究", "2026-12-30"),
+    "Celecoxib|Central Nervous System Diseases": ("36063443", "中風已有多篇世代研究，NSAID 之間互比", "2026-12-30"),
     "Flumazenil|Coma": ("42154489", "傾向分數配對世代", "2026-12-30"),
 }
 

@@ -59,14 +59,9 @@ NAV = [
 ORDER = [(f, n, t) for _, items in NAV for (f, n, t) in items]
 
 MARK = (
-    '<svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">'
-    '<rect x="1.2" y="1.2" width="29.6" height="29.6" rx="7.5" '
-    'fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/>'
-    '<circle cx="10" cy="10.5" r="3.1" fill="var(--brand)"/>'
-    '<circle cx="22" cy="10.5" r="3.1" fill="var(--brand)" opacity=".45"/>'
-    '<circle cx="16" cy="22" r="3.1" fill="var(--brand)" opacity=".75"/>'
-    '<path d="M12.4 12.4 15 19.2M19.6 12.4 17 19.2M13.1 10.5h5.8" '
-    'stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">'
+    '<rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+    '<path d="M8 10h16M16 10v13" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'
 )
 
 TEMPLATE = """<!doctype html>
@@ -81,13 +76,13 @@ TEMPLATE = """<!doctype html>
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1015" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171615" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css?v={ver}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#x1F9EA;</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231c1b19'/><path d='M8 10h16M16 10v13' fill='none' stroke='%23fbfaf7' stroke-width='3'/></svg>">
 </head>
 <body>
 <header class="topbar">
@@ -99,9 +94,9 @@ TEMPLATE = """<!doctype html>
       <kbd>/</kbd>
       <div class="search-results" id="searchResults" role="listbox" hidden></div>
     </div>
-    <a class="toplink" href="13-radar.html"><span class="dot"></span>每週自動更新</a>
+    <a class="toplink" href="13-radar.html">每週更新</a>
     <a class="toplink" href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 ↗</a>
-    <button class="iconbtn" id="navToggle" aria-label="開關選單" aria-expanded="false">☰ 目錄</button>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單" aria-expanded="false">目錄</button>
     <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
   </div>
   <div class="progress" id="progress"></div>
