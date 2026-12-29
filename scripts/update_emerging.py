@@ -311,6 +311,23 @@ def hard_reason(x: str, y: str, docs: list[dict]) -> str:
     return ""
 
 
+# 人工查核：程式列為缺口，但查證後已有大型世代研究的組合（PMID、說明、查核日期）
+# 鍵是「暴露|結果」，與 data/emerging.json 裡 k 欄位去掉領域後相同
+REVIEWED = {
+    "SGLT2 inhibitors|Death, Sudden, Cardiac": ("43194762", "北歐三國模擬試驗，對照 DPP-4i", "2026-12-30"),
+    "Phosphodiesterase 5 Inhibitors|Hearing Loss": ("29512263", "美國保險資料世代，37 萬名使用者", "2026-12-30"),
+    "Histamine H1 Antagonists|Dementia": ("42250644", "TriNetX 模擬試驗", "2026-12-30"),
+    "Telmisartan|Dementia": ("41686713", "世代研究，對照其他 ARB 與 ACEI", "2026-12-30"),
+    "Quetiapine Fumarate|Diabetic Ketoacidosis": ("24581419", "加拿大與英國世代，72 萬人", "2026-12-30"),
+    "Hydrocodone|Opiate Overdose": ("41316177", "美國保險資料世代，SSRI 之間互比", "2026-12-30"),
+    "GLP-1 RA|Taste Disorders": ("42348217", "TriNetX 世代研究", "2026-12-30"),
+    "GLP-1 RA|Wet Macular Degeneration": ("40471562", "加拿大安大略省世代", "2026-12-30"),
+    "GLP-1 RA|Intestinal Obstruction": ("42572004", "日本保險資料世代，對照 SGLT2i", "2026-12-30"),
+    "Angiotensin Receptor Antagonists|Chemical and Drug Induced Liver Injury": ("38512445", "世代研究", "2026-12-30"),
+    "Flumazenil|Coma": ("42154489", "傾向分數配對世代", "2026-12-30"),
+}
+
+
 def comparator(x: str) -> str:
     return next((why for rx, why in COMPARATORS if re.search(rx, x, re.I)), "")
 
@@ -446,6 +463,10 @@ def main() -> None:
                  "score": round(score, 1), "f": seen, "docs": docs[:5], "q": both}
             if comparator(g["x"]):
                 t["cmp"] = comparator(g["x"])
+            if f"{xl}|{y}" in REVIEWED:
+                rp, rw, rd = REVIEWED[f"{xl}|{y}"]
+                t["done"] = {"p": rp, "w": rw, "d": rd}
+                t["score"] = round(score - 6, 1)
             if why:
                 t["hard"] = why
             if comparable and seen == today:

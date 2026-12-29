@@ -122,6 +122,7 @@
 <div class="em-filters">
   <label><input type="checkbox" id="em-zero"> 只看 TriNetX 0 篇</label>
   <label><input type="checkbox" id="em-hard" checked> 隱藏 TriNetX 不容易做的</label>
+  <label><input type="checkbox" id="em-done" checked> 隱藏查證後已有人做的</label>
   <label><input type="checkbox" id="em-new"> 只看本週新增</label>
 </div>
 <p class="small" id="em-count"></p>
@@ -151,6 +152,7 @@
   <li><strong>查 TriNetX</strong>：PubMed 標題或摘要提到 TriNetX 的論文（不限年份），加上 Europe PMC 全文提到 TriNetX 的論文，後者包含預印本。世代研究超過 100 篇、系統性回顧又超過 5 篇的，視為研究已經很多，不列。</li>
   <li><strong>數現有研究</strong>：世代研究與隨機試驗看近 10 年，系統性回顧看近 5 年。</li>
   <li><strong>可考慮的對照</strong>：依藥物類別給同適應症的另一種藥，是設計的起點。適應症、上市時間和病人嚴重度是否相近，仍要自己判斷。</li>
+  <li><strong>人工查核</strong>：程式數的是「同時提到兩者」的論文，會漏掉用字不同的研究。逐題查證後發現已有大型世代研究的，會標成「查證後已有人做」並預設收起來。沒有標記不代表查過，只代表還沒有人查。</li>
   <li><strong>推薦順序</strong>：安全訊號缺世代研究、TriNetX 0 篇、訊號論文多、期刊好、今年發表的在前；TriNetX 不容易做的往後排。</li>
 </ol>
 <p class="small">
@@ -184,8 +186,8 @@ function render(D){
     nosr:["有研究，沒有系統性回顧","可寫系統性回顧，或用前人沒用過的對照組做 TriNetX。"],
     lowcert:["有回顧，但證據確定性低","先看回顧為什麼降級；樣本或事件太少造成的，大型世代才補得上。"],
     mixed:["有回顧，仍有爭議","先讀最近的回顧，找出分歧點再設計。"]};
-  var nNew=D.topics.filter(function(t){return t.n}).length;
-  $("em-stamp").textContent="資料更新日："+D.generated+"　・　共 "+D.topics.length+" 個候選題目"+(D.new_since?"　・　自 "+D.new_since+" 以來新增 "+nNew+" 個":"")+"　・　來源：PubMed";
+  var nNew=D.topics.filter(function(t){return t.n}).length, nDone=D.topics.filter(function(t){return t.done}).length;
+  $("em-stamp").textContent="資料更新日："+D.generated+"　・　共 "+D.topics.length+" 個候選題目"+(nDone?"，其中 "+nDone+" 個查證後已有人做":"")+(D.new_since?"　・　自 "+D.new_since+" 以來新增 "+nNew+" 個":"")+"　・　來源：PubMed";
   $("em-months").textContent=D.areas.map(function(a){return a.label+" "+a.months+" 個月"}).join("、");
   $("em-gap").appendChild(el("option",{value:"",text:"全部缺口類型"}));
   Object.keys(GAP).forEach(function(k){var n=D.topics.filter(function(t){return t.gap===k}).length;
@@ -199,8 +201,8 @@ function render(D){
   D.areas.forEach(function(a){var n=D.topics.filter(function(t){return t.area===a.id}).length;$("em-areas").appendChild(chip(a.id,a.label+"（"+n+"）"))});
 
   function draw(){
-    var zero=$("em-zero").checked, noHard=$("em-hard").checked, nw=$("em-new").checked, gap=$("em-gap").value, by=$("em-sort").value;
-    var hit=D.topics.filter(function(t){return (!area||t.area===area)&&(!zero||(t.tx===0&&!t.ft))&&(!noHard||!t.hard)&&(!nw||t.n)&&(!gap||t.gap===gap)});
+    var zero=$("em-zero").checked, noHard=$("em-hard").checked, noDone=$("em-done").checked, nw=$("em-new").checked, gap=$("em-gap").value, by=$("em-sort").value;
+    var hit=D.topics.filter(function(t){return (!area||t.area===area)&&(!zero||(t.tx===0&&!t.ft))&&(!noHard||!t.hard)&&(!noDone||!t.done)&&(!nw||t.n)&&(!gap||t.gap===gap)});
     hit.sort(function(a,b){
       if(by==="sig"&&b.n_sig!==a.n_sig)return b.n_sig-a.n_sig;
       if(by==="co"&&a.co!==b.co)return a.co-b.co;
@@ -215,6 +217,7 @@ function render(D){
       if(GAP[t.gap])tags.push(el("span",{class:"em-tag gap",text:GAP[t.gap][0]}));
       var none=t.tx===0&&!t.ft;
       tags.push(el("span",{class:"em-tag "+(none?"zero":"few"),text:none?"TriNetX 0 篇":"TriNetX："+t.tx+" 篇"+(t.ft?"，全文提到 "+t.ft+" 篇":"")}));
+      if(t.done)tags.push(el("span",{class:"em-tag hard",text:"查證後已有人做"}));
       if(t.hard)tags.push(el("span",{class:"em-tag hard",text:"不容易做："+t.hard}));
       function num(label,n){return el("span",{},[label+" ",el("b",{text:String(n)})])}
       var nums=el("div",{class:"em-nums"},[num("訊號論文",t.n_sig),num("世代研究",t.co),num("隨機試驗",t.rct),num("系統性回顧",t.sr)]);
@@ -230,8 +233,9 @@ function render(D){
         el("h3",{},[plain(t.x),el("span",{class:"x",text:"×"}),t.y]),
         el("div",{class:"em-tags"},tags),
         nums,
-        GAP[t.gap]?el("p",{class:"em-do"},[el("strong",{text:"建議："}),GAP[t.gap][1]]):"",
-        t.cmp?el("p",{class:"em-do"},[el("strong",{text:"可考慮的對照："}),t.cmp]):"",
+        GAP[t.gap]&&!t.done?el("p",{class:"em-do"},[el("strong",{text:"建議："}),GAP[t.gap][1]]):"",
+        t.done?el("p",{class:"em-do"},[el("strong",{text:"人工查核（"+t.done.d+"）："}),"已有"+t.done.w+"（",ext("https://pubmed.ncbi.nlm.nih.gov/"+t.done.p+"/","PMID "+t.done.p),"）。除非換族群或對照組，否則不算缺口。"]):"",
+        t.cmp&&!t.done?el("p",{class:"em-do"},[el("strong",{text:"可考慮的對照："}),t.cmp]):"",
         docs,
         el("div",{class:"em-links"},links)
       ]));
@@ -242,7 +246,7 @@ function render(D){
     }
     if(!hit.length)box.appendChild(el("p",{class:"small",text:"沒有符合條件的題目。"}));
   }
-  ["em-zero","em-hard","em-new","em-gap","em-sort"].forEach(function(id){$(id).addEventListener("change",function(){shown=LIMIT;draw()})});
+  ["em-zero","em-hard","em-done","em-new","em-gap","em-sort"].forEach(function(id){$(id).addEventListener("change",function(){shown=LIMIT;draw()})});
   draw();
 }
 })();
@@ -261,7 +265,7 @@ function render(D){
       <p>供臨床研究人員自學使用的非官方整理。</p>
       <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
       <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
-      <span class="stamp">最後更新 2026-12-24</span>
+      <span class="stamp">最後更新 2026-12-30</span>
     </div>
     <div>
       <h5>每週自動更新</h5>
