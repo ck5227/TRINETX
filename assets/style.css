@@ -3,7 +3,7 @@
    顏色全部走 CSS 變數，各頁自帶的 <style> 也沿用這些變數。 */
 :root{
   --bg:#fbfaf7; --surface:#ffffff; --surface-2:#f3f1ec; --surface-3:#e8e5de;
-  --ink:#1c1b19; --ink-2:#4a4844; --ink-3:#817d76;
+  --ink:#1c1b19; --ink-2:#4a4844; --ink-3:#6f6b64;
   --line:#dcd8cf; --line-2:#ebe8e1;
   --brand:#1f4a78; --brand-2:#163657; --brand-soft:#eef2f6; --brand-glow:rgba(31,74,120,.18);
   --accent:#96381c; --accent-soft:#f7efe9;
@@ -25,7 +25,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#171615; --surface:#1d1c1a; --surface-2:#242321; --surface-3:#2e2c29;
-    --ink:#e9e5dd; --ink-2:#b3aea4; --ink-3:#857f75;
+    --ink:#e9e5dd; --ink-2:#b3aea4; --ink-3:#938d82;
     --line:#35322e; --line-2:#292725;
     --brand:#a3bedb; --brand-2:#c4d6ea; --brand-soft:#212a34; --brand-glow:rgba(163,190,219,.22);
     --accent:#dc9d7f; --accent-soft:#2f2520; --gold:#cdb06c;
@@ -41,7 +41,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#171615; --surface:#1d1c1a; --surface-2:#242321; --surface-3:#2e2c29;
-    --ink:#e9e5dd; --ink-2:#b3aea4; --ink-3:#857f75;
+    --ink:#e9e5dd; --ink-2:#b3aea4; --ink-3:#938d82;
     --line:#35322e; --line-2:#292725;
     --brand:#a3bedb; --brand-2:#c4d6ea; --brand-soft:#212a34; --brand-glow:rgba(163,190,219,.22);
     --accent:#dc9d7f; --accent-soft:#2f2520; --gold:#cdb06c;
@@ -544,3 +544,16 @@ footer.site .stamp{background:none;border:0;padding:0;border-radius:0}
 
 /* 各頁自帶的膠囊形標籤、按鈕一律改成方角 */
 main [class*="-tag"],main [class*="-chip"],main [class*="-pill"],main [class*="-more"],main [class*="-btn"]{border-radius:2px!important}
+
+/* 深色模式列印時改用淺色配色，避免白紙印出淡字 */
+@media print{
+  :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
+    --bg:#fff; --surface:#fff; --surface-2:#f3f1ec; --surface-3:#e8e5de;
+    --ink:#1c1b19; --ink-2:#4a4844; --ink-3:#6f6b64; --line:#dcd8cf; --line-2:#ebe8e1;
+    --brand:#1f4a78; --brand-2:#163657; --brand-soft:#eef2f6; --accent:#96381c; --accent-soft:#f7efe9; --gold:#8a6d2c;
+    --ok:#2b6148; --ok-soft:#eef4f0; --warn:#7a5a0c; --warn-soft:#f8f3e4; --danger:#952f2f; --danger-soft:#f8eded;
+    color-scheme:light;
+  }
+  .tw{overflow:visible}
+  h2,h3,h4{break-after:avoid}
+}

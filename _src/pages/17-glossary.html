@@ -30,7 +30,7 @@
 <tbody>
 <tr><td><strong>Propensity score</strong>（傾向分數）</td><td>根據基線共變項，估計每個人「被分到暴露組」的機率。分數相近的<strong>兩群人</strong>，已測量特徵的分布會相近（不是每一對都長得一樣）。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
 <tr><td><strong>PSM</strong>（傾向分數配對）</td><td>依傾向分數把兩組的人一對一配起來，配不到的捨棄。TriNetX 內建：1:1、greedy nearest-neighbor、不放回。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
-<tr><td><strong>Caliper</strong></td><td>配對時允許的最大分數差距。目前 TriNetX 論文最常寫的是 logit 傾向分數標準差的 0.1 倍，超過就不配。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
+<tr><td><strong>Caliper</strong></td><td>配對時允許的最大分數差距。TriNetX 論文通常寫 0.1 倍標準差（有的寫傾向分數的合併標準差，有的寫 logit 傾向分數的標準差），超過就不配。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
 <tr><td><strong>SMD</strong>（standardized mean difference）</td><td>標準化平均差，衡量兩組某個共變項差多少，不受樣本數影響。慣例是配對後每一項都 &lt; 0.1 才算平衡。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
 <tr><td><strong>IPTW</strong></td><td>逆機率加權：不捨棄人，而是依傾向分數給每個人權重。估的是全體的效果（ATE）。TriNetX 網頁介面做不到，需 LUCID 或下載資料。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
 <tr><td><strong>ATT／ATE</strong></td><td>ATT：在「實際接受治療的那種人」身上的效果（PSM 估的接近它；有人配不上時只代表配得上的人）。ATE：如果全體都接受 vs 都不接受的效果（IPTW 估的）。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>

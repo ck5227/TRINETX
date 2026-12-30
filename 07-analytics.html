@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=9641df81">
+<link rel="stylesheet" href="assets/style.css?v=00274aa9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231c1b19'/><path d='M8 10h16M16 10v13' fill='none' stroke='%23fbfaf7' stroke-width='3'/></svg>">
 </head>
 <body>
@@ -237,7 +237,7 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 <strong>凡是同時與「治療選擇」和「結果事件」相關的變項，都要放進去。</strong>
 </p>
 <ul>
-  <li><strong>只和結果有關的</strong>（例如年齡、既往病史）：也值得放，可以讓估計更精確。</li>
+  <li><strong>只和結果有關、和治療選擇無關的</strong>：也值得放，可以讓估計更精確，不會增加偏差（出處同下）。年齡、既往病史通常兩邊都有關，本來就該放。</li>
   <li><strong>只和治療選擇有關、和結果無關的</strong>（例如某家醫院的開藥習慣）：不要刻意放。
     模擬研究顯示，放這類變項會讓估計更不精確，卻不會減少偏差（<a href="https://pubmed.ncbi.nlm.nih.gov/16624967/">PMID 16624967</a>）。</li>
 </ul>
@@ -336,7 +336,7 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 </table>
 </div>
 <p class="small">
-上表是目前 TriNetX 研究在論文中最常見的寫法，可直接作為方法段落的敘述範本。
+上表是 TriNetX 論文常見的寫法，可作為方法段落的敘述範本。Caliper 的標準差有兩種寫法：logit 傾向分數的標準差，或傾向分數的合併標準差（pooled SD），請以平台當下的說明為準。
 方法學文獻常引用的建議值是 0.2 倍（<a href="https://pubmed.ncbi.nlm.nih.gov/20925139/">PMID 20925139</a>）；平台用的 0.1 倍更嚴格，配得更像，但會丟掉更多人。
 </p>
 
@@ -407,6 +407,6 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
 <div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=9641df81"></script>
+<script src="assets/site.js?v=00274aa9"></script>
 </body>
 </html>
