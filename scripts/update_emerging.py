@@ -326,6 +326,18 @@ REVIEWED = {
     "Angiotensin Receptor Antagonists|Chemical and Drug Induced Liver Injury": ("38512445", "世代研究", "2026-12-30"),
     "Celecoxib|Central Nervous System Diseases": ("36063443", "中風已有多篇世代研究，NSAID 之間互比", "2026-12-30"),
     "Flumazenil|Coma": ("42154489", "傾向分數配對世代", "2026-12-30"),
+    "Antidepressive Agents|Death, Sudden, Cardiac": ("41825582", "全國世代研究，依使用年數與藥物類別分析", "2026-12-30"),
+    "Progestins|Meningioma": ("42390859", "丹麥全國巢式病例對照，300 萬名女性，逐一比較各種黃體素", "2026-12-30"),
+    "Pioglitazone|Urinary Bladder Neoplasms": ("27530399", "歐洲四國配對世代，另有美國 Medicare 世代，兩者結論不同", "2026-12-30"),
+    "Contraceptives, Oral, Combined|Venous Thromboembolism": ("43132308", "全國世代研究，含天然雌激素與單純黃體素製劑", "2026-12-30"),
+    "Proton Pump Inhibitors|Dementia": ("37795826", "丹麥全國世代，198 萬人", "2026-12-30"),
+    "Calcium Channel Blockers|Dementia": ("43164088", "英國世代研究，比較能否通過血腦障壁的 DHP 類", "2026-12-30"),
+    "Hydroxymethylglutaryl-CoA Reductase Inhibitors|Dementia": ("43050640", "美國退伍軍人模擬試驗，估計 10 年風險", "2026-12-30"),
+    "Azithromycin|Pyloric Stenosis, Hypertrophic": ("25687145", "美國軍方醫療資料世代，107 萬名兒童", "2026-12-30"),
+    "GLP-1 RA|Biliary Tract Diseases": ("42247589", "TriNetX 世代研究，第 2 型糖尿病", "2026-12-30"),
+    "GLP-1 RA|Breast Neoplasms": ("43226450", "丹麥全國模擬試驗，對照 DPP-4i，看乳癌發生率", "2026-12-30"),
+    "Metronidazole|Central Nervous System Diseases": ("32303736", "加拿大安大略省巢式病例對照，對照 clindamycin", "2026-12-30"),
+    "Methadone|Opiate Overdose": ("42640642", "加拿大安大略省模擬試驗，對照 buprenorphine-naloxone", "2026-12-30"),
 }
 
 
