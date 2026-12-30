@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=07907299">
+<link rel="stylesheet" href="assets/style.css?v=9641df81">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231c1b19'/><path d='M8 10h16M16 10v13' fill='none' stroke='%23fbfaf7' stroke-width='3'/></svg>">
 </head>
 <body>
@@ -60,6 +60,8 @@
     <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
     <a href="11-pitfalls.html" class="active"><span class="n">11</span>常見陷阱與檢查清單</a>
     <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+    <a href="18-cases.html"><span class="n">13</span>三個完整案例</a>
+    <a href="19-quiz.html"><span class="n">14</span>練習題</a>
     <a href="17-glossary.html"><span class="n">附</span>名詞速查</a>
   </nav>
   <main>
@@ -186,7 +188,7 @@ Count 的時候不要只看 Patients，也要看 HCOs。
 
 <h3>9. 效果大得不合理</h3>
 <p>
-全因死亡或慢性病結果的 HR 小於 0.5，幾乎都不是藥效，而是 healthy-user bias、immortal time bias，
+全因死亡或慢性病結果的 HR 小於 0.5，多半不是藥效（這是經驗法則，不是統計規則），而是 healthy-user bias、immortal time bias，
 或對照組本來就病得比較重。看到這種數字，<strong>先懷疑設計，再考慮投稿</strong>：
 換一個更相近的主動比較組、跑負對照結果（第 09 章），看效果是否仍在。
 </p>
@@ -207,7 +209,7 @@ Count 的時候不要只看 Patients，也要看 HCOs。
 <h3>12. 用「後來發生的事」決定誰能收案</h3>
 <p>
 例如要求用藥後還有第 2 次處方，或用藥後 3 個月仍有就醫紀錄。能滿足條件的人一定活到了那時候，
-這就是不死時間偏差。兩組的要求要相同，結果也要從那個時間點之後才開始算（見<a href="04-criteria.html#instances">第 04 章</a>）。
+這就是不死時間偏差（<a href="https://pubmed.ncbi.nlm.nih.gov/18056625/">PMID 18056625</a>）。兩組的要求要相同，結果也要從那個時間點之後才開始算（見<a href="04-criteria.html#instances">第 04 章</a>）。
 </p>
 
 <h2 id="limits">平台本身的硬性限制</h2>
@@ -336,7 +338,7 @@ Count 的時候不要只看 Patients，也要看 HCOs。
       <p>供臨床研究人員自學使用的非官方整理。</p>
       <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
       <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
-      <span class="stamp">最後更新 2026-12-30</span>
+      <span class="stamp">最後更新 2026-12-31</span>
     </div>
     <div>
       <h5>每週自動更新</h5>
@@ -354,6 +356,6 @@ Count 的時候不要只看 Patients，也要看 HCOs。
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
 <div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=07907299"></script>
+<script src="assets/site.js?v=9641df81"></script>
 </body>
 </html>

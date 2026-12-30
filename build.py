@@ -52,6 +52,8 @@ NAV = [
         ("10-protocol.html", "10", "研究計畫與 Code List"),
         ("11-pitfalls.html", "11", "常見陷阱與檢查清單"),
         ("12-resources.html", "12", "資源與延伸閱讀"),
+        ("18-cases.html", "13", "三個完整案例"),
+        ("19-quiz.html", "14", "練習題"),
         ("17-glossary.html", "附", "名詞速查"),
     ]),
 ]
@@ -186,7 +188,7 @@ def wrap_hero(body: str, num: str) -> str:
 
 
 TAG_RE = re.compile(r"<[^>]+>")
-DROP_RE = re.compile(r"<(script|style|svg).*?</>", re.S | re.I)
+DROP_RE = re.compile(r"<(script|style|svg)\b.*?</\1>", re.S | re.I)
 SECTION_RE = re.compile(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', re.S)
 
 

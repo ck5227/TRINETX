@@ -20,7 +20,7 @@
 <tr><td><strong>Baseline window</strong></td><td>index 之前用來抓共變項的時間窗，慣例為 1 年。TriNetX 所有共變項共用同一個窗口。</td><td><a href="07-analytics.html#baseline">第 7 章</a></td></tr>
 <tr><td><strong>ITT</strong>（intention-to-treat）</td><td>依 index 當下的分組分析到底，不管之後有沒有停藥或換藥。TriNetX 平台預設就是這種比較。</td><td><a href="08-outcomes.html">第 8 章</a></td></tr>
 <tr><td><strong>Lag period</strong></td><td>index 後一段時間（例如 6 或 12 個月）內發生的事件不算，處理「其實病早就開始了」的反向因果。長潛伏期結果必做。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
-<tr><td><strong>Landmark analysis</strong></td><td>從某個固定時間點（例如 index 後 1 年仍存活者）才開始比較，或把追蹤期分段各自比較。</td><td>—</td></tr>
+<tr><td><strong>Landmark analysis</strong></td><td>先訂一個固定時間點（例如 index 後 90 天），只留下那時<strong>仍存活、還沒發生結果</strong>的人，依<strong>那時已經發生</strong>的用藥情形分組，再從那天開始算結果。用來減少不死時間偏差。代價是早期事件看不到，結論只適用於活到那天的人。和 lag period 不同：lag 不重新分組。</td><td><a href="04-criteria.html#instances">第 4 章</a></td></tr>
 <tr><td><strong>Code List</strong></td><td>研究用到的所有編碼（ICD-10-CM、RxNorm、LOINC 等）、時間窗與是否含當天的完整清單。投稿與跨院重建都靠它。</td><td><a href="10-protocol.html">第 10 章</a></td></tr>
 </tbody></table></div>
 
@@ -28,12 +28,12 @@
 <div class="tw"><table class="gl">
 <thead><tr><th style="width:24%">名詞</th><th>意思</th><th style="width:16%">詳見</th></tr></thead>
 <tbody>
-<tr><td><strong>Propensity score</strong>（傾向分數）</td><td>根據基線共變項，估計每個人「被分到暴露組」的機率。分數相近的人在已測量的特徵上相近。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
+<tr><td><strong>Propensity score</strong>（傾向分數）</td><td>根據基線共變項，估計每個人「被分到暴露組」的機率。分數相近的<strong>兩群人</strong>，已測量特徵的分布會相近（不是每一對都長得一樣）。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
 <tr><td><strong>PSM</strong>（傾向分數配對）</td><td>依傾向分數把兩組的人一對一配起來，配不到的捨棄。TriNetX 內建：1:1、greedy nearest-neighbor、不放回。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
-<tr><td><strong>Caliper</strong></td><td>配對時允許的最大分數差距。TriNetX 預設為 logit 傾向分數標準差的 0.1 倍，超過就不配。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
-<tr><td><strong>SMD</strong>（standardized mean difference）</td><td>標準化平均差，衡量兩組某個共變項差多少，不受樣本數影響。配對後每一項都 &lt; 0.1 才算平衡。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
+<tr><td><strong>Caliper</strong></td><td>配對時允許的最大分數差距。目前 TriNetX 論文最常寫的是 logit 傾向分數標準差的 0.1 倍，超過就不配。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
+<tr><td><strong>SMD</strong>（standardized mean difference）</td><td>標準化平均差，衡量兩組某個共變項差多少，不受樣本數影響。慣例是配對後每一項都 &lt; 0.1 才算平衡。</td><td><a href="07-analytics.html#psm">第 7 章</a></td></tr>
 <tr><td><strong>IPTW</strong></td><td>逆機率加權：不捨棄人，而是依傾向分數給每個人權重。估的是全體的效果（ATE）。TriNetX 網頁介面做不到，需 LUCID 或下載資料。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
-<tr><td><strong>ATT／ATE</strong></td><td>ATT：在「實際接受治療的那種人」身上的效果（PSM 估的）。ATE：如果全體都接受 vs 都不接受的效果（IPTW 估的）。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
+<tr><td><strong>ATT／ATE</strong></td><td>ATT：在「實際接受治療的那種人」身上的效果（PSM 估的接近它；有人配不上時只代表配得上的人）。ATE：如果全體都接受 vs 都不接受的效果（IPTW 估的）。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
 </tbody></table></div>
 
 <h2 id="stats">結果與統計</h2>
@@ -45,7 +45,7 @@
 <tr><td><strong>Risk ratio／Odds ratio</strong></td><td>平台 Measures of Association 給的兩組累積發生比例之比（RR）與勝算比（OR），不考慮事件發生的時間點。</td><td><a href="08-outcomes.html#read">第 8 章</a></td></tr>
 <tr><td><strong>比例風險假設</strong>（PH）</td><td>Cox 模型假設 HR 在整個追蹤期大致固定。平台給 Schoenfeld 殘差檢定的 p 值；明顯違反時要分段報告。</td><td><a href="08-outcomes.html#read">第 8 章</a></td></tr>
 <tr><td><strong>ARD／NNT</strong></td><td>絕對風險差：兩組發生率直接相減。NNT＝1 ÷ ARD，要治療幾個人才多避免一件事件。相對效果大不代表絕對效果大。</td><td><a href="08-outcomes.html#calc-ard">第 8 章計算器</a></td></tr>
-<tr><td><strong>Competing risk</strong>（競爭風險）</td><td>另一個事件（最常是死亡）先發生，就再也看不到你要的結果。Fine–Gray 模型處理它；平台介面做不到，可改把全因死亡當獨立結果跑一次。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
+<tr><td><strong>Competing risk</strong>（競爭風險）</td><td>另一個事件（最常是死亡）先發生，就再也看不到你要的結果。想知道實際發生比例時用 Fine–Gray 等方法；想問藥物和疾病的關係時，一般 Cox 仍然合適。Fine–Gray 在平台介面做不到，至少把全因死亡當獨立結果跑一次。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
 <tr><td><strong>E-value</strong></td><td>未測量的混淆因子要同時和暴露、結果都有多強的關聯（RR），才能把觀察到的效果完全解釋掉。點估計與 CI 界限各算一個。</td><td><a href="09-advanced.html#evalue">第 9 章計算器</a></td></tr>
 <tr><td><strong>多重比較</strong></td><td>一次看很多個結果，總會有幾個「剛好顯著」。要預先指定主要結果，或做校正並在討論中說明。</td><td>—</td></tr>
 </tbody></table></div>
@@ -59,7 +59,7 @@
 <tr><td><strong>Pseudo-index date</strong></td><td>替未用藥的人指派一個假想的起始日。TriNetX LIVE 平台做不到，論文裡不要這樣寫。</td><td><a href="07-analytics.html#pseudo-index">第 07 章</a></td></tr>
 <tr><td><strong>Immortal time bias</strong></td><td>暴露組在「確定成為暴露組」之前必須先活著，這段不可能發生事件的時間若算進暴露組，會造成假的保護效果。時間零點要和分組同一天。</td><td><a href="11-pitfalls.html#design">第 11 章</a></td></tr>
 <tr><td><strong>Reverse causation</strong>（反向因果）</td><td>結果的早期症狀改變了用藥行為（例如失智早期就少用某藥），而不是藥造成結果。靠 lag period 處理。</td><td><a href="09-advanced.html#sensitivity">第 9 章</a></td></tr>
-<tr><td><strong>Negative control outcome</strong>（負對照結果）</td><td>理論上不會受暴露影響的結果。若它也顯示「保護效果」，代表主結果很可能也是偏差。只用平台就做得到，最能說服審稿人。</td><td><a href="09-advanced.html#nco">第 9 章</a></td></tr>
+<tr><td><strong>Negative control outcome</strong>（負對照結果）</td><td>理論上不會受暴露影響、但和主結果有相同混淆來源的結果。若它也顯示「保護效果」，代表主結果很可能也受到同樣的偏差影響。只用平台就做得到，最能說服審稿人。</td><td><a href="09-advanced.html#nco">第 9 章</a></td></tr>
 <tr><td><strong>Positive control outcome</strong>（陽性對照結果）</td><td>已知一定會受暴露影響的結果（例如 GLP-1 的腸胃症狀）。看得到它，證明暴露分類有抓對人。</td><td><a href="09-advanced.html#nco">第 9 章</a></td></tr>
 <tr><td><strong>Misclassification</strong>（錯誤分類）</td><td>暴露或結果被分錯組，例如只開過一次處方就算用藥。要求 ≥2 次處方可以減少。</td><td><a href="04-criteria.html">第 4 章</a></td></tr>
 </tbody></table></div>

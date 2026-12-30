@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>練習題 — TriNetX 研究操作指南</title>
+<meta name="description" content="30 題附詳解的 TriNetX 研究設計練習題，涵蓋時間零點、不死時間偏差、配對、結果判讀、負對照、E-value 與常見審稿意見。">
+<meta property="og:title" content="練習題 — TriNetX 研究操作指南">
+<meta property="og:description" content="30 題附詳解的 TriNetX 研究設計練習題，涵蓋時間零點、不死時間偏差、配對、結果判讀、負對照、E-value 與常見審稿意見。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://trinetx.tox.tw/19-quiz.html">
+<link rel="canonical" href="https://trinetx.tox.tw/19-quiz.html">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171615" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=9641df81">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231c1b19'/><path d='M8 10h16M16 10v13' fill='none' stroke='%23fbfaf7' stroke-width='3'/></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10h16M16 10v13" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>TriNetX 研究操作指南<small>REAL-WORLD DATA / 臨床研究</small></span></a>
+    <span class="spacer"></span>
+    <div class="search" id="search">
+      <input type="search" id="searchInput" placeholder="搜尋全站…" aria-label="搜尋全站" autocomplete="off">
+      <kbd>/</kbd>
+      <div class="search-results" id="searchResults" role="listbox" hidden></div>
+    </div>
+    <a class="toplink" href="13-radar.html">每週更新</a>
+    <a class="toplink" href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 ↗</a>
+    <button class="iconbtn" id="navToggle" aria-label="開關選單" aria-expanded="false">目錄</button>
+    <button class="iconbtn" id="themeToggle" aria-label="切換深色模式">◐</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4><span class="live" title="每週自動更新"></span>每週自動更新</h4>
+    <a href="13-radar.html">最新期刊研究</a>
+    <a href="14-debates.html">爭議題目：回顧或 TriNetX</a>
+    <a href="15-consensus.html">毒物處置：爭論與共識</a>
+    <a href="16-emerging.html">文獻缺口：TriNetX 沒人做</a>
+    <h4>入門</h4>
+    <a href="index.html">總覽與學習路徑</a>
+    <a href="01-start.html"><span class="n">01</span>帳號、登入與建立研究</a>
+    <a href="02-network.html"><span class="n">02</span>資料網絡與資料模型</a>
+    <h4>建立世代</h4>
+    <a href="03-query.html"><span class="n">03</span>Query Builder 條件建立</a>
+    <a href="04-criteria.html"><span class="n">04</span>四個條件篩選工具</a>
+    <a href="05-cohort.html"><span class="n">05</span>世代建構實戰</a>
+    <a href="06-explore.html"><span class="n">06</span>Explore Cohort 與檢驗值</a>
+    <h4>分析</h4>
+    <a href="07-analytics.html"><span class="n">07</span>分析設定與 PSM</a>
+    <a href="08-outcomes.html"><span class="n">08</span>Outcome 與結果判讀</a>
+    <a href="09-advanced.html"><span class="n">09</span>分層與敏感度分析</a>
+    <h4>寫作與品管</h4>
+    <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
+    <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
+    <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+    <a href="18-cases.html"><span class="n">13</span>三個完整案例</a>
+    <a href="19-quiz.html" class="active"><span class="n">14</span>練習題</a>
+    <a href="17-glossary.html"><span class="n">附</span>名詞速查</a>
+  </nav>
+  <main>
+<header class="hero" data-n="14">
+<p class="eyebrow">第 14 章</p>
+<h1>練習題</h1>
+<p class="lede">
+共 30 題，都取材自常見的設計錯誤和審稿意見。先自己選，再打開詳解。
+答錯的題目，照詳解裡的連結回去看那一節就好。
+</p>
+</header>
+
+<div class="note">
+  <span class="t">題目裡的數字都是虛構的</span>
+  研究情境和數值只為了教學而編，不代表任何真實藥物或研究的結果。標有 PMID 的方法學文獻是真的，可以點進去看。
+</div>
+
+<div class="toc" data-auto><div class="t">本章內容</div></div>
+
+<style>
+.q{border-top:1px solid var(--line);padding:1.1rem 0 .9rem}
+.q p{margin:0 0 .5rem}
+.q ol{list-style:upper-alpha;margin:.2rem 0 .7rem;padding-left:1.9rem}
+.q li{margin:.25rem 0}
+.q summary{cursor:pointer;color:var(--brand);font-weight:600;padding:.35rem 0}
+.q details[open]{border-left:2px solid var(--brand);padding-left:.9rem}
+@media print{.q{break-inside:avoid}}
+</style>
+
+<h2 id="design">設計與時間零點</h2>
+
+<div class="q" id="q1">
+<p><strong>1.</strong> 研究某降血脂藥與心肌梗塞。下列哪一個對照組最能減少健康使用者偏差？</p>
+<ol><li>沒有用任何降血脂藥的人</li><li>同時期新開始用另一種降血脂藥的人</li><li>全網絡的一般病人</li><li>曾經用過但已停藥的人</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：B</strong></p>
+<p>兩組都是「醫師決定要治療」的人，就醫習慣和適應症相近。沒用藥的人本來就不一樣，配對也補不回沒測量到的差別。<a href="https://pubmed.ncbi.nlm.nih.gov/26954351/">PMID 26954351</a></p>
+</details>
+</div>
+
+<div class="q" id="q2">
+<p><strong>2.</strong> 暴露組的 index 是「開始用藥日」，對照組的 index 是「第一次診斷日」。最大的問題是什麼？</p>
+<ol><li>樣本數會變少</li><li>無法計算 HR</li><li>沒有問題，配對會處理</li><li>兩組的時間零點落在不同病程</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：D</strong></p>
+<p>對照組從診斷就開始計時，暴露組從後來用藥才開始，病程不同。兩組都要對齊在「開始某種治療」的時點。<a href="07-analytics.html#index">第 07 章</a></p>
+</details>
+</div>
+
+<div class="q" id="q3">
+<p><strong>3.</strong> 論文寫「我們為未用藥者隨機指派一個假想的 index date」，並說只用 TriNetX LIVE 平台分析。審稿人應該怎麼想？</p>
+<ol><li>平台做不到，方法描述和實際操作不符</li><li>這是標準做法</li><li>只要有配對就可以</li><li>只影響信賴區間</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：A</strong></p>
+<p>LIVE 的 index 只能是真實發生過的事件。已有研究專門整理這類「不可能的」寫法。<a href="https://pubmed.ncbi.nlm.nih.gov/41721987/">PMID 41721987</a></p>
+</details>
+</div>
+
+<div class="q" id="q4">
+<p><strong>4.</strong> 暴露組要求「用藥後至少有 2 次處方」，index 定在第 1 次處方，對照組沒有同樣要求。這會造成什麼？</p>
+<ol><li>不死時間偏差，藥物看起來比較差</li><li>只會降低檢定力</li><li>不死時間偏差，藥物看起來比較好</li><li>沒有影響</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：C</strong></p>
+<p>要拿到第 2 次處方，必須先活到那天。這段保證存活的時間算進了暴露組。<a href="https://pubmed.ncbi.nlm.nih.gov/18056625/">PMID 18056625</a>、<a href="04-criteria.html#instances">第 04 章</a></p>
+</details>
+</div>
+
+<div class="q" id="q5">
+<p><strong>5.</strong> 住院病人「曾用 A 藥」對「從未用 A 藥」，兩組都從住院當天起算，結果死亡少一半。最該先檢查什麼？</p>
+<ol><li>換更小的 caliper</li><li>時間零點和分組是否在同一天</li><li>增加共變項數目</li><li>改用 log-rank 檢定</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：B</strong></p>
+<p>早死的人來不及用藥，全被算進對照組。這是設計問題，換統計方法沒有用。<a href="18-cases.html#case2">案例二</a></p>
+</details>
+</div>
+
+<div class="q" id="q6">
+<p><strong>6.</strong> 以 landmark 第 90 天分析，下列哪個說法正確？</p>
+<ol><li>只收第 90 天仍存活且未發生結果的人，用第 90 天以前的用藥分組</li><li>第 90 天以前的事件也要算進結果</li><li>用第 90 天以後的用藥情形分組</li><li>它可以消除所有混淆</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：A</strong></p>
+<p>分組只能用 landmark 以前的資訊，結果只算以後的。它用來減少不死時間偏差，不處理適應症干擾，結論也只適用於活到第 90 天的人。<a href="https://pubmed.ncbi.nlm.nih.gov/27350312/">PMID 27350312</a></p>
+</details>
+</div>
+
+<div class="q" id="q7">
+<p><strong>7.</strong> 研究藥物和失智。排除 index 後 12 個月內的事件，主要是為了處理什麼？</p>
+<ol><li>多重比較</li><li>缺值</li><li>競爭風險</li><li>反向因果</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：D</strong></p>
+<p>很早被診斷的失智，多半在用藥前就已開始。lag 把這段拿掉。<a href="09-advanced.html#sensitivity">第 09 章</a></p>
+</details>
+</div>
+
+<div class="q" id="q8">
+<p><strong>8.</strong> 研究藥物和 7 天內過敏反應，審稿人要求加 6 個月 lag。最好的回應是？</p>
+<ol><li>照做，lag 越長越嚴謹</li><li>把主要結果換成 1 年死亡</li><li>說明這是急性結果，lag 會把真正的不良反應刪掉</li><li>改做 IPTW</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：C</strong></p>
+<p>lag 是用在長潛伏期結果。急性不良反應本來就該在用藥後很快發生。要禮貌地說明理由，不必每個要求都照做。</p>
+</details>
+</div>
+
+<div class="q" id="q9">
+<p><strong>9.</strong> 為了排除「追蹤不足」的人，要求 index 後 1 年仍有就醫紀錄。主要風險是？</p>
+<ol><li>人數變多</li><li>HR 無法計算</li><li>排除了 1 年內死亡或離開的人，造成選擇偏差</li><li>沒有風險，兩組一樣就好</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：C</strong></p>
+<p>這是用未來的事決定誰能收案。兩組都要求時偏差較小，但不會消失。改用 index 之前的就醫紀錄比較安全。</p>
+</details>
+</div>
+
+<div class="q" id="q10">
+<p><strong>10.</strong> 想定義「頑固型高血壓」，用 unique instances ≥ 3 種降壓藥。漏了什麼？</p>
+<ol><li>同一時間使用的條件</li><li>藥物劑量</li><li>病人性別</li><li>HCO 數量</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：A</strong></p>
+<p>先後換過三種藥的人也會符合，但不是同時用三種。要加時間限制。<a href="04-criteria.html#unique">第 04 章</a></p>
+</details>
+</div>
+
+<h2 id="matching">共變項與配對</h2>
+
+<div class="q" id="q11">
+<p><strong>11.</strong> 用藥後 3 個月的血壓，應不應該放進配對？</p>
+<ol><li>應該，血壓很重要</li><li>不應該，它發生在 index 之後，可能是中介變項</li><li>應該，但要設成類別變項</li><li>看 p 值決定</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：B</strong></p>
+<p>用藥後的血壓可能就是藥效的一部分，調整掉會扭曲效果。共變項必須來自 index 之前。<a href="07-analytics.html#covariates">第 07 章</a></p>
+</details>
+</div>
+
+<div class="q" id="q12">
+<p><strong>12.</strong> 某變項只影響醫師開哪種藥，和結果完全無關。放進傾向分數會怎樣？</p>
+<ol><li>減少偏差</li><li>沒有任何影響</li><li>讓 HR 一定變大</li><li>估計更不精確，偏差沒有減少</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：D</strong></p>
+<p>模擬研究顯示，這類變項會增加變異而不減少偏差；反過來，和結果有關的變項值得放。<a href="https://pubmed.ncbi.nlm.nih.gov/16624967/">PMID 16624967</a></p>
+</details>
+</div>
+
+<div class="q" id="q13">
+<p><strong>13.</strong> 配對後所有 SMD 都小於 0.1。可以下什麼結論？</p>
+<ol><li>有測量到的共變項大致平衡</li><li>兩組沒有混淆了</li><li>等同隨機分派</li><li>結果一定可信</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：A</strong></p>
+<p>沒測量到的差異（衰弱、經濟狀況、病情嚴重度）仍可能存在。<a href="18-cases.html#compare">三個案例的比較</a></p>
+</details>
+</div>
+
+<div class="q" id="q14">
+<p><strong>14.</strong> 作者用配對後的 p 值 &gt; 0.05 來證明平衡。審稿人會怎麼說？</p>
+<ol><li>很好</li><li>應改用 log-rank</li><li>p 值受樣本數影響，應改報 SMD</li><li>應改報中位數</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：C</strong></p>
+<p>樣本小時不平衡也不顯著，樣本大時一點點差異也顯著。<a href="https://pubmed.ncbi.nlm.nih.gov/19757444/">PMID 19757444</a></p>
+</details>
+</div>
+
+<div class="q" id="q15">
+<p><strong>15.</strong> 暴露組 20,000 人，配對後剩 6,000 人。最需要補充說明的是？</p>
+<ol><li>只要 SMD 平衡就不用說明</li><li>把 caliper 拿掉就好</li><li>改成 1:4 配對就沒有問題</li><li>結論適用的是配得上的那群人，並比較配對前後的特徵</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：D</strong></p>
+<p>丟掉七成，剩下的人可能已經不是原來想研究的族群，也表示兩組本來就很不像。</p>
+</details>
+</div>
+
+<div class="q" id="q16">
+<p><strong>16.</strong> 分層分析（男、女分開）時，正確做法是？</p>
+<ol><li>把主分析配好的人依性別切開就好</li><li>每一層各自重新配對</li><li>只報顯著的那一層</li><li>不需要報告各層人數</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：B</strong></p>
+<p>在 TriNetX 換了世代就要重新配對，並在方法寫明。<a href="09-advanced.html#strata">第 09 章</a></p>
+</details>
+</div>
+
+<div class="q" id="q17">
+<p><strong>17.</strong> 男性 HR 0.70（p = 0.03），女性 HR 0.80（p = 0.09）。作者寫「只對男性有效」。問題在哪？</p>
+<ol><li>一層顯著、一層不顯著，不代表兩層有差別，要檢定交互作用</li><li>沒有問題</li><li>應該把女性刪掉</li><li>應該改用 OR</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：A</strong></p>
+<p>兩個 HR 很接近，女性不顯著可能只是人數少。要直接比較兩個估計值的差。<a href="https://pubmed.ncbi.nlm.nih.gov/12543843/">PMID 12543843</a></p>
+</details>
+</div>
+
+<div class="q" id="q18">
+<p><strong>18.</strong> BMI 有 45% 的人缺值，審稿人質疑。只有 LIVE 平台時，最實際的補充分析是？</p>
+<ol><li>把缺值都當成正常</li><li>刪掉 BMI 不提</li><li>改用 E-value 取代</li><li>只留有 BMI 的人，重新配對後再分析，並說明這群人可能不同</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：D</strong></p>
+<p>完整個案分析可以檢查結果穩不穩，但它也有自己的假設：有量 BMI 的人未必能代表全部。<a href="https://pubmed.ncbi.nlm.nih.gov/30879056/">PMID 30879056</a></p>
+</details>
+</div>
+
+<h2 id="reading">結果判讀</h2>
+
+<div class="q" id="q19">
+<p><strong>19.</strong> n = 60,000，HR 0.97（95% CI 0.95–0.99），p = 0.004。最恰當的說法是？</p>
+<ol><li>效果很強，因為 p 很小</li><li>統計上顯著，但差異很小，要看絕對風險差</li><li>沒有關聯</li><li>可以直接改變治療指引</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：B</strong></p>
+<p>大樣本會讓很小的差異也顯著，而且這麼小的差異很容易由殘餘混淆造成。</p>
+</details>
+</div>
+
+<div class="q" id="q20">
+<p><strong>20.</strong> HR 0.88（95% CI 0.60–1.29）。摘要寫「兩種藥的風險相同」。應改成？</p>
+<ol><li>甲藥有保護效果</li><li>兩種藥等效</li><li>沒有看到顯著差異，但區間很寬，不能排除有意義的差別</li><li>研究失敗，不必報告</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：C</strong></p>
+<p>不顯著不等於沒有差別。區間從降低 40% 到增加 29% 都有可能。</p>
+</details>
+</div>
+
+<div class="q" id="q21">
+<p><strong>21.</strong> 5 年無事件機率：暴露組 97.0%，對照組 96.0%。絕對風險差與 NNT（假設是因果）是？</p>
+<ol><li>1 個百分點，NNT 100</li><li>1 個百分點，NNT 10</li><li>25 個百分點，NNT 4</li><li>3 個百分點，NNT 33</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：A</strong></p>
+<p>97.0 − 96.0 = 1 個百分點，NNT = 1 ÷ 0.01 = 100。<a href="08-outcomes.html#calc-ard">第 08 章計算器</a></p>
+</details>
+</div>
+
+<div class="q" id="q22">
+<p><strong>22.</strong> 比例風險檢定 p = 0.001，KM 曲線在第 2 年交叉。應該怎麼做？</p>
+<ol><li>照樣只報一個 HR</li><li>改報 log-rank p 值就好</li><li>分段報告或報限制平均存活時間，並說明 HR 隨時間改變</li><li>刪掉第 2 年以後的資料，不說明</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：C</strong></p>
+<p>單一 HR 會把前後相反的效果平均掉。分段 HR 也要小心解讀，因為後段剩下的人已經不同。<a href="https://pubmed.ncbi.nlm.nih.gov/20010207/">PMID 20010207</a></p>
+</details>
+</div>
+
+<div class="q" id="q23">
+<p><strong>23.</strong> 研究 80 歲以上的人的失智，死亡率很高。用 1 減 KM 存活機率當作失智發生比例，會怎樣？</p>
+<ol><li>低估</li><li>剛好正確</li><li>無法判斷方向</li><li>高估</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：D</strong></p>
+<p>KM 把死亡當成「以後還可能發生」，所以高估實際比例。應該用累積發生函數。<a href="https://pubmed.ncbi.nlm.nih.gov/26858290/">PMID 26858290</a></p>
+</details>
+</div>
+
+<div class="q" id="q24">
+<p><strong>24.</strong> 想回答「藥物和失智有沒有因果關係」，同時有死亡這個競爭風險。哪個說法比較正確？</p>
+<ol><li>一定要用 Fine–Gray，Cox 是錯的</li><li>cause-specific 的 Cox 適合問病因，Fine–Gray 適合問實際發生多少</li><li>兩者結果永遠一樣</li><li>有競爭風險就不能做研究</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：B</strong></p>
+<p>兩種模型回答的問題不同，依研究目的選。<a href="https://pubmed.ncbi.nlm.nih.gov/19494242/">PMID 19494242</a></p>
+</details>
+</div>
+
+<div class="q" id="q25">
+<p><strong>25.</strong> 平台顯示兩組各有 10 件事件。應該怎麼想？</p>
+<ol><li>兩組各剛好 10 件</li><li>可能是 1–10 件都顯示成 10，實際件數不明</li><li>HR 一定是 1</li><li>可以直接計算發生率</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：B</strong></p>
+<p>平台為了保護隱私，會把 1–10 都顯示成 10，不能拿來算率或比較。<a href="06-explore.html#enough">第 06 章</a></p>
+</details>
+</div>
+
+<h2 id="robust">敏感度分析與審稿意見</h2>
+
+<div class="q" id="q26">
+<p><strong>26.</strong> 主結果 HR 0.75。負對照（外傷）HR 0.78（0.72–0.85）。最合理的解讀是？</p>
+<ol><li>藥物也能預防外傷</li><li>負對照顯著，代表研究成功</li><li>刪掉負對照不報</li><li>兩組可能本來就有健康程度差異，主結果要大打折扣</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：D</strong></p>
+<p>藥物不該影響外傷，卻出現差不多大的「效果」，表示兩者很可能受到同樣的偏差影響。<a href="https://pubmed.ncbi.nlm.nih.gov/20335814/">PMID 20335814</a></p>
+</details>
+</div>
+
+<div class="q" id="q27">
+<p><strong>27.</strong> 負對照 HR 1.05（95% CI 0.55–2.00）。可以說「沒有殘餘混淆」嗎？</p>
+<ol><li>不行，區間太寬，看不出有沒有偏差</li><li>可以，HR 接近 1</li><li>可以，因為不顯著</li><li>要看主結果的 p 值</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：A</strong></p>
+<p>負對照也需要足夠的事件數。就算很窄又接近 1，也只能說「沒有看到這類偏差的證據」。</p>
+</details>
+</div>
+
+<div class="q" id="q28">
+<p><strong>28.</strong> HR 0.50（95% CI 0.40–0.62），點估計的 E-value 約為？</p>
+<ol><li>1.5</li><li>2.0</li><li>3.4</li><li>10</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：C</strong></p>
+<p>先取倒數 1 ÷ 0.50 = 2，再算 2 + √(2 × 1) = 3.41。<a href="https://pubmed.ncbi.nlm.nih.gov/28693043/">PMID 28693043</a>、<a href="09-advanced.html#calc-evalue">第 09 章計算器</a></p>
+</details>
+</div>
+
+<div class="q" id="q29">
+<p><strong>29.</strong> E-value 是 8，作者寫「結果不受任何偏差影響」。錯在哪裡？</p>
+<ol><li>E-value 應該越小越好</li><li>E-value 只談未測量混淆，不處理不死時間、選擇偏差或錯誤分類</li><li>E-value 不能用在 HR</li><li>沒有錯</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：B</strong></p>
+<p>E-value 很大時 HR 通常離 1 很遠，反而要先檢查設計。<a href="09-advanced.html#evalue">第 09 章</a></p>
+</details>
+</div>
+
+<div class="q" id="q30">
+<p><strong>30.</strong> 研究跑了 20 個結果，只有 1 個 p = 0.03，摘要只寫這一個。審稿人最可能要求什麼？</p>
+<ol><li>增加樣本數</li><li>把 p 值改成單尾</li><li>改用 OR</li><li>說明哪個是事先指定的主要結果、報告全部 20 個，並把這個發現列為探索性</li></ol>
+<details><summary>看答案與詳解</summary>
+<p><strong>答案：D</strong></p>
+<p>跑 20 個彼此獨立、其實都沒差的結果，至少一個 p &lt; 0.05 的機會約 64%（1 − 0.95²⁰）。</p>
+</details>
+</div>
+
+<h2 id="next">做完之後</h2>
+<p>
+錯最多的是「設計與時間零點」的話，重看<a href="07-analytics.html#index">第 07 章的 index event</a>和<a href="18-cases.html#case2">案例二</a>；
+錯在判讀的話，看<a href="08-outcomes.html#read">第 08 章</a>。準備投稿前，再用<a href="11-pitfalls.html#final">第 11 章的檢查清單</a>核對自己的研究。
+</p>
+    <nav class="pagenav">
+    <a class="prev" href="18-cases.html"><div class="d">上一章</div><div class="t">← 三個完整案例</div></a>
+    <a class="next" href="17-glossary.html"><div class="d">下一章</div><div class="t">名詞速查 →</div></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="in">
+    <div>
+      <div class="fbrand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10h16M16 10v13" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>TriNetX 研究操作指南</div>
+      <p>供臨床研究人員自學使用的非官方整理。</p>
+      <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
+      <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
+      <span class="stamp">最後更新 2026-12-31</span>
+    </div>
+    <div>
+      <h5>每週自動更新</h5>
+      <ul>
+        <li><a href="13-radar.html">最新期刊研究</a></li>
+        <li><a href="14-debates.html">爭議題目：回顧或 TriNetX</a></li>
+        <li><a href="15-consensus.html">毒物處置：爭論與共識</a></li>
+        <li><a href="16-emerging.html">文獻缺口</a></li>
+      </ul>
+      <h5 style="margin-top:1.2rem">相關網站</h5>
+      <ul><li><a href="https://tox.tw/" target="_blank" rel="noopener">臨床毒物學精要 tox.tw ↗</a></li></ul>
+    </div>
+  </div>
+</footer>
+<button class="totop" id="totop" aria-label="回到頁首">↑</button>
+<div class="scrim" id="scrim" hidden></div>
+
+<script src="assets/site.js?v=9641df81"></script>
+</body>
+</html>

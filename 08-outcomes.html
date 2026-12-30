@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=07907299">
+<link rel="stylesheet" href="assets/style.css?v=9641df81">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231c1b19'/><path d='M8 10h16M16 10v13' fill='none' stroke='%23fbfaf7' stroke-width='3'/></svg>">
 </head>
 <body>
@@ -60,6 +60,8 @@
     <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
     <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
     <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+    <a href="18-cases.html"><span class="n">13</span>三個完整案例</a>
+    <a href="19-quiz.html"><span class="n">14</span>練習題</a>
     <a href="17-glossary.html"><span class="n">附</span>名詞速查</a>
   </nav>
   <main>
@@ -101,7 +103,7 @@ Outcome 設定畫面會自動帶入你在 baseline 階段設定的 index date �
   往往是「本來就已經在發病、只是還沒被診斷」的<strong>反向因果</strong>。
   <br><br>
   標準的處理方式是設一段 <strong>lag period</strong>：index date 後一段時間內發生的事件不算。
-  急性結果可以短到 30 天（從第 31 天起算）；<strong>癌症、失智這類長潛伏期結果，
+  急性結果通常不該設 lag，否則會把真正的早期不良反應也刪掉；要設也以短的為主（例如 7–30 天），而且只當敏感度分析。<strong>癌症、失智這類長潛伏期結果，
   建議 6 個月與 12 個月各跑一次</strong>（outcome 時間窗起點設在第 181 天與第 366 天）。
   這是審稿人常要求的敏感度分析（見<a href="09-advanced.html#sensitivity">第 09 章</a>）。
 </div>
@@ -163,7 +165,7 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
 </tr>
 <tr>
   <td><strong>Hazard Ratio（95% CI）</strong></td>
-  <td>暴露組相對於對照組的風險倍率</td>
+  <td>暴露組相對於對照組的風險率（瞬間發生速率）倍率</td>
   <td><strong>這才是主角。</strong>HR = 0.81 代表風險率（hazard）降低約 19%。
       重點看信賴區間：CI 有沒有跨過 1、以及區間有多寬。
       區間很寬代表估計不精確，即使不跨 1 也要保守解讀。</td>
@@ -173,12 +175,12 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
   <td>比例風險假設是否成立</td>
   <td>這是 Cox 模型的前提檢定（Schoenfeld 殘差）。
       <strong>p 值不顯著（例如 p = 0.288）代表沒有看到明顯違反，HR 可以當作整段追蹤期的平均效應來解讀。</strong>但不顯著不等於證明成立：樣本很大時檢定過於敏感，事件很少時又檢力不足，最好再看一眼 KM 曲線有沒有交叉。
-      若顯著違反，代表 HR 隨時間變動，單一 HR 會誤導，需要改用分段分析或報告限制平均存活時間。</td>
+      若顯著違反，代表 HR 隨時間變動，單一 HR 會誤導，需要分段報告或報告限制平均存活時間。分段的 HR 也不能直接說成「藥效隨時間改變」：高風險的人先發生事件離開，後段剩下的兩組就不再可比（<a href="https://pubmed.ncbi.nlm.nih.gov/20010207/">PMID 20010207</a>）。</td>
 </tr>
 <tr>
   <td><strong>Survival probability</strong></td>
   <td>追蹤終點時各組的存活機率</td>
-  <td>用來換算<strong>絕對風險差</strong>。98.31% vs 97.99% 的差距是 0.32 個百分點——
+  <td>用來換算<strong>絕對風險差</strong>。死亡率高的族群要小心：KM 把死亡當成設限時，1 減存活機率會<strong>高估</strong>事件的真正發生比例（<a href="https://pubmed.ncbi.nlm.nih.gov/26858290/">PMID 26858290</a>）。98.31% vs 97.99% 的差距是 0.32 個百分點——
       這比單看 HR 更能讓臨床讀者理解實際的影響量。</td>
 </tr>
 <tr>
@@ -206,14 +208,15 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
 </table>
 </div>
 <p class="small">
-讀法：鋰鹽組十年失智症風險比丙戊酸組低約 14%（HR 0.859），信賴區間上界 0.990 剛好不跨過 1，
+讀法：鋰鹽組十年間的失智症風險率（hazard）比丙戊酸組低約 14%（HR 0.859），信賴區間上界 0.990 剛好不跨過 1，
 是一個<strong>統計上顯著但相當邊緣</strong>的結果。
 比例風險假設檢定 p = 0.288，未見明顯違反，HR 可以當作十年間的平均效應解讀。
 </p>
 <p class="small">
 換成臨床讀者聽得懂的數字：十年無失智機率 96.58% vs 95.67%，
 <strong>絕對風險差 = 0.91 個百分點</strong>，NNT = 1 ÷ 0.0091 ≈ <strong>110</strong>——
-大約每 110 位改用鋰鹽而非丙戊酸的病人追蹤十年，少一位失智症。
+<strong>如果</strong>這個關聯是因果，大約每 110 位用鋰鹽而非丙戊酸的病人追蹤十年，少一位失智症。
+觀察性研究的 NNT 都要加上這個前提。
 相對風險降低 14% 聽起來不小，換算成絕對數字後就能看出實際影響量有多大。
 這樣的結果在寫作時務必誠實呈現其邊緣性，不要只寫「顯著降低失智風險」。
 </p>
@@ -296,7 +299,7 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
       <p>供臨床研究人員自學使用的非官方整理。</p>
       <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
       <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
-      <span class="stamp">最後更新 2026-12-30</span>
+      <span class="stamp">最後更新 2026-12-31</span>
     </div>
     <div>
       <h5>每週自動更新</h5>
@@ -314,6 +317,6 @@ Compare Outcomes 可以一次跑完這四個，不必分四次。
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
 <div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=07907299"></script>
+<script src="assets/site.js?v=9641df81"></script>
 </body>
 </html>

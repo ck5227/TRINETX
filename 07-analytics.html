@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=07907299">
+<link rel="stylesheet" href="assets/style.css?v=9641df81">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231c1b19'/><path d='M8 10h16M16 10v13' fill='none' stroke='%23fbfaf7' stroke-width='3'/></svg>">
 </head>
 <body>
@@ -60,6 +60,8 @@
     <a href="10-protocol.html"><span class="n">10</span>研究計畫與 Code List</a>
     <a href="11-pitfalls.html"><span class="n">11</span>常見陷阱與檢查清單</a>
     <a href="12-resources.html"><span class="n">12</span>資源與延伸閱讀</a>
+    <a href="18-cases.html"><span class="n">13</span>三個完整案例</a>
+    <a href="19-quiz.html"><span class="n">14</span>練習題</a>
     <a href="17-glossary.html"><span class="n">附</span>名詞速查</a>
   </nav>
   <main>
@@ -234,6 +236,11 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 共變項是 PSM 的原料。挑選原則只有一句話：
 <strong>凡是同時與「治療選擇」和「結果事件」相關的變項，都要放進去。</strong>
 </p>
+<ul>
+  <li><strong>只和結果有關的</strong>（例如年齡、既往病史）：也值得放，可以讓估計更精確。</li>
+  <li><strong>只和治療選擇有關、和結果無關的</strong>（例如某家醫院的開藥習慣）：不要刻意放。
+    模擬研究顯示，放這類變項會讓估計更不精確，卻不會減少偏差（<a href="https://pubmed.ncbi.nlm.nih.gov/16624967/">PMID 16624967</a>）。</li>
+</ul>
 
 <h3>兩種選取方式</h3>
 <ul>
@@ -266,7 +273,7 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 </div>
 <p class="small">
 注意第 10、11 項：把「既往自殺意念／企圖」放進共變項，是因為它同時預測了治療選擇與結果事件。
-研究結果事件的既往病史，幾乎一定要當共變項。
+研究結果事件的既往病史，要嘛當共變項，要嘛直接排除（研究「新發生」的結果時應該排除），不能不處理。
 </p>
 <div class="note">
   <span class="t">別漏掉「健康意識」的代理變項</span>
@@ -330,6 +337,7 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 </div>
 <p class="small">
 上表是目前 TriNetX 研究在論文中最常見的寫法，可直接作為方法段落的敘述範本。
+方法學文獻常引用的建議值是 0.2 倍（<a href="https://pubmed.ncbi.nlm.nih.gov/20925139/">PMID 20925139</a>）；平台用的 0.1 倍更嚴格，配得更像，但會丟掉更多人。
 </p>
 
 <h3 id="stddiff">怎麼判斷配得好不好</h3>
@@ -340,6 +348,8 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
   <br><br>
   <strong>判讀規則：所有共變項的 After Matching std diff 都小於 0.1，即視為平衡良好。</strong>
   這也是論文裡標準的寫法：「all standardized mean differences were below 0.1」。
+  0.1 是慣用門檻，不是定律（<a href="https://pubmed.ncbi.nlm.nih.gov/19757444/">PMID 19757444</a>）；重要的預後因子即使小於 0.1 也要看一眼。
+  不要用 p 值判斷平衡，p 值會隨樣本數改變。平衡良好也只代表<strong>有測量到的</strong>變項平衡。
 </div>
 
 <p>如果有變項配不平衡（std diff &ge; 0.1），可以依序嘗試：</p>
@@ -352,9 +362,10 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 
 <div class="note warn">
   <span class="t">配對後人數掉多少算正常</span>
-  配對會損失樣本，這是必然的。但如果暴露組配對後掉了 40% 以上，
+  配對會損失樣本，這是必然的。但如果暴露組配對後掉了很多（例如 40% 以上，這是經驗值，沒有公認門檻），
   代表兩組在共變項空間上重疊很差——換句話說，<strong>這兩群人本來就很不像</strong>。
   這時候該懷疑的不是統計，是研究設計：對照組選對了嗎？
+  而且結論只適用於<strong>配得上的那群人</strong>，論文裡要比較配對前後暴露組的特徵有沒有改變。
 </div>
 
 <h2 id="ref">延伸閱讀</h2>
@@ -378,7 +389,7 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
       <p>供臨床研究人員自學使用的非官方整理。</p>
       <p>內容依據 TriNetX 平台實際操作流程重新撰寫；TriNetX 為 TriNetX, LLC 之商標，本站與該公司無隸屬關係。</p>
       <p>平台功能與介面可能隨版本更新而異動，實際操作請以登入後畫面與貴機構合約範圍為準。</p>
-      <span class="stamp">最後更新 2026-12-30</span>
+      <span class="stamp">最後更新 2026-12-31</span>
     </div>
     <div>
       <h5>每週自動更新</h5>
@@ -396,6 +407,6 @@ Index date 是整個研究的時間原點。它往前是 baseline（共變項的
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
 <div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=07907299"></script>
+<script src="assets/site.js?v=9641df81"></script>
 </body>
 </html>
