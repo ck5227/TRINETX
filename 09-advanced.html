@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=00274aa9">
+<link rel="stylesheet" href="assets/style.css?v=f8a654bd">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231c1b19'/><path d='M8 10h16M16 10v13' fill='none' stroke='%23fbfaf7' stroke-width='3'/></svg>">
 </head>
 <body>
@@ -165,7 +165,7 @@
   missing data indicators.」</p>
 </div>
 <p>
-若 CCA 的結果與主分析方向一致（例如主分析 HR 0.859、CCA HR 0.813），
+若 CCA 的結果與主分析方向一致（例如主分析 HR 0.815、CCA HR 0.813，<a href="https://pubmed.ncbi.nlm.nih.gov/42442665/">PMID 42442665</a>），
 就可以在討論裡說明結果對缺值處理方式是穩健的。
 </p>
 
@@ -218,7 +218,7 @@
 </table>
 </div>
 <p class="small">
-這個例子裡，鋰鹽組的死亡率<strong>比較低</strong>。這對主結果是有利的方向——
+這個例子（同一篇研究，<a href="https://pubmed.ncbi.nlm.nih.gov/42442665/">PMID 42442665</a>）裡，鋰鹽組的死亡率<strong>比較低</strong>。這對主結果是有利的方向——
 如果鋰鹽組活得比較久卻仍然比較少失智，那主分析的效應就不太可能是競爭風險造成的假象。
 但要多想一步：死亡率低也可能代表鋰鹽組<strong>本來就比較健康</strong>，那是混淆，不是藥效，要靠負對照結果來檢查。
 反過來若暴露組死亡率較高，主結果就必須大幅保守解讀。
@@ -306,7 +306,7 @@ Liver cancer 的 E-value 高達 17.49，表示需要關聯強度約 17 倍的未
 <h3>自己算一次</h3>
 <p>
 以保護效應（HR &lt; 1）為例，先取倒數 RR = 1／HR，再代入
-E = RR + √(RR × (RR − 1))。用本章前面的主分析 HR 0.859（95% CI 0.745–0.990）：
+E = RR + √(RR × (RR − 1))。用第 08 章那張結果表的 10 年分析 HR 0.859（95% CI 0.745–0.990）：
 </p>
 <ul>
   <li>點估計：RR = 1／0.859 = 1.164，E = 1.164 + √(1.164 × 0.164) ≈ <strong>1.60</strong></li>
@@ -399,6 +399,6 @@ HR 直接當 RR 用，前提是結果事件罕見（大約 15% 以下）；事�
 <button class="totop" id="totop" aria-label="回到頁首">↑</button>
 <div class="scrim" id="scrim" hidden></div>
 
-<script src="assets/site.js?v=00274aa9"></script>
+<script src="assets/site.js?v=f8a654bd"></script>
 </body>
 </html>
